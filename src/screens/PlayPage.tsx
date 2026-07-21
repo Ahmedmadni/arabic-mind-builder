@@ -16,7 +16,7 @@ const GAME_COMPONENTS = {
 } as const;
 
 export function PlayPage() {
-  const { id } = useParams<{ id: string }>();
+  const { id } = useParams({ from: "/play/$id" });
   const exercise = getExercise(id);
 
   if (!exercise) return <Navigate to="/" replace />;
