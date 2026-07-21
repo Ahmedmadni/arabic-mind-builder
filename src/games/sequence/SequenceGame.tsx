@@ -1,0 +1,78 @@
+import { useEffect, useRef, useState } from "react";
+import { Header } from "../../components/Header";
+import { StatsBar } from "../../components/StatsBar";
+import { Button } from "../../components/Button";
+import { ResultCard } from "../../components/ResultCard";
+import { SynapsePulse } from "../../components/SynapsePulse";
+import { getExercise } from "../../lib/exercises";
+import { useSequence } from "./useSequence";
+
+const exercise = getExercise("sequence")!;
+
+const PADS = [
+  { id: 0, base: "bg-teal-900", lit: "bg-teal-700" },
+  { id: 1, base: "bg-teal-500", lit: "bg-teal-500/70" },
+  { id: 2, base: "bg-amber-500", lit: "bg-amber-600" },
+  { id: 3, base: "bg-coral-500", lit: "bg-coral-600" },
+];
+
+export function SequenceGame() {
+  const { phase, activeIndex, wrongPad, round, score, best, isNewBest, start, pressPad } = useSequence();
+
+  const [pulseKey, setPulseKey] = useState(0);
+  const prevScore = useRef(0);
+  useEffect(() => {
+    if (score > prevScore.current) setPulseKey((k) => k + 1);
+    prevScore.current = score;
+  }, [score]);
+
+  return (
+    <div className="min-h-dvh bg-paper">
+      <Header backTo="/" title={exercise.title} />
+
+      <main className="mx-auto flex max-w-md flex-col gap-6 px-5 py-8">
+        {phase !== "idle" && phase !== "result" && (
+          <StatsBar level={round} score={score} scoreLabel={exercise.scoreLabel} />
+        )}
+
+        {phase === "idle" && (
+          <div className="mx-auto flex w-full max-w-sm flex-col items-center gap-5 rounded-3xl bg-paper-raised p-7 text-center shadow-card">
+            <p className="text-sm leading-relaxed text-ink-soft">
+              راقب تسلسل الألوان وكرّره بنفس الترتيب بالضغط على المربعات. كل جولة بيتضاف لون جديد
+              للتسلسل.
+            </p>
+            <Button onClick={start}>ابدأ التمرين</Button>
+          </div>
+        )}
+
+        {phase !== "idle" && phase !== "result" && (
+          <div className="relative mx-auto grid w-full max-w-xs grid-cols-2 gap-3">
+            <SynapsePulse pulseKey={pulseKey} />
+            {PADS.map((pad) => {
+              const isActive = activeIndex === pad.id;
+              const isWrong = wrongPad === pad.id;
+              return (
+                <button
+                  key={pad.id}
+                  type="button"
+                  aria-label={`لون ${pad.id + 1}`}
+                  disabled={phase !== "input"}
+                  onClick={() => pressPad(pad.id)}
+                  className={`aspect-square rounded-3xl shadow-card transition-all duration-150 ease-out disabled:cursor-default ${
+                    isWrong ? "bg-coral-600" : isActive ? pad.lit : pad.base
+                  } ${isActive ? "scale-95 brightness-125" : "scale-100"} ${
+                    phase === "input" ? "hover:brightness-110 active:scale-95" : ""
+                  }`}
+                />
+              );
+            })}
+          </div>
+        )}
+
+        {phase === "result" && (
+          <ResultCard exercise={exercise} score={score} best={best} isNewBest={isNewBest} onRetry={start} />
+        )}
+      </main>
+    </div>
+  );
+}
