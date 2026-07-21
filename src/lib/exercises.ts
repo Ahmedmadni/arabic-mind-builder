@@ -3,7 +3,12 @@ export type ExerciseId =
   | "sequence"
   | "card-match"
   | "stroop"
-  | "mental-math";
+  | "mental-math"
+  | "reaction-time"
+  | "word-recall"
+  | "n-back"
+  | "schulte"
+  | "odd-one-out";
 
 export type ScoreDirection = "higher" | "lower";
 
@@ -16,7 +21,17 @@ export interface ExerciseMeta {
   scoreUnit: string;
   scoreDirection: ScoreDirection;
   tip: string;
-  icon: "digits" | "sequence" | "cards" | "stroop" | "math";
+  icon:
+    | "digits"
+    | "sequence"
+    | "cards"
+    | "stroop"
+    | "math"
+    | "reaction"
+    | "words"
+    | "nback"
+    | "schulte"
+    | "odd";
 }
 
 export const EXERCISES: ExerciseMeta[] = [
@@ -74,6 +89,61 @@ export const EXERCISES: ExerciseMeta[] = [
     scoreDirection: "higher",
     tip: "سرعة المعالجة الذهنية هي المؤشر اللي بيحدد إزاي دماغك بيستقبل ويعالج المعلومات في وقت قصير — بتتحسّن بالتكرار المنتظم.",
     icon: "math",
+  },
+  {
+    id: "reaction-time",
+    title: "زمن رد الفعل",
+    category: "سرعة الاستجابة",
+    description: "استنى تغيّر لون الدائرة واضغط بأسرع وقت ممكن — 5 جولات ومتوسط الزمن.",
+    scoreLabel: "متوسط الزمن",
+    scoreUnit: "ملّي ثانية",
+    scoreDirection: "lower",
+    tip: "سرعة رد الفعل مؤشر مباشر على كفاءة الاتصال بين الحواس والقشرة الحركية — بتتحسّن مع النوم الكافي والتدريب المنتظم.",
+    icon: "reaction",
+  },
+  {
+    id: "word-recall",
+    title: "استرجاع الكلمات",
+    category: "الذاكرة اللفظية",
+    description: "احفظ قائمة الكلمات في 20 ثانية، وبعدين اكتب كل اللي فاكرها.",
+    scoreLabel: "كلمات مسترجعة",
+    scoreUnit: "كلمة",
+    scoreDirection: "higher",
+    tip: "الذاكرة اللفظية بتعتمد على الفص الصدغي الأيسر — تدريبها بيقوّي مهارات التعلّم والتذكّر اللغوي.",
+    icon: "words",
+  },
+  {
+    id: "n-back",
+    title: "N-Back",
+    category: "الذاكرة العاملة العميقة",
+    description: "شوف الحروف واحد بواحد، واضغط «مطابق» لو الحرف الحالي زي اللي قبله.",
+    scoreLabel: "إجابات صحيحة",
+    scoreUnit: "نقطة",
+    scoreDirection: "higher",
+    tip: "تمرين N-Back من أكتر التمارين اللي أثبتت الدراسات إنها بتقوّي الذاكرة العاملة والذكاء السائل (Fluid intelligence).",
+    icon: "nback",
+  },
+  {
+    id: "schulte",
+    title: "جدول شولته",
+    category: "الرؤية المحيطية والتركيز",
+    description: "اضغط الأرقام من 1 لـ 25 بالترتيب بأسرع وقت ممكن.",
+    scoreLabel: "الزمن الكلي",
+    scoreUnit: "ثانية",
+    scoreDirection: "lower",
+    tip: "جدول شولته بيوسّع مجال الرؤية المحيطية وبيدرّب العين على التقاط أكتر من نقطة في نفس اللحظة — أداة مشهورة في تدريبات القراءة السريعة.",
+    icon: "schulte",
+  },
+  {
+    id: "odd-one-out",
+    title: "المختلف",
+    category: "الانتباه البصري",
+    description: "من بين الرموز، لاقي الرمز المختلف واضغط عليه — كل ثانية بتفرق.",
+    scoreLabel: "إجابات صحيحة",
+    scoreUnit: "نقطة",
+    scoreDirection: "higher",
+    tip: "المسح البصري السريع بيدرّب القشرة الجدارية على تصفية المشتّتات والتقاط الفروق الدقيقة — مهارة مهمة في القراءة والقيادة.",
+    icon: "odd",
   },
 ];
 
