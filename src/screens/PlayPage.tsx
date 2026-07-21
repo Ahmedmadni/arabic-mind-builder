@@ -1,4 +1,5 @@
 import { Navigate, useParams } from "@tanstack/react-router";
+
 import { getExercise } from "../lib/exercises";
 import { DigitSpanGame } from "../games/digitSpan/DigitSpanGame";
 import { SequenceGame } from "../games/sequence/SequenceGame";
