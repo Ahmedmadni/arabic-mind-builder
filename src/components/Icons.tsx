@@ -65,13 +65,66 @@ export function IconMath(props: IconProps) {
   );
 }
 
+export function IconReaction(props: IconProps) {
+  return (
+    <svg {...base} stroke="currentColor" {...props}>
+      <circle cx="12" cy="12" r="5" />
+      <path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M5 19l2-2M17 7l2-2" />
+    </svg>
+  );
+}
+
+export function IconWords(props: IconProps) {
+  return (
+    <svg {...base} stroke="currentColor" {...props}>
+      <path d="M4 6h16M4 12h10M4 18h16" />
+      <path d="M17 12h3" strokeDasharray="0.1 2.5" />
+    </svg>
+  );
+}
+
+export function IconNBack(props: IconProps) {
+  return (
+    <svg {...base} stroke="currentColor" {...props}>
+      <path d="M5 18V6l7 12V6" />
+      <circle cx="18" cy="7" r="2" />
+    </svg>
+  );
+}
+
+export function IconSchulte(props: IconProps) {
+  return (
+    <svg {...base} stroke="currentColor" {...props}>
+      <rect x="4" y="4" width="16" height="16" rx="2" />
+      <path d="M9 4v16M15 4v16M4 9h16M4 15h16" />
+    </svg>
+  );
+}
+
+export function IconOdd(props: IconProps) {
+  return (
+    <svg {...base} stroke="currentColor" {...props}>
+      <circle cx="7" cy="7" r="2.5" />
+      <circle cx="17" cy="7" r="2.5" />
+      <circle cx="7" cy="17" r="2.5" />
+      <rect x="14.5" y="14.5" width="5" height="5" rx="0.8" />
+    </svg>
+  );
+}
+
 export const EXERCISE_ICONS = {
   digits: IconDigits,
   sequence: IconSequence,
   cards: IconCards,
   stroop: IconStroop,
   math: IconMath,
+  reaction: IconReaction,
+  words: IconWords,
+  nback: IconNBack,
+  schulte: IconSchulte,
+  odd: IconOdd,
 };
+
 
 export function IconArrowBack(props: IconProps) {
   return (

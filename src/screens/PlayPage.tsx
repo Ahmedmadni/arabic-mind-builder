@@ -6,6 +6,11 @@ import { SequenceGame } from "../games/sequence/SequenceGame";
 import { CardMatchGame } from "../games/cardMatch/CardMatchGame";
 import { StroopGame } from "../games/stroop/StroopGame";
 import { MentalMathGame } from "../games/mentalMath/MentalMathGame";
+import { ReactionTimeGame } from "../games/reactionTime/ReactionTimeGame";
+import { WordRecallGame } from "../games/wordRecall/WordRecallGame";
+import { NBackGame } from "../games/nBack/NBackGame";
+import { SchulteGame } from "../games/schulte/SchulteGame";
+import { OddOneOutGame } from "../games/oddOneOut/OddOneOutGame";
 
 const GAME_COMPONENTS = {
   "digit-span": DigitSpanGame,
@@ -13,6 +18,11 @@ const GAME_COMPONENTS = {
   "card-match": CardMatchGame,
   stroop: StroopGame,
   "mental-math": MentalMathGame,
+  "reaction-time": ReactionTimeGame,
+  "word-recall": WordRecallGame,
+  "n-back": NBackGame,
+  schulte: SchulteGame,
+  "odd-one-out": OddOneOutGame,
 } as const;
 
 export function PlayPage() {
