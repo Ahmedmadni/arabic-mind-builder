@@ -20,9 +20,18 @@ interface BrainColors {
   pulse: string;
 }
 
+interface FoldPath {
+  hemisphere: Hemisphere;
+  points: THREE.Vector3[];
+  width: number;
+  strength: number;
+  speed: number;
+  phase: number;
+}
+
 const COLORS: Record<BrainState, BrainColors> = {
   idle: {
-    core: "#062d67",
+    core: "#061d4b",
     main: "#20a9ff",
     secondary: "#007bff",
     pulse: "#b8f6ff",
@@ -71,157 +80,205 @@ function seededRandom(seed: number) {
 }
 
 /**
- * Creates a point on the surface
- * of one brain hemisphere.
+ * Creates a brain-like 3D surface.
+ *
+ * vertical:
+ * top -> bottom
+ *
+ * horizontal:
+ * front -> back
  */
-function brainPoint(hemisphere: Hemisphere, vertical: number, horizontal: number, depth = 0) {
-  const normalizedVertical = Math.max(-1, Math.min(1, vertical / 1.08));
+function brainSurfacePoint(hemisphere: Hemisphere, vertical: number, horizontal: number, depth = 0) {
+  const y = vertical * 0.94;
 
-  const width = Math.sqrt(Math.max(0, 1 - Math.pow(normalizedVertical, 2)));
+  const normalizedY = Math.max(-1, Math.min(1, vertical / 1.08));
 
-  const angle = horizontal * Math.PI;
+  const verticalWidth = Math.sqrt(Math.max(0, 1 - Math.pow(normalizedY, 2)));
 
-  const x = hemisphere * (0.16 + width * (0.62 + Math.sin(angle * 2) * 0.035) + depth);
+  const frontBack = horizontal * Math.PI;
 
-  const y = vertical * 0.92;
+  const sideWidth = 0.58 + Math.sin(frontBack * 2.2) * 0.045;
 
-  const z = Math.sin(angle) * 0.56 * width;
+  const x = hemisphere * (0.16 + verticalWidth * sideWidth + depth);
+
+  const z = Math.sin(frontBack) * 0.62 * verticalWidth;
 
   return new THREE.Vector3(x, y, z);
 }
 
 /**
- * Primary organized brain folds.
+ * Creates large recognizable brain sulci.
  */
-function createMainFolds(hemisphere: Hemisphere) {
-  const folds: THREE.Vector3[][] = [];
+function createMajorFoldPaths(hemisphere: Hemisphere): FoldPath[] {
+  const paths: FoldPath[] = [];
 
   const patterns = [
     {
-      y: -0.76,
-      z: -0.2,
-      length: 1.15,
-      waves: 3,
+      vertical: -0.78,
+      start: -0.55,
+      length: 1.05,
+      waves: 2.8,
+      depth: -0.12,
     },
     {
-      y: -0.53,
-      z: 0.1,
+      vertical: -0.56,
+      start: -0.72,
       length: 1.42,
+      waves: 3.6,
+      depth: 0.08,
+    },
+    {
+      vertical: -0.31,
+      start: -0.78,
+      length: 1.62,
+      waves: 4.2,
+      depth: -0.04,
+    },
+    {
+      vertical: -0.04,
+      start: -0.84,
+      length: 1.74,
+      waves: 4.8,
+      depth: 0.13,
+    },
+    {
+      vertical: 0.24,
+      start: -0.72,
+      length: 1.56,
       waves: 4,
+      depth: -0.08,
     },
     {
-      y: -0.29,
-      z: -0.12,
-      length: 1.55,
-      waves: 4,
+      vertical: 0.49,
+      start: -0.62,
+      length: 1.34,
+      waves: 3.4,
+      depth: 0.1,
     },
     {
-      y: -0.03,
-      z: 0.18,
-      length: 1.72,
-      waves: 5,
-    },
-    {
-      y: 0.23,
-      z: -0.1,
-      length: 1.45,
-      waves: 4,
-    },
-    {
-      y: 0.48,
-      z: 0.12,
-      length: 1.28,
-      waves: 4,
-    },
-    {
-      y: 0.7,
-      z: -0.08,
-      length: 1.02,
-      waves: 3,
+      vertical: 0.71,
+      start: -0.48,
+      length: 1.08,
+      waves: 2.8,
+      depth: -0.05,
     },
   ];
 
   patterns.forEach((pattern, patternIndex) => {
     const points: THREE.Vector3[] = [];
 
-    for (let i = 0; i <= 48; i++) {
-      const progress = i / 48;
+    for (let i = 0; i <= 72; i++) {
+      const progress = i / 72;
 
-      const horizontal = -pattern.length / 2 + progress * pattern.length;
+      const horizontal = pattern.start + progress * pattern.length;
 
-      const wave = Math.sin(progress * Math.PI * pattern.waves + patternIndex) * 0.08;
+      const wave = Math.sin(progress * Math.PI * pattern.waves + patternIndex * 0.72) * 0.095;
 
-      const vertical = pattern.y + wave;
+      const secondaryWave = Math.sin(progress * Math.PI * 7.5 + patternIndex) * 0.025;
 
-      const depth = pattern.z + Math.sin(progress * Math.PI * 2) * 0.08;
+      const vertical = pattern.vertical + wave + secondaryWave;
 
-      points.push(brainPoint(hemisphere, vertical, horizontal + depth, 0.045));
+      const depth = pattern.depth + Math.sin(progress * Math.PI * 2) * 0.07;
+
+      points.push(brainSurfacePoint(hemisphere, vertical, horizontal, 0.065 + depth * 0.1));
     }
 
-    folds.push(points);
+    paths.push({
+      hemisphere,
+      points,
+      width: 0.026,
+      strength: 1,
+      speed: 0.55 + patternIndex * 0.08,
+      phase: patternIndex * 0.7,
+    });
   });
 
-  return folds;
+  return paths;
 }
 
 /**
- * Secondary smaller cortical folds.
+ * Creates smaller organized cortical folds
+ * around the major sulci.
  */
-function createSecondaryFolds(hemisphere: Hemisphere) {
-  const folds: THREE.Vector3[][] = [];
+function createSecondaryFoldPaths(hemisphere: Hemisphere): FoldPath[] {
+  const paths: FoldPath[] = [];
 
-  for (let row = 0; row < 8; row++) {
-    for (let column = 0; column < 5; column++) {
+  const bands = [-0.68, -0.47, -0.25, -0.02, 0.22, 0.45, 0.66];
+
+  bands.forEach((vertical, bandIndex) => {
+    const count = bandIndex % 2 === 0 ? 5 : 4;
+
+    for (let i = 0; i < count; i++) {
+      const start = -0.72 + i * (1.38 / Math.max(1, count - 1));
+
+      const length = 0.24 + seededRandom(bandIndex * 31 + i * 17) * 0.34;
+
       const points: THREE.Vector3[] = [];
 
-      const centerY = -0.84 + row * 0.24 + (seededRandom(row * 17 + column) - 0.5) * 0.1;
+      for (let j = 0; j <= 28; j++) {
+        const progress = j / 28;
 
-      const centerZ = -0.62 + column * 0.3;
+        const horizontal = start + (progress - 0.5) * length;
 
-      const length = 0.26 + seededRandom(row * 31 + column * 7) * 0.38;
+        const wave = Math.sin(progress * Math.PI * 2.7 + bandIndex * 0.8 + i) * 0.04;
 
-      for (let i = 0; i <= 24; i++) {
-        const progress = i / 24;
+        const verticalOffset = vertical + wave;
 
-        const offset = (progress - 0.5) * length;
-
-        const wave = Math.sin(progress * Math.PI * 3 + row) * 0.045;
-
-        points.push(brainPoint(hemisphere, centerY + wave, centerZ + offset, 0.052));
+        points.push(brainSurfacePoint(hemisphere, verticalOffset, horizontal, 0.085));
       }
 
-      folds.push(points);
+      paths.push({
+        hemisphere,
+        points,
+        width: 0.009,
+        strength: 0.58,
+        speed: 0.4 + seededRandom(bandIndex * 13 + i),
+        phase: seededRandom(bandIndex * 19 + i * 7) * Math.PI * 2,
+      });
     }
-  }
+  });
 
-  return folds;
+  return paths;
 }
 
-/**
- * Main brain volume.
- */
-function BrainBody({ state }: { state: BrainState }) {
+function BrainVolume({ state }: { state: BrainState }) {
   const colors = COLORS[state];
 
+  const groupRef = useRef<THREE.Group>(null);
+
+  useFrame(({ clock }) => {
+    if (!groupRef.current) {
+      return;
+    }
+
+    const time = clock.getElapsedTime();
+
+    const pulse = 1 + Math.sin(time * 1.35) * 0.012;
+
+    groupRef.current.scale.set(pulse, pulse, pulse);
+  });
+
   return (
-    <group>
+    <group ref={groupRef}>
       {([-1, 1] as Hemisphere[]).map((hemisphere) => (
         <group key={hemisphere}>
-          <mesh position={[hemisphere * 0.14, 0, 0]} scale={[0.98, 1.08, 0.94]}>
+          {/* Main brain hemisphere */}
+          <mesh position={[hemisphere * 0.145, 0, 0]} scale={[0.98, 1.09, 0.96]}>
             <sphereGeometry args={[1, 128, 128]} />
 
             <meshPhysicalMaterial
               color={colors.core}
               roughness={0.3}
-              metalness={0.45}
+              metalness={0.4}
               transparent
-              opacity={0.9}
+              opacity={0.94}
               emissive={colors.core}
-              emissiveIntensity={0.32}
+              emissiveIntensity={0.45}
             />
           </mesh>
 
-          <mesh position={[hemisphere * 0.14, 0, 0]} scale={[1.005, 1.09, 0.95]}>
+          {/* Subtle neural shell */}
+          <mesh position={[hemisphere * 0.145, 0, 0]} scale={[0.992, 1.1, 0.972]}>
             <sphereGeometry args={[1, 96, 96]} />
 
             <meshBasicMaterial color={colors.main} wireframe transparent opacity={0.045} />
@@ -229,94 +286,98 @@ function BrainBody({ state }: { state: BrainState }) {
         </group>
       ))}
 
-      {/* Central brain fissure */}
-      <mesh position={[0, 0, 0.03]}>
-        <boxGeometry args={[0.025, 1.86, 0.7]} />
+      {/* Deep longitudinal fissure */}
+      <mesh position={[0, 0, 0.045]}>
+        <boxGeometry args={[0.035, 1.9, 0.78]} />
 
-        <meshBasicMaterial color="#00152d" transparent opacity={0.9} />
+        <meshBasicMaterial color="#00142f" transparent opacity={0.92} />
       </mesh>
     </group>
   );
 }
 
-/**
- * Clearly visible primary
- * and secondary neural lines.
- */
-function FoldLines({ state }: { state: BrainState }) {
+function CorticalLines({ state }: { state: BrainState }) {
   const colors = COLORS[state];
 
-  const mainFolds = useMemo(() => [...createMainFolds(-1), ...createMainFolds(1)], []);
+  const majorPaths = useMemo(() => [...createMajorFoldPaths(-1), ...createMajorFoldPaths(1)], []);
 
-  const secondaryFolds = useMemo(() => [...createSecondaryFolds(-1), ...createSecondaryFolds(1)], []);
+  const secondaryPaths = useMemo(() => [...createSecondaryFoldPaths(-1), ...createSecondaryFoldPaths(1)], []);
 
   return (
     <group>
-      {/* PRIMARY LINES */}
-      {mainFolds.map((points, index) => {
-        const curve = new THREE.CatmullRomCurve3(points, false, "centripetal", 0.45);
+      {/* Major anatomical-style folds */}
+      {majorPaths.map((path, index) => {
+        const curve = new THREE.CatmullRomCurve3(path.points, false, "centripetal", 0.45);
 
         return (
-          <group key={`main-${index}`}>
-            {/* Neon halo */}
+          <group key={`major-${index}`}>
+            {/* Wide neon aura */}
             <mesh>
-              <tubeGeometry args={[curve, 64, 0.065, 8, false]} />
+              <tubeGeometry args={[curve, 96, 0.085, 8, false]} />
 
-              <meshBasicMaterial color={colors.main} transparent opacity={0.08} toneMapped={false} />
+              <meshBasicMaterial color={colors.main} transparent opacity={0.09} toneMapped={false} />
             </mesh>
 
-            {/* Visible main line */}
+            {/* Strong primary line */}
             <mesh>
-              <tubeGeometry args={[curve, 64, 0.023, 7, false]} />
+              <tubeGeometry args={[curve, 96, 0.027, 8, false]} />
 
               <meshBasicMaterial color={colors.main} toneMapped={false} />
+            </mesh>
+
+            {/* Bright inner highlight */}
+            <mesh>
+              <tubeGeometry args={[curve, 96, 0.009, 6, false]} />
+
+              <meshBasicMaterial color={colors.pulse} transparent opacity={0.7} toneMapped={false} />
             </mesh>
           </group>
         );
       })}
 
-      {/* SECONDARY LINES */}
-      {secondaryFolds.map((points, index) => {
-        const curve = new THREE.CatmullRomCurve3(points, false, "centripetal", 0.45);
+      {/* Secondary cortical detail */}
+      {secondaryPaths.map((path, index) => {
+        const curve = new THREE.CatmullRomCurve3(path.points, false, "centripetal", 0.45);
 
         return (
-          <mesh key={`secondary-${index}`}>
-            <tubeGeometry args={[curve, 32, 0.009, 5, false]} />
+          <group key={`secondary-${index}`}>
+            <mesh>
+              <tubeGeometry args={[curve, 48, 0.028, 6, false]} />
 
-            <meshBasicMaterial color={colors.secondary} transparent opacity={0.72} toneMapped={false} />
-          </mesh>
+              <meshBasicMaterial color={colors.secondary} transparent opacity={0.08} toneMapped={false} />
+            </mesh>
+
+            <mesh>
+              <tubeGeometry args={[curve, 48, path.width, 5, false]} />
+
+              <meshBasicMaterial color={colors.secondary} transparent opacity={path.strength} toneMapped={false} />
+            </mesh>
+          </group>
         );
       })}
     </group>
   );
 }
 
-/**
- * Animated energy particles
- * traveling across the brain.
- */
-function NeuralEnergy({ state }: { state: BrainState }) {
+function NeuralPulses({ state }: { state: BrainState }) {
   const colors = COLORS[state];
 
-  const particles = useMemo(
+  const majorPaths = useMemo(() => [...createMajorFoldPaths(-1), ...createMajorFoldPaths(1)], []);
+
+  const pulseData = useMemo(
     () =>
       Array.from(
         {
-          length: 60,
+          length: 22,
         },
         (_, index) => ({
-          hemisphere: index % 2 === 0 ? -1 : 1,
-
-          vertical: -0.82 + seededRandom(index * 13) * 1.64,
-
-          horizontal: -0.8 + seededRandom(index * 37) * 1.6,
-
-          speed: 0.35 + seededRandom(index * 47),
-
-          phase: seededRandom(index * 71) * Math.PI * 2,
+          path: index % majorPaths.length,
+          speed: 0.25 + seededRandom(index * 17) * 0.7,
+          offset: seededRandom(index * 31),
+          size: 0.018 + seededRandom(index * 41) * 0.012,
         }),
       ),
-    [],
+    [majorPaths.length],
   );
 
   const refs = useRef<Array<THREE.Mesh | null>>([]);
@@ -329,46 +390,55 @@ function NeuralEnergy({ state }: { state: BrainState }) {
         return;
       }
 
-      const particle = particles[index];
+      const data = pulseData[index];
 
-      const progress = (time * particle.speed * 0.08 + particle.phase) % 1;
+      const path = majorPaths[data.path];
 
-      const point = brainPoint(
-        particle.hemisphere as Hemisphere,
-        particle.vertical,
-        particle.horizontal + progress * 0.9,
-        0.075,
-      );
+      if (!path) {
+        return;
+      }
+
+      const curve = new THREE.CatmullRomCurve3(path.points, false, "centripetal", 0.45);
+
+      const progress = (time * data.speed * 0.18 + data.offset) % 1;
+
+      const point = curve.getPointAt(progress);
 
       mesh.position.copy(point);
 
-      const scale = 0.8 + Math.sin(time * 5 + particle.phase) * 0.35;
+      const pulse = 0.75 + Math.sin(time * 7 + index) * 0.35;
 
-      mesh.scale.setScalar(scale);
+      mesh.scale.setScalar(pulse);
     });
   });
 
   return (
     <group>
-      {particles.map((_, index) => (
-        <mesh
-          key={index}
-          ref={(mesh) => {
-            refs.current[index] = mesh;
-          }}
-        >
-          <sphereGeometry args={[0.018, 10, 10]} />
+      {pulseData.map((data, index) => (
+        <group key={index}>
+          {/* Halo */}
+          <mesh
+            ref={(mesh) => {
+              refs.current[index] = mesh;
+            }}
+          >
+            <sphereGeometry args={[data.size * 2.8, 12, 12]} />
 
-          <meshBasicMaterial color={colors.pulse} toneMapped={false} />
-        </mesh>
+            <meshBasicMaterial color={colors.pulse} transparent opacity={0.16} toneMapped={false} />
+          </mesh>
+
+          {/* Core pulse */}
+          <mesh>
+            <sphereGeometry args={[data.size, 12, 12]} />
+
+            <meshBasicMaterial color={colors.pulse} toneMapped={false} />
+          </mesh>
+        </group>
       ))}
     </group>
   );
 }
 
-/**
- * Mouse-controlled 3D movement.
- */
 function BrainRotation({ interactive, children }: { interactive: boolean; children: ReactNode }) {
   const groupRef = useRef<THREE.Group>(null);
 
@@ -381,15 +451,15 @@ function BrainRotation({ interactive, children }: { interactive: boolean; childr
 
     const time = clock.getElapsedTime();
 
-    const targetY = interactive ? pointer.x * 0.32 : 0;
+    const targetY = interactive ? pointer.x * 0.38 : 0;
 
-    const targetX = interactive ? -pointer.y * 0.2 : 0;
+    const targetX = interactive ? -pointer.y * 0.24 : 0;
 
-    groupRef.current.rotation.y += (targetY - groupRef.current.rotation.y) * 0.06;
+    groupRef.current.rotation.y += (targetY - groupRef.current.rotation.y) * 0.065;
 
-    groupRef.current.rotation.x += (targetX - groupRef.current.rotation.x) * 0.06;
+    groupRef.current.rotation.x += (targetX - groupRef.current.rotation.x) * 0.065;
 
-    groupRef.current.rotation.z = Math.sin(time * 0.3) * 0.015;
+    groupRef.current.rotation.z = Math.sin(time * 0.32) * 0.012;
   });
 
   return <group ref={groupRef}>{children}</group>;
@@ -400,35 +470,35 @@ function BrainScene({ interactive, state }: { interactive: boolean; state: Brain
 
   return (
     <>
-      <ambientLight intensity={0.3} />
+      <ambientLight intensity={0.28} />
 
-      <pointLight position={[-3, 2, 3]} color={colors.main} intensity={5} distance={7} />
+      <pointLight position={[-3, 2, 3]} color={colors.main} intensity={6} distance={8} />
 
-      <pointLight position={[3, -1, 2]} color={colors.secondary} intensity={4} distance={6} />
+      <pointLight position={[3, -1, 2]} color={colors.secondary} intensity={5} distance={7} />
 
-      <pointLight position={[0, 0, -3]} color={colors.pulse} intensity={2} distance={5} />
+      <pointLight position={[0, 0, -3]} color={colors.pulse} intensity={2.5} distance={6} />
 
       <BrainRotation interactive={interactive}>
-        <BrainBody state={state} />
+        <BrainVolume state={state} />
 
-        <FoldLines state={state} />
+        <CorticalLines state={state} />
 
-        <NeuralEnergy state={state} />
+        <NeuralPulses state={state} />
       </BrainRotation>
 
       <EffectComposer>
-        <Bloom intensity={2} luminanceThreshold={0.08} luminanceSmoothing={0.7} mipmapBlur />
+        <Bloom intensity={2.35} luminanceThreshold={0.06} luminanceSmoothing={0.68} mipmapBlur />
 
-        <Noise opacity={0.018} />
+        <Noise opacity={0.016} />
 
-        <Vignette eskil={false} offset={0.22} darkness={0.5} />
+        <Vignette eskil={false} offset={0.2} darkness={0.48} />
       </EffectComposer>
     </>
   );
 }
 
 export function InteractiveBrain({
-  size = 620,
+  size = 680,
   interactive = true,
   className = "",
   stateOverride,
@@ -469,7 +539,7 @@ export function InteractiveBrain({
       <Canvas
         dpr={[1, 2]}
         camera={{
-          position: [0, 0, 3.4],
+          position: [0, 0, 3.35],
           fov: 38,
           near: 0.1,
           far: 100,
