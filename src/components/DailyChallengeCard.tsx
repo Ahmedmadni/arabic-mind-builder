@@ -4,6 +4,7 @@ import { getExercise } from "../lib/exercises";
 import { getTodayExerciseId, todayKey } from "../lib/dailyChallenge";
 import { useDailyChallenge } from "../store/useDailyChallenge";
 import { EXERCISE_ICONS, IconBell, IconFlame } from "./Icons";
+import { unlockAudio, play } from "../lib/neuralAudio";
 
 export function DailyChallengeCard() {
   const exercise = getExercise(getTodayExerciseId())!;
@@ -23,30 +24,42 @@ export function DailyChallengeCard() {
       setReminderEnabled(false);
       return;
     }
-
     setReminderEnabled(true);
     setNotice("هيفكّرك جوّه التطبيق كل ما تفتحه ولحد ما تخلّص تحدي اليوم.");
-
     if (typeof Notification === "undefined") return;
     try {
       const permission = await Notification.requestPermission();
       if (permission === "granted") {
-        new Notification("معمل التركيز", { body: "تم تفعيل التذكير اليومي 🎉" });
+        new Notification("Brainy", { body: "تم تفعيل التذكير اليومي 🎉" });
       }
     } catch {
-      // Notification permission is best-effort; the in-app banner still works either way.
+      // best-effort
     }
   }
 
   return (
-    <div className="motion-safe:animate-fade-up relative overflow-hidden rounded-3xl bg-teal-900 p-6 text-paper shadow-card">
-      <div className="flex items-start justify-between gap-3">
-        <span className="rounded-full bg-paper/15 px-3 py-1 text-xs font-bold">تحدّي اليوم</span>
-        <div className="flex items-center gap-3">
+    <div className="relative overflow-hidden rounded-3xl border border-teal-500/25 bg-gradient-to-br from-[rgba(15,58,50,0.6)] via-[rgba(20,50,45,0.4)] to-[rgba(245,182,74,0.08)] p-6 backdrop-blur-xl">
+      {/* Neural line overlay */}
+      <svg aria-hidden className="pointer-events-none absolute inset-0 h-full w-full opacity-40" preserveAspectRatio="none">
+        <defs>
+          <linearGradient id="dc-line" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stopColor="#6bf0d6" stopOpacity="0.4" />
+            <stop offset="100%" stopColor="#f5b64a" stopOpacity="0.2" />
+          </linearGradient>
+        </defs>
+        <path d="M0,60 Q80,20 200,60 T400,60" fill="none" stroke="url(#dc-line)" strokeWidth="1" />
+        <path d="M0,100 Q120,140 240,100 T480,100" fill="none" stroke="url(#dc-line)" strokeWidth="0.8" strokeDasharray="2 4" />
+      </svg>
+
+      <div className="relative flex items-start justify-between gap-3">
+        <span className="rounded-full border border-white/15 bg-white/10 px-3 py-1 text-[11px] font-bold tracking-wider text-teal-900">
+          تحدّي اليوم
+        </span>
+        <div className="flex items-center gap-2">
           {streak > 0 && (
-            <span className="flex items-center gap-1 rounded-full bg-amber-500/20 px-2.5 py-1 text-xs font-bold text-amber-500">
+            <span className="flex items-center gap-1 rounded-full border border-amber-500/40 bg-amber-500/15 px-2.5 py-1 text-xs font-bold text-amber-500">
               <IconFlame className="size-3.5" />
-              <span className="font-numeric">{streak}</span> يوم متتالي
+              <span className="font-numeric">{streak}</span> يوم
             </span>
           )}
           <button
@@ -55,38 +68,40 @@ export function DailyChallengeCard() {
             aria-pressed={reminderEnabled}
             aria-label="تذكير يومي"
             className={`flex items-center gap-1 rounded-full px-2.5 py-1 text-xs font-bold transition-colors ${
-              reminderEnabled ? "bg-amber-500 text-teal-950" : "bg-paper/15 text-paper hover:bg-paper/25"
+              reminderEnabled ? "bg-amber-500 text-teal-950" : "border border-white/15 bg-white/[0.05] text-teal-900 hover:bg-white/[0.1]"
             }`}
           >
             <IconBell className="size-3.5" />
-            {reminderEnabled ? "التذكير شغّال" : "ذكّرني يوميًا"}
+            {reminderEnabled ? "التذكير شغّال" : "ذكّرني"}
           </button>
         </div>
       </div>
 
-      <div className="mt-4 flex items-center gap-4">
-        <span className="flex size-12 shrink-0 items-center justify-center rounded-2xl bg-paper/10">
-          <Icon className="size-6" />
+      <div className="relative mt-5 flex items-center gap-4">
+        <span className="flex size-14 shrink-0 items-center justify-center rounded-2xl bg-white/[0.06] text-teal-900 ring-1 ring-teal-500/30">
+          <Icon className="size-7" />
         </span>
-        <div>
-          <h3 className="font-display text-xl font-extrabold text-paper">{exercise.title}</h3>
-          <p className="mt-0.5 text-sm text-paper/75">{exercise.description}</p>
+        <div className="min-w-0">
+          <p className="text-[11px] font-semibold uppercase tracking-widest text-teal-800/80">{exercise.category}</p>
+          <h3 className="font-display text-xl font-extrabold text-teal-900">{exercise.title}</h3>
+          <p className="mt-0.5 text-sm text-ink-soft">{exercise.description}</p>
         </div>
       </div>
 
-      <div className="mt-5 flex items-center gap-3">
+      <div className="relative mt-5 flex items-center gap-3">
         <Link
           to={`/play/${exercise.id}`}
-          className="rounded-2xl bg-amber-500 px-5 py-2.5 font-display text-sm font-bold text-teal-950 transition-colors hover:bg-amber-600"
+          onClick={() => { unlockAudio(); play("tap"); }}
+          className="rounded-2xl bg-amber-500 px-5 py-2.5 font-display text-sm font-bold text-teal-950 shadow-[0_10px_30px_-10px_rgba(245,182,74,0.5)] transition-transform hover:scale-[1.02]"
         >
           {isDoneToday ? "العب تاني" : "ابدأ تحدّي اليوم"}
         </Link>
         {isDoneToday && (
-          <span className="text-sm font-semibold text-amber-500">تم إنجاز تحدّي اليوم ✓</span>
+          <span className="text-sm font-semibold text-teal-800">تم إنجاز تحدّي اليوم ✓</span>
         )}
       </div>
 
-      {notice && <p className="mt-3 text-xs text-paper/70">{notice}</p>}
+      {notice && <p className="relative mt-3 text-xs text-ink-soft">{notice}</p>}
     </div>
   );
 }
