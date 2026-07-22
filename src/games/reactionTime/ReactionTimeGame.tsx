@@ -3,6 +3,7 @@ import { Header } from "../../components/Header";
 import { Button } from "../../components/Button";
 import { ResultCard } from "../../components/ResultCard";
 import { getExercise } from "../../lib/exercises";
+import { play, unlockAudio } from "../../lib/neuralAudio";
 import { useBestScores } from "../../store/useBestScores";
 import { recordCompletion } from "../../lib/recordCompletion";
 
@@ -33,6 +34,11 @@ export function ReactionTimeGame() {
     },
     [],
   );
+
+  useEffect(() => {
+    if (phase === "go") play("start");
+    else if (phase === "tooSoon") play("wrong");
+  }, [phase]);
 
   const scheduleGo = useCallback(() => {
     setPhase("waiting");
@@ -71,6 +77,7 @@ export function ReactionTimeGame() {
     }
     if (phase === "go") {
       const elapsed = Math.round(performance.now() - startAt.current);
+      play("correct");
       const next = [...times, elapsed];
       setTimes(next);
       setLastTime(elapsed);
@@ -124,7 +131,7 @@ export function ReactionTimeGame() {
               5 جولات — اضغط على الدائرة بأسرع ما تقدر لحظة ما لونها يتحوّل للأخضر. لو ضغطت قبل ما
               يتحوّل، هتاخد جزاء.
             </p>
-            <Button onClick={start}>ابدأ التمرين</Button>
+            <Button onClick={() => { unlockAudio(); start(); }}>ابدأ التمرين</Button>
           </div>
         )}
 

@@ -6,6 +6,7 @@ import { Keypad } from "../../components/Keypad";
 import { ResultCard } from "../../components/ResultCard";
 import { SynapsePulse } from "../../components/SynapsePulse";
 import { getExercise } from "../../lib/exercises";
+import { play, unlockAudio } from "../../lib/neuralAudio";
 import { useMentalMath } from "./useMentalMath";
 
 const exercise = getExercise("mental-math")!;
@@ -28,7 +29,12 @@ export function MentalMathGame() {
 
   const [pulseKey, setPulseKey] = useState(0);
   useEffect(() => {
-    if (feedback === "correct") setPulseKey((k) => k + 1);
+    if (feedback === "correct") {
+      setPulseKey((k) => k + 1);
+      play("correct");
+    } else if (feedback === "wrong") {
+      play("wrong");
+    }
   }, [feedback]);
 
   return (
@@ -46,7 +52,7 @@ export function MentalMathGame() {
               حل أكبر عدد من مسائل الجمع والطرح والضرب في 60 ثانية. اكتب الإجابة من الكيباد واضغط
               تأكيد.
             </p>
-            <Button onClick={start}>ابدأ التمرين</Button>
+            <Button onClick={() => { unlockAudio(); play("start"); start(); }}>ابدأ التمرين</Button>
           </div>
         )}
 

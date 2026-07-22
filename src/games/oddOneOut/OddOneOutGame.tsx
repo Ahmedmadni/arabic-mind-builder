@@ -3,7 +3,9 @@ import { Header } from "../../components/Header";
 import { StatsBar } from "../../components/StatsBar";
 import { Button } from "../../components/Button";
 import { ResultCard } from "../../components/ResultCard";
+import { SynapsePulse } from "../../components/SynapsePulse";
 import { getExercise } from "../../lib/exercises";
+import { play, unlockAudio } from "../../lib/neuralAudio";
 import { useBestScores } from "../../store/useBestScores";
 import { recordCompletion } from "../../lib/recordCompletion";
 
@@ -35,6 +37,7 @@ export function OddOneOutGame() {
   const [feedback, setFeedback] = useState<"correct" | "wrong" | null>(null);
   const [best, setBest] = useState<number | undefined>(undefined);
   const [isNewBest, setIsNewBest] = useState(false);
+  const [pulseKey, setPulseKey] = useState(0);
 
   const interval = useRef<ReturnType<typeof setInterval> | null>(null);
   const submitScore = useBestScores((s) => s.submitScore);
@@ -93,9 +96,12 @@ export function OddOneOutGame() {
       if (i === puzzle.oddIndex) {
         setScore((s) => s + 1);
         setFeedback("correct");
+        setPulseKey((k) => k + 1);
+        play("correct");
       } else {
         setScore((s) => Math.max(0, s - 1));
         setFeedback("wrong");
+        play("wrong");
       }
       setTimeout(() => {
         setFeedback(null);
@@ -120,16 +126,17 @@ export function OddOneOutGame() {
               في كل شبكة رمز مختلف عن الباقي — اضغط عليه بأسرع وقت. عندك {ROUND_SECONDS} ثانية.
               الإجابة الخطأ بتنقّص نقطة.
             </p>
-            <Button onClick={start}>ابدأ التمرين</Button>
+            <Button onClick={() => { unlockAudio(); play("start"); start(); }}>ابدأ التمرين</Button>
           </div>
         )}
 
         {phase === "playing" && (
           <div
-            className={`grid grid-cols-3 gap-2 rounded-3xl bg-paper-raised p-3 shadow-card transition-colors ${
+            className={`relative grid grid-cols-3 gap-2 rounded-3xl bg-paper-raised p-3 shadow-card transition-colors ${
               feedback === "wrong" ? "ring-2 ring-coral-500" : ""
             }`}
           >
+            <SynapsePulse pulseKey={pulseKey} tone="teal" />
             {puzzle.cells.map((sym, i) => (
               <button
                 key={i}

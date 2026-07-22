@@ -5,6 +5,7 @@ import { Button } from "../../components/Button";
 import { ResultCard } from "../../components/ResultCard";
 import { SynapsePulse } from "../../components/SynapsePulse";
 import { getExercise } from "../../lib/exercises";
+import { play, unlockAudio } from "../../lib/neuralAudio";
 import { useSequence } from "./useSequence";
 
 const exercise = getExercise("sequence")!;
@@ -22,9 +23,16 @@ export function SequenceGame() {
   const [pulseKey, setPulseKey] = useState(0);
   const prevScore = useRef(0);
   useEffect(() => {
-    if (score > prevScore.current) setPulseKey((k) => k + 1);
+    if (score > prevScore.current) {
+      setPulseKey((k) => k + 1);
+      play("correct");
+    }
     prevScore.current = score;
   }, [score]);
+
+  useEffect(() => {
+    if (wrongPad !== null) play("wrong");
+  }, [wrongPad]);
 
   return (
     <div className="min-h-dvh bg-paper">
@@ -41,7 +49,7 @@ export function SequenceGame() {
               راقب تسلسل الألوان وكرّره بنفس الترتيب بالضغط على المربعات. كل جولة بيتضاف لون جديد
               للتسلسل.
             </p>
-            <Button onClick={start}>ابدأ التمرين</Button>
+            <Button onClick={() => { unlockAudio(); play("start"); start(); }}>ابدأ التمرين</Button>
           </div>
         )}
 

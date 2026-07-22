@@ -5,6 +5,7 @@ import { Button } from "../../components/Button";
 import { ResultCard } from "../../components/ResultCard";
 import { SynapsePulse } from "../../components/SynapsePulse";
 import { getExercise } from "../../lib/exercises";
+import { play, unlockAudio } from "../../lib/neuralAudio";
 import { useCardMatch } from "./useCardMatch";
 
 const exercise = getExercise("card-match")!;
@@ -16,7 +17,10 @@ export function CardMatchGame() {
   const [pulseKey, setPulseKey] = useState(0);
   const prevMatched = useRef(0);
   useEffect(() => {
-    if (matchedCount > prevMatched.current) setPulseKey((k) => k + 1);
+    if (matchedCount > prevMatched.current) {
+      setPulseKey((k) => k + 1);
+      play("correct");
+    }
     prevMatched.current = matchedCount;
   }, [matchedCount]);
 
@@ -35,7 +39,7 @@ export function CardMatchGame() {
               اقلب بطاقتين في كل مرة، ولاقي الرمزين المتطابقين. حاول توصل لكل الأزواج الثمانية بأقل
               عدد ممكن من الحركات.
             </p>
-            <Button onClick={start}>ابدأ التمرين</Button>
+            <Button onClick={() => { unlockAudio(); play("start"); start(); }}>ابدأ التمرين</Button>
           </div>
         )}
 

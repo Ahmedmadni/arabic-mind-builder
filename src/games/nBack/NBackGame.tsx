@@ -3,7 +3,9 @@ import { Header } from "../../components/Header";
 import { StatsBar } from "../../components/StatsBar";
 import { Button } from "../../components/Button";
 import { ResultCard } from "../../components/ResultCard";
+import { SynapsePulse } from "../../components/SynapsePulse";
 import { getExercise } from "../../lib/exercises";
+import { play, unlockAudio } from "../../lib/neuralAudio";
 import { useBestScores } from "../../store/useBestScores";
 import { recordCompletion } from "../../lib/recordCompletion";
 
@@ -30,6 +32,7 @@ export function NBackGame() {
   const [feedback, setFeedback] = useState<"hit" | "miss" | null>(null);
   const [best, setBest] = useState<number | undefined>(undefined);
   const [isNewBest, setIsNewBest] = useState(false);
+  const [pulseKey, setPulseKey] = useState(0);
 
   const prevRef = useRef<string | null>(null);
   const isMatchRef = useRef<boolean>(false);
@@ -47,6 +50,15 @@ export function NBackGame() {
     },
     [],
   );
+
+  useEffect(() => {
+    if (feedback === "hit") {
+      setPulseKey((k) => k + 1);
+      play("correct");
+    } else if (feedback === "miss") {
+      play("wrong");
+    }
+  }, [feedback]);
 
   const finish = useCallback(
     (finalScore: number) => {
@@ -123,14 +135,14 @@ export function NBackGame() {
               هيظهر لك حرف كل حوالي ثانيتين. اضغط «مطابق» فقط لو الحرف الحالي هو نفس الحرف اللي قبله
               مباشرة. مجموع 20 محاولة.
             </p>
-            <Button onClick={start}>ابدأ التمرين</Button>
+            <Button onClick={() => { unlockAudio(); play("start"); start(); }}>ابدأ التمرين</Button>
           </div>
         )}
 
         {phase === "playing" && (
           <div className="flex flex-col gap-6">
             <div
-              className={`flex aspect-square w-full items-center justify-center rounded-3xl bg-paper-raised shadow-card transition-colors ${
+              className={`relative flex aspect-square w-full items-center justify-center rounded-3xl bg-paper-raised shadow-card transition-colors ${
                 feedback === "hit"
                   ? "ring-4 ring-teal-500"
                   : feedback === "miss"
@@ -138,6 +150,7 @@ export function NBackGame() {
                     : ""
               }`}
             >
+              <SynapsePulse pulseKey={pulseKey} tone="teal" />
               <span className="font-display text-8xl font-black text-teal-900">{current}</span>
             </div>
             <Button variant="secondary" onClick={press}>

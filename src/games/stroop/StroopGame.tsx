@@ -5,6 +5,7 @@ import { Button } from "../../components/Button";
 import { ResultCard } from "../../components/ResultCard";
 import { SynapsePulse } from "../../components/SynapsePulse";
 import { getExercise } from "../../lib/exercises";
+import { play, unlockAudio } from "../../lib/neuralAudio";
 import { useStroop } from "./useStroop";
 import { STROOP_COLORS } from "./colors";
 
@@ -16,7 +17,12 @@ export function StroopGame() {
 
   const [pulseKey, setPulseKey] = useState(0);
   useEffect(() => {
-    if (feedback === "correct") setPulseKey((k) => k + 1);
+    if (feedback === "correct") {
+      setPulseKey((k) => k + 1);
+      play("correct");
+    } else if (feedback === "wrong") {
+      play("wrong");
+    }
   }, [feedback]);
 
   return (
@@ -34,7 +40,7 @@ export function StroopGame() {
               هيتعرض عليك اسم لون مكتوب بلون حبر مختلف. اختار <span className="font-bold text-teal-800">لون الحبر</span>{" "}
               مش الكلمة نفسها. عندك 30 ثانية، والإجابة الصح +1 والغلط -1.
             </p>
-            <Button onClick={start}>ابدأ التمرين</Button>
+            <Button onClick={() => { unlockAudio(); play("start"); start(); }}>ابدأ التمرين</Button>
           </div>
         )}
 
