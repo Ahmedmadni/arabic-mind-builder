@@ -3,6 +3,7 @@ import { Header } from "../../components/Header";
 import { Button } from "../../components/Button";
 import { ResultCard } from "../../components/ResultCard";
 import { getExercise } from "../../lib/exercises";
+import { play, unlockAudio } from "../../lib/neuralAudio";
 import { useBestScores } from "../../store/useBestScores";
 import { recordCompletion } from "../../lib/recordCompletion";
 
@@ -98,7 +99,7 @@ export function WordRecallGame() {
               هتشوف {LIST_SIZE} كلمات لمدة {MEMORIZE_SECONDS} ثانية. حاول تحفظها، وبعدين اكتب اللي
               فاكرها في أي ترتيب.
             </p>
-            <Button onClick={start}>ابدأ التمرين</Button>
+            <Button onClick={() => { unlockAudio(); play("start"); start(); }}>ابدأ التمرين</Button>
           </div>
         )}
 

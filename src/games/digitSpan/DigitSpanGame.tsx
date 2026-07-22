@@ -6,6 +6,7 @@ import { Keypad } from "../../components/Keypad";
 import { ResultCard } from "../../components/ResultCard";
 import { SynapsePulse } from "../../components/SynapsePulse";
 import { getExercise } from "../../lib/exercises";
+import { play, unlockAudio } from "../../lib/neuralAudio";
 import { useDigitSpan } from "./useDigitSpan";
 
 const exercise = getExercise("digit-span")!;
@@ -17,7 +18,10 @@ export function DigitSpanGame() {
   const [pulseKey, setPulseKey] = useState(0);
   const prevScore = useRef(0);
   useEffect(() => {
-    if (score > prevScore.current) setPulseKey((k) => k + 1);
+    if (score > prevScore.current) {
+      setPulseKey((k) => k + 1);
+      play("correct");
+    }
     prevScore.current = score;
   }, [score]);
 
@@ -36,7 +40,7 @@ export function DigitSpanGame() {
               هيتعرض عليك رقم رقم، احفظهم بالترتيب، وبعدين استرجعهم من الكيباد. كل ما تنجح، السلسلة
               بتزيد رقم. أول خطأ بينهي الجولة.
             </p>
-            <Button onClick={start}>ابدأ التمرين</Button>
+            <Button onClick={() => { unlockAudio(); play("start"); start(); }}>ابدأ التمرين</Button>
           </div>
         )}
 

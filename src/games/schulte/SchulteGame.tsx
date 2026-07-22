@@ -3,6 +3,7 @@ import { Header } from "../../components/Header";
 import { Button } from "../../components/Button";
 import { ResultCard } from "../../components/ResultCard";
 import { getExercise } from "../../lib/exercises";
+import { play, unlockAudio } from "../../lib/neuralAudio";
 import { useBestScores } from "../../store/useBestScores";
 import { recordCompletion } from "../../lib/recordCompletion";
 
@@ -62,9 +63,11 @@ export function SchulteGame() {
       if (phase !== "playing") return;
       if (n !== next) {
         setWrong(n);
+        play("wrong");
         setTimeout(() => setWrong(null), 250);
         return;
       }
+      play("tap");
       if (n === TOTAL) {
         const totalSeconds = Math.round((performance.now() - startAt.current) / 100) / 10;
         if (tick.current) clearInterval(tick.current);
@@ -93,7 +96,7 @@ export function SchulteGame() {
               اضغط الأرقام من 1 لـ {TOTAL} بالترتيب. حاول تثبّت عينك في وسط الجدول واستخدم رؤيتك
               المحيطية للبحث عن الرقم التالي.
             </p>
-            <Button onClick={start}>ابدأ التمرين</Button>
+            <Button onClick={() => { unlockAudio(); play("start"); start(); }}>ابدأ التمرين</Button>
           </div>
         )}
 
