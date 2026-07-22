@@ -11,22 +11,24 @@ import { useEffect, type ReactNode } from "react";
 
 import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
+import { BrainStateProvider } from "../components/brain/BrainStateContext";
+import { CursorGlow } from "../components/brain/CursorGlow";
 
 function NotFoundComponent() {
   return (
-    <div className="flex min-h-screen items-center justify-center bg-background px-4">
-      <div className="max-w-md text-center">
-        <h1 className="text-7xl font-bold text-foreground">404</h1>
-        <h2 className="mt-4 text-xl font-semibold text-foreground">Page not found</h2>
-        <p className="mt-2 text-sm text-muted-foreground">
-          The page you're looking for doesn't exist or has been moved.
+    <div className="flex min-h-screen items-center justify-center px-4">
+      <div className="glass max-w-md rounded-3xl p-8 text-center">
+        <h1 className="font-numeric text-7xl font-bold text-teal-900">404</h1>
+        <h2 className="mt-4 text-xl font-semibold text-ink">الصفحة غير موجودة</h2>
+        <p className="mt-2 text-sm text-ink-soft">
+          المسار اللي بتحاول تفتحه مش موجود أو اتنقل.
         </p>
         <div className="mt-6">
           <Link
             to="/"
-            className="inline-flex items-center justify-center rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary/90"
+            className="inline-flex items-center justify-center rounded-2xl bg-teal-900 px-5 py-2.5 text-sm font-bold text-paper transition-transform hover:scale-[1.02]"
           >
-            Go home
+            العودة للرئيسية
           </Link>
         </div>
       </div>
@@ -42,29 +44,21 @@ function ErrorComponent({ error, reset }: { error: Error; reset: () => void }) {
   }, [error]);
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-background px-4">
-      <div className="max-w-md text-center">
-        <h1 className="text-xl font-semibold tracking-tight text-foreground">
-          This page didn't load
-        </h1>
-        <p className="mt-2 text-sm text-muted-foreground">
-          Something went wrong on our end. You can try refreshing or head back home.
+    <div className="flex min-h-screen items-center justify-center px-4">
+      <div className="glass max-w-md rounded-3xl p-8 text-center">
+        <h1 className="text-xl font-semibold text-ink">حصل خطأ غير متوقع</h1>
+        <p className="mt-2 text-sm text-ink-soft">
+          حاول تعمل تحديث للصفحة أو ارجع للرئيسية.
         </p>
         <div className="mt-6 flex flex-wrap justify-center gap-2">
           <button
-            onClick={() => {
-              router.invalidate();
-              reset();
-            }}
-            className="inline-flex items-center justify-center rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary/90"
+            onClick={() => { router.invalidate(); reset(); }}
+            className="rounded-2xl bg-teal-900 px-4 py-2 text-sm font-bold text-paper"
           >
-            Try again
+            حاول تاني
           </button>
-          <a
-            href="/"
-            className="inline-flex items-center justify-center rounded-md border border-input bg-background px-4 py-2 text-sm font-medium text-foreground transition-colors hover:bg-accent"
-          >
-            Go home
+          <a href="/" className="rounded-2xl border border-white/10 px-4 py-2 text-sm font-medium text-ink hover:bg-white/5">
+            الرئيسية
           </a>
         </div>
       </div>
@@ -77,24 +71,22 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
-      { title: "معمل التركيز — تدريبات إنعاش العقل والذاكرة" },
+      { title: "Brainy — درّب عقلك، طوّر تركيزك" },
       {
         name: "description",
         content:
-          "معمل التركيز — تطبيق تدريبات إنعاش العقل والذاكرة. تمارين معرفية قصيرة ومتدرّجة الصعوبة لتنشيط الذاكرة والانتباه وسرعة المعالجة.",
+          "Brainy — مساحة تفاعلية حية لتدريب الذاكرة والانتباه وسرعة التفكير عبر تمارين قصيرة مستوحاة من علم الأعصاب.",
       },
-      { name: "theme-color", content: "#0F3A32" },
-      { property: "og:title", content: "معمل التركيز — تدريبات إنعاش العقل والذاكرة" },
+      { name: "theme-color", content: "#050b14" },
+      { property: "og:title", content: "Brainy — درّب عقلك، طوّر تركيزك" },
       {
         property: "og:description",
-        content: "معمل التركيز — تطبيق تدريبات إنعاش العقل والذاكرة. تمارين معرفية قصيرة ومتدرّجة الصعوبة لتنشيط الذاكرة والانتباه وسرعة المعالجة.",
+        content: "تجربة عصبية غامرة: عقل نابض، مسارات ضوئية، وعشر تمارين لتنشيط الذاكرة والتركيز.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
-      { name: "twitter:title", content: "معمل التركيز — تدريبات إنعاش العقل والذاكرة" },
-      { name: "twitter:description", content: "معمل التركيز — تطبيق تدريبات إنعاش العقل والذاكرة. تمارين معرفية قصيرة ومتدرّجة الصعوبة لتنشيط الذاكرة والانتباه وسرعة المعالجة." },
-      { property: "og:image", content: "https://storage.googleapis.com/gpt-engineer-file-uploads/attachments/og-images/32c0ff3a-c865-4cf5-88fb-ceae556fd378" },
-      { name: "twitter:image", content: "https://storage.googleapis.com/gpt-engineer-file-uploads/attachments/og-images/32c0ff3a-c865-4cf5-88fb-ceae556fd378" },
+      { name: "twitter:title", content: "Brainy — درّب عقلك، طوّر تركيزك" },
+      { name: "twitter:description", content: "تجربة عصبية غامرة لتدريب الذاكرة والتركيز." },
     ],
     links: [
       { rel: "stylesheet", href: appCss },
@@ -127,14 +119,17 @@ function RootShell({ children }: { children: ReactNode }) {
   );
 }
 
-
 function RootComponent() {
   const { queryClient } = Route.useRouteContext();
 
   return (
     <QueryClientProvider client={queryClient}>
-      {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
-      <Outlet />
+      <BrainStateProvider>
+        <CursorGlow />
+        <div className="relative z-10">
+          <Outlet />
+        </div>
+      </BrainStateProvider>
     </QueryClientProvider>
   );
 }

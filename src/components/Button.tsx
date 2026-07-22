@@ -9,11 +9,11 @@ interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
 
 const variantClasses: Record<Variant, string> = {
   primary:
-    "bg-teal-900 text-paper hover:bg-teal-800 active:bg-teal-950 shadow-card disabled:opacity-40",
+    "bg-gradient-to-br from-teal-900 to-teal-500 text-paper shadow-[0_10px_30px_-10px_rgba(80,220,200,0.55)] hover:shadow-[0_14px_40px_-10px_rgba(80,220,200,0.7)] disabled:opacity-40",
   secondary:
-    "bg-amber-500 text-teal-950 hover:bg-amber-600 active:bg-amber-600 shadow-card disabled:opacity-40",
+    "bg-amber-500 text-teal-950 shadow-[0_10px_30px_-10px_rgba(245,182,74,0.55)] hover:bg-amber-600 disabled:opacity-40",
   ghost:
-    "bg-transparent text-teal-900 hover:bg-teal-50 border border-teal-900/15 disabled:opacity-40",
+    "bg-white/[0.04] text-teal-900 border border-white/10 hover:bg-white/[0.08] disabled:opacity-40",
 };
 
 export function Button({ variant = "primary", className = "", children, ...rest }: ButtonProps) {

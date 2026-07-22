@@ -37,10 +37,16 @@ export function TrendChart({ data, direction }: TrendChartProps) {
         viewBox={`0 0 ${WIDTH} ${HEIGHT}`}
         className="w-full"
         role="img"
-        aria-label={`رسم بياني يوضح تطور النتائج عبر ${data.length} محاولة، من ${first} إلى ${last}`}
+        aria-label={`رسم بياني لتطور النتائج عبر ${data.length} محاولة`}
       >
-        <path d={areaPath} fill="var(--color-teal-500)" opacity={0.12} />
-        <path d={linePath} fill="none" stroke="var(--color-teal-800)" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" />
+        <defs>
+          <linearGradient id="trend-fill" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stopColor="#6bf0d6" stopOpacity="0.35" />
+            <stop offset="100%" stopColor="#6bf0d6" stopOpacity="0" />
+          </linearGradient>
+        </defs>
+        <path d={areaPath} fill="url(#trend-fill)" />
+        <path d={linePath} fill="none" stroke="#6bf0d6" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" />
         {points.map((p, i) => {
           const isLast = i === points.length - 1;
           return (
@@ -49,7 +55,7 @@ export function TrendChart({ data, direction }: TrendChartProps) {
               cx={p.x}
               cy={p.y}
               r={isLast ? 4 : 2.5}
-              fill={isLast ? "var(--color-amber-500)" : "var(--color-teal-800)"}
+              fill={isLast ? "#f5b64a" : "#6bf0d6"}
             >
               <title>{p.score}</title>
             </circle>
@@ -62,10 +68,10 @@ export function TrendChart({ data, direction }: TrendChartProps) {
         </span>
         <span
           className={`font-semibold ${
-            unchanged ? "text-ink-soft" : improved ? "text-teal-700" : "text-coral-600"
+            unchanged ? "text-ink-soft" : improved ? "text-teal-700" : "text-coral-500"
           }`}
         >
-          {unchanged ? "بدون تغيير" : improved ? "▲ في تحسّن" : "▼ محتاج تدريب أكتر"}
+          {unchanged ? "بدون تغيير" : improved ? "▲ في تحسّن" : "▼ محتاج تدريب"}
         </span>
         <span>
           آخر محاولة: <span className="font-numeric font-semibold text-teal-800">{last}</span>

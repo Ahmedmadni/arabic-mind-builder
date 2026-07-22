@@ -32,12 +32,12 @@ export function StatsBar({ level, score, scoreLabel = "النقاط", time, time
   }
 
   return (
-    <div className="grid grid-flow-col auto-cols-fr gap-2 rounded-2xl bg-teal-950/[0.04] p-2">
+    <div className="grid grid-flow-col auto-cols-fr gap-2 rounded-2xl border border-white/10 bg-white/[0.03] p-2 backdrop-blur-xl">
       {stats.map((stat) => (
         <div
           key={stat.label}
           className={`flex flex-col items-center gap-0.5 rounded-xl px-3 py-2 text-center transition-colors ${
-            stat.urgent ? "bg-coral-100 text-coral-600" : "text-teal-900"
+            stat.urgent ? "bg-coral-500/15 text-coral-500" : "text-teal-900"
           }`}
         >
           <span className="flex items-center gap-1 text-[11px] font-semibold text-ink-soft">
