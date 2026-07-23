@@ -1,9 +1,3 @@
-// @Lovable.dev/vite-tanstack-config already includes the following — do NOT add them manually
-// or the app will break with duplicate plugins:
-//   - TanStack devtools (dev-only, first), tanstackStart, viteReact, tailwindcss, tsConfigPaths,
-//     nitro (build-only using cloudflare as a default target), VITE_* env injection, @ path alias,
-//     React/TanStack dedupe, error logger plugins, and sandbox detection (port/host/strictPort).
-
 import { defineConfig } from "@Lovable.dev/vite-tanstack-config";
 import { VitePWA } from "vite-plugin-pwa";
 
@@ -13,16 +7,11 @@ export default defineConfig({
       VitePWA({
         registerType: "autoUpdate",
 
-        includeAssets: [
-          "favicon.ico",
-          "robots.txt",
-          "apple-touch-icon.png",
-        ],
+        includeAssets: ["favicon.ico", "robots.txt", "apple-touch-icon.png"],
 
         manifest: {
           name: "Arabic Mind Builder",
           short_name: "Mind Builder",
-
           description: "Arabic Mind Builder",
 
           start_url: "/",
@@ -55,19 +44,15 @@ export default defineConfig({
 
         workbox: {
           cleanupOutdatedCaches: true,
-
           navigateFallback: "/",
 
-          globPatterns: [
-            "**/*.{js,css,html,ico,png,svg,webp,avif,woff,woff2}",
-          ],
+          globPatterns: ["**/*.{js,css,html,ico,png,svg,webp,avif,woff,woff2}"],
 
           navigateFallbackDenylist: [/^\/api\//],
 
           runtimeCaching: [
             {
               urlPattern: /^https:\/\/fonts\.(googleapis|gstatic)\.com\/.*/i,
-
               handler: "CacheFirst",
 
               options: {
