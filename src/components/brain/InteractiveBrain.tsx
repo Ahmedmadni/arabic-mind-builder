@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import brainAsset from "@/assets/brain-muscle.png.asset.json";
+import brainImage from "@/assets/brain-muscle-teal.png";
 import { useBrainState, type BrainState } from "./BrainStateContext";
 
 interface InteractiveBrainProps {
