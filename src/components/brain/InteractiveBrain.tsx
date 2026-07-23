@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import brainAsset from "@/assets/brain-muscle.png.asset.json";
+import brainImage from "@/assets/brain-muscle-teal.png";
 import { useBrainState, type BrainState } from "./BrainStateContext";
 
 interface InteractiveBrainProps {
@@ -135,7 +135,7 @@ export function InteractiveBrain({
       >
         {/* pulsing brain image */}
         <img
-          src={brainAsset.url}
+          src={brainImage}
           alt=""
           draggable={false}
           className="relative w-[92%] h-[92%] object-contain"
