@@ -10,9 +10,9 @@ export default defineConfig({
         includeAssets: ["favicon.ico", "robots.txt", "apple-touch-icon.png"],
 
         manifest: {
-          name: "Arabic Mind Builder",
-          short_name: "Mind Builder",
-          description: "Arabic Mind Builder",
+          name: "Brainy Arabic Boost",
+          short_name: "Brainy",
+          description: "منصة تفاعلية لتطوير اللغة العربية والمهارات العقلية",
 
           start_url: "/",
           scope: "/",
@@ -20,8 +20,8 @@ export default defineConfig({
           display: "standalone",
           orientation: "portrait-primary",
 
-          theme_color: "#0b0b0f",
-          background_color: "#0b0b0f",
+          theme_color: "#071426",
+          background_color: "#020817",
 
           lang: "ar",
           dir: "rtl",
@@ -44,6 +44,7 @@ export default defineConfig({
 
         workbox: {
           cleanupOutdatedCaches: true,
+
           navigateFallback: "/",
 
           globPatterns: ["**/*.{js,css,html,ico,png,svg,webp,avif,woff,woff2}"],
@@ -53,6 +54,7 @@ export default defineConfig({
           runtimeCaching: [
             {
               urlPattern: /^https:\/\/fonts\.(googleapis|gstatic)\.com\/.*/i,
+
               handler: "CacheFirst",
 
               options: {
