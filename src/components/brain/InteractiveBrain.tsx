@@ -135,7 +135,7 @@ export function InteractiveBrain({
       >
         {/* pulsing brain image */}
         <img
-          src={brainAsset.url}
+          src={brainImage}
           alt=""
           draggable={false}
           className="relative w-[92%] h-[92%] object-contain"
