@@ -107,15 +107,22 @@ export function InteractiveBrain({
           <span
             className="pointer-events-none absolute inset-0 rounded-full"
             style={{
-              border: `1px solid ${accent}55`,
+              border: `2px solid ${accent}aa`,
               animation: `brainSpark ${pulseDuration * 1.4}s ease-out infinite`,
             }}
           />
           <span
             className="pointer-events-none absolute inset-0 rounded-full"
             style={{
-              border: `1px solid ${accent}33`,
+              border: `2px solid ${accent}77`,
               animation: `brainSpark ${pulseDuration * 1.4}s ease-out ${pulseDuration * 0.5}s infinite`,
+            }}
+          />
+          <span
+            className="pointer-events-none absolute inset-0 rounded-full"
+            style={{
+              boxShadow: `0 0 0 0 ${accent}88`,
+              animation: `brainHeartbeat ${pulseDuration}s ease-in-out infinite`,
             }}
           />
         </>
