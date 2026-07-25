@@ -8,7 +8,10 @@ export type ExerciseId =
   | "word-recall"
   | "n-back"
   | "schulte"
-  | "odd-one-out";
+  | "odd-one-out"
+  | "go-no-go"
+  | "mental-rotation"
+  | "anagram";
 
 export type ScoreDirection = "higher" | "lower";
 
@@ -31,7 +34,10 @@ export interface ExerciseMeta {
     | "words"
     | "nback"
     | "schulte"
-    | "odd";
+    | "odd"
+    | "gonogo"
+    | "rotation"
+    | "anagram";
 }
 
 export const EXERCISES: ExerciseMeta[] = [
@@ -144,6 +150,39 @@ export const EXERCISES: ExerciseMeta[] = [
     scoreDirection: "higher",
     tip: "المسح البصري السريع بيدرّب القشرة الجدارية على تصفية المشتّتات والتقاط الفروق الدقيقة — مهارة مهمة في القراءة والقيادة.",
     icon: "odd",
+  },
+  {
+    id: "go-no-go",
+    title: "أخضر أم أحمر",
+    category: "كبح الاستجابة",
+    description: "اضغط لو الدائرة خضراء، وامتنع لو حمراء — تحكّم في اندفاعك.",
+    scoreLabel: "نقاط",
+    scoreUnit: "نقطة",
+    scoreDirection: "higher",
+    tip: "مهارة كبح الاستجابة (Response Inhibition) بتعتمد على القشرة الجبهية — تدريبها بيقوّي ضبط النفس ومقاومة التصرّفات الاندفاعية.",
+    icon: "gonogo",
+  },
+  {
+    id: "mental-rotation",
+    title: "الدوران الذهني",
+    category: "الذكاء المكاني",
+    description: "شكلين — قرّر لو هما نفس الشكل مدوَّر ولا انعكاس مرآة.",
+    scoreLabel: "إجابات صحيحة",
+    scoreUnit: "نقطة",
+    scoreDirection: "higher",
+    tip: "التدوير الذهني بيدرّب القشرة الجدارية على معالجة العلاقات المكانية — أساسي في الهندسة، الملاحة، والفهم البصري.",
+    icon: "rotation",
+  },
+  {
+    id: "anagram",
+    title: "كلمات مبعثرة",
+    category: "المرونة اللغوية",
+    description: "رتّب الحروف ذهنيًا واختار الكلمة الصحيحة قبل ما ينفد الوقت.",
+    scoreLabel: "إجابات صحيحة",
+    scoreUnit: "نقطة",
+    scoreDirection: "higher",
+    tip: "إعادة ترتيب الحروف بتنشّط منطقة بروكا ومناطق اللغة — بتقوّي المرونة الذهنية ومهارة الاستدعاء اللفظي.",
+    icon: "anagram",
   },
 ];
 

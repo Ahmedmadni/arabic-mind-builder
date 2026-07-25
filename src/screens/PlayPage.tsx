@@ -11,6 +11,9 @@ import { WordRecallGame } from "../games/wordRecall/WordRecallGame";
 import { NBackGame } from "../games/nBack/NBackGame";
 import { SchulteGame } from "../games/schulte/SchulteGame";
 import { OddOneOutGame } from "../games/oddOneOut/OddOneOutGame";
+import { GoNoGoGame } from "../games/goNoGo/GoNoGoGame";
+import { MentalRotationGame } from "../games/mentalRotation/MentalRotationGame";
+import { AnagramGame } from "../games/anagram/AnagramGame";
 
 const GAME_COMPONENTS = {
   "digit-span": DigitSpanGame,
@@ -23,6 +26,9 @@ const GAME_COMPONENTS = {
   "n-back": NBackGame,
   schulte: SchulteGame,
   "odd-one-out": OddOneOutGame,
+  "go-no-go": GoNoGoGame,
+  "mental-rotation": MentalRotationGame,
+  anagram: AnagramGame,
 } as const;
 
 export function PlayPage() {
