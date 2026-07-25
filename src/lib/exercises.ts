@@ -8,7 +8,10 @@ export type ExerciseId =
   | "word-recall"
   | "n-back"
   | "schulte"
-  | "odd-one-out";
+  | "odd-one-out"
+  | "go-no-go"
+  | "mental-rotation"
+  | "anagram";
 
 export type ScoreDirection = "higher" | "lower";
 
@@ -31,7 +34,10 @@ export interface ExerciseMeta {
     | "words"
     | "nback"
     | "schulte"
-    | "odd";
+    | "odd"
+    | "gonogo"
+    | "rotation"
+    | "anagram";
 }
 
 export const EXERCISES: ExerciseMeta[] = [
