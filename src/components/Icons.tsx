@@ -112,6 +112,35 @@ export function IconOdd(props: IconProps) {
   );
 }
 
+export function IconGoNoGo(props: IconProps) {
+  return (
+    <svg {...base} stroke="currentColor" {...props}>
+      <circle cx="8" cy="12" r="4" />
+      <circle cx="16" cy="12" r="4" />
+      <path d="M20 4 4 20" strokeDasharray="0.1 2.5" />
+    </svg>
+  );
+}
+
+export function IconRotation(props: IconProps) {
+  return (
+    <svg {...base} stroke="currentColor" {...props}>
+      <path d="M4 12a8 8 0 0 1 14-5.3" />
+      <path d="M18 3v4h-4" />
+      <rect x="8" y="12" width="8" height="8" rx="1.5" transform="rotate(15 12 16)" />
+    </svg>
+  );
+}
+
+export function IconAnagram(props: IconProps) {
+  return (
+    <svg {...base} stroke="currentColor" {...props}>
+      <path d="M5 8h3l2 8h1M9 12h3" />
+      <path d="M14 16l3-8 3 8M15 13h4" />
+    </svg>
+  );
+}
+
 export const EXERCISE_ICONS = {
   digits: IconDigits,
   sequence: IconSequence,
@@ -123,6 +152,9 @@ export const EXERCISE_ICONS = {
   nback: IconNBack,
   schulte: IconSchulte,
   odd: IconOdd,
+  gonogo: IconGoNoGo,
+  rotation: IconRotation,
+  anagram: IconAnagram,
 };
 
 
