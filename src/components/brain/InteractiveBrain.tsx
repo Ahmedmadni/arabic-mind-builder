@@ -41,6 +41,7 @@ export function InteractiveBrain({
   const wrapRef = useRef<HTMLDivElement>(null);
   const innerRef = useRef<HTMLDivElement>(null);
   const [reducedMotion, setReducedMotion] = useState(false);
+  const [pressed, setPressed] = useState(false);
 
   useEffect(() => {
     const media = window.matchMedia("(prefers-reduced-motion: reduce)");
@@ -85,20 +86,31 @@ export function InteractiveBrain({
     };
   }, [interactive, reducedMotion]);
 
+  const intensity = pressed ? 1.7 : 1;
+  const pressDur = pressed ? pulseDuration * 0.5 : pulseDuration;
+
+  const onPressStart = () => setPressed(true);
+  const onPressEnd = () => setPressed(false);
+
   return (
     <div
       ref={wrapRef}
       className={`relative select-none ${className}`}
-      style={{ width: size, height: size, maxWidth: "100%", aspectRatio: "1", perspective: "900px" }}
+      style={{ width: size, height: size, maxWidth: "100%", aspectRatio: "1", perspective: "900px", touchAction: "manipulation" }}
+      onPointerDown={onPressStart}
+      onPointerUp={onPressEnd}
+      onPointerCancel={onPressEnd}
+      onPointerLeave={onPressEnd}
       aria-hidden="true"
     >
       {/* aura */}
       <div
         className="pointer-events-none absolute inset-0 -z-10 rounded-full"
         style={{
-          background: `radial-gradient(circle at 50% 50%, ${accent}66 0%, ${accent}22 40%, transparent 70%)`,
-          filter: "blur(30px)",
-          animation: reducedMotion ? undefined : `brainAura ${pulseDuration * 1.6}s ease-in-out infinite`,
+          background: `radial-gradient(circle at 50% 50%, ${accent}${pressed ? "aa" : "66"} 0%, ${accent}22 40%, transparent 70%)`,
+          filter: `blur(${pressed ? 44 : 30}px)`,
+          transition: "background 0.2s ease, filter 0.2s ease",
+          animation: reducedMotion ? undefined : `brainAura ${pressDur * 1.6}s ease-in-out infinite`,
         }}
       />
       {/* spark rings */}
@@ -108,21 +120,21 @@ export function InteractiveBrain({
             className="pointer-events-none absolute inset-0 rounded-full"
             style={{
               border: `2px solid ${accent}aa`,
-              animation: `brainSpark ${pulseDuration * 1.4}s ease-out infinite`,
+              animation: `brainSpark ${pressDur * 1.4}s ease-out infinite`,
             }}
           />
           <span
             className="pointer-events-none absolute inset-0 rounded-full"
             style={{
               border: `2px solid ${accent}77`,
-              animation: `brainSpark ${pulseDuration * 1.4}s ease-out ${pulseDuration * 0.5}s infinite`,
+              animation: `brainSpark ${pressDur * 1.4}s ease-out ${pressDur * 0.5}s infinite`,
             }}
           />
           <span
             className="pointer-events-none absolute inset-0 rounded-full"
             style={{
               boxShadow: `0 0 0 0 ${accent}88`,
-              animation: `brainHeartbeat ${pulseDuration}s ease-in-out infinite`,
+              animation: `brainHeartbeat ${pressDur}s ease-in-out infinite`,
             }}
           />
         </>
@@ -138,8 +150,10 @@ export function InteractiveBrain({
           alt=""
           className="h-full w-full object-contain"
           style={{
-            filter: `drop-shadow(0 0 24px ${accent}88) drop-shadow(0 12px 30px rgba(0,0,0,0.55))`,
-            animation: reducedMotion ? undefined : `brainPulse ${pulseDuration}s ease-in-out infinite`,
+            filter: `drop-shadow(0 0 ${24 * intensity}px ${accent}${pressed ? "cc" : "88"}) drop-shadow(0 12px 30px rgba(0,0,0,0.55))`,
+            animation: reducedMotion ? undefined : `brainPulse ${pressDur}s ease-in-out infinite`,
+            transform: pressed ? "scale(1.06)" : "scale(1)",
+            transition: "transform 0.15s ease, filter 0.2s ease",
           }}
           draggable={false}
         />
