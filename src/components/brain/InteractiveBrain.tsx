@@ -86,11 +86,21 @@ export function InteractiveBrain({
     };
   }, [interactive, reducedMotion]);
 
+  const intensity = pressed ? 1.7 : 1;
+  const pressDur = pressed ? pulseDuration * 0.5 : pulseDuration;
+
+  const onPressStart = () => setPressed(true);
+  const onPressEnd = () => setPressed(false);
+
   return (
     <div
       ref={wrapRef}
       className={`relative select-none ${className}`}
-      style={{ width: size, height: size, maxWidth: "100%", aspectRatio: "1", perspective: "900px" }}
+      style={{ width: size, height: size, maxWidth: "100%", aspectRatio: "1", perspective: "900px", touchAction: "manipulation" }}
+      onPointerDown={onPressStart}
+      onPointerUp={onPressEnd}
+      onPointerCancel={onPressEnd}
+      onPointerLeave={onPressEnd}
       aria-hidden="true"
     >
       {/* aura */}
