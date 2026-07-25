@@ -107,15 +107,22 @@ export function InteractiveBrain({
           <span
             className="pointer-events-none absolute inset-0 rounded-full"
             style={{
-              border: `1px solid ${accent}55`,
+              border: `2px solid ${accent}aa`,
               animation: `brainSpark ${pulseDuration * 1.4}s ease-out infinite`,
             }}
           />
           <span
             className="pointer-events-none absolute inset-0 rounded-full"
             style={{
-              border: `1px solid ${accent}33`,
+              border: `2px solid ${accent}77`,
               animation: `brainSpark ${pulseDuration * 1.4}s ease-out ${pulseDuration * 0.5}s infinite`,
+            }}
+          />
+          <span
+            className="pointer-events-none absolute inset-0 rounded-full"
+            style={{
+              boxShadow: `0 0 0 0 ${accent}88`,
+              animation: `brainHeartbeat ${pulseDuration}s ease-in-out infinite`,
             }}
           />
         </>
@@ -140,16 +147,23 @@ export function InteractiveBrain({
 
       <style>{`
         @keyframes brainPulse {
-          0%, 100% { transform: scale(1); }
-          50% { transform: scale(1.045); }
+          0%, 100% { transform: scale(1); filter: brightness(1); }
+          20% { transform: scale(1.09); filter: brightness(1.18); }
+          40% { transform: scale(0.98); filter: brightness(0.95); }
+          60% { transform: scale(1.05); filter: brightness(1.1); }
         }
         @keyframes brainAura {
-          0%, 100% { opacity: 0.75; transform: scale(1); }
-          50% { opacity: 1; transform: scale(1.08); }
+          0%, 100% { opacity: 0.6; transform: scale(1); }
+          50% { opacity: 1; transform: scale(1.15); }
         }
         @keyframes brainSpark {
-          0% { opacity: 0.7; transform: scale(0.85); }
-          100% { opacity: 0; transform: scale(1.4); }
+          0% { opacity: 0.9; transform: scale(0.85); }
+          100% { opacity: 0; transform: scale(1.5); }
+        }
+        @keyframes brainHeartbeat {
+          0%, 100% { box-shadow: 0 0 0 0 ${accent}00; }
+          25% { box-shadow: 0 0 40px 8px ${accent}55; }
+          50% { box-shadow: 0 0 0 0 ${accent}00; }
         }
       `}</style>
     </div>
