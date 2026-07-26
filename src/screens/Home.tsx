@@ -61,6 +61,10 @@ export function Home() {
               </a>
             </div>
 
+            <div className="mt-3">
+              <DifficultyPicker />
+            </div>
+
             <p className="mt-2 max-w-md text-xs leading-relaxed text-ink-soft/70">
               أداة تدريب ذهني للتنشيط اليومي، وليست بديلاً عن تشخيص أو استشارة طبية.
             </p>
