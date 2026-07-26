@@ -5,6 +5,7 @@ import { ExerciseCard } from "../components/ExerciseCard";
 import { DailyChallengeCard } from "../components/DailyChallengeCard";
 import { EXERCISES } from "../lib/exercises";
 import { InteractiveBrain } from "../components/brain/InteractiveBrain";
+import { DifficultyPicker } from "../components/DifficultyPicker";
 import { getTodayExerciseId } from "../lib/dailyChallenge";
 import { unlockAudio, play } from "../lib/neuralAudio";
 
