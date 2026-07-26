@@ -13,6 +13,7 @@ import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
 import { BrainStateProvider } from "../components/brain/BrainStateContext";
 import { CursorGlow } from "../components/brain/CursorGlow";
+import { UpdatePrompt } from "../components/UpdatePrompt";
 
 function NotFoundComponent() {
   return (
@@ -131,6 +132,7 @@ function RootComponent() {
         <div className="relative z-10">
           <Outlet />
         </div>
+        <UpdatePrompt />
       </BrainStateProvider>
     </QueryClientProvider>
   );
