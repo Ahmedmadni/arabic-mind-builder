@@ -132,6 +132,7 @@ function RootComponent() {
         <div className="relative z-10">
           <Outlet />
         </div>
+        <UpdatePrompt />
       </BrainStateProvider>
     </QueryClientProvider>
   );
