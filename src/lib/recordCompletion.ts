@@ -2,8 +2,29 @@ import type { ExerciseId } from "./exercises";
 import { useHistory } from "../store/useHistory";
 import { useDailyChallenge } from "../store/useDailyChallenge";
 import { getTodayExerciseId } from "./dailyChallenge";
+import { useActivityStreak } from "../store/useActivityStreak";
+import { useAchievements } from "../store/useAchievements";
+import { evaluateAchievements } from "./achievements";
 
-export function recordCompletion(exerciseId: ExerciseId, score: number) {
+export function recordCompletion(
+  exerciseId: ExerciseId,
+  score: number,
+  opts: { isNewBest?: boolean } = {},
+) {
   useHistory.getState().recordSession(exerciseId, score);
   useDailyChallenge.getState().completeIfToday(exerciseId, getTodayExerciseId());
+  useActivityStreak.getState().markActiveToday();
+
+  const achievementsStore = useAchievements.getState();
+  const totalNewBests = opts.isNewBest
+    ? achievementsStore.incrementNewBests()
+    : achievementsStore.totalNewBests;
+
+  const unlocked = evaluateAchievements({
+    history: useHistory.getState().history,
+    streak: useActivityStreak.getState().streak,
+    isNewBest: Boolean(opts.isNewBest),
+    totalNewBests,
+  });
+  achievementsStore.unlock(unlocked);
 }
