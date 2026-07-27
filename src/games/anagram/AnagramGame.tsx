@@ -68,7 +68,7 @@ export function AnagramGame() {
     (finalScore: number) => {
       const newBest = submitScore("anagram", finalScore, "higher");
       setIsNewBest(newBest);
-      recordCompletion("anagram", finalScore);
+      recordCompletion("anagram", finalScore, { isNewBest: newBest });
       setPhase("result");
     },
     [submitScore],

@@ -66,7 +66,7 @@ export function useSequence() {
       clearTimers();
       const newBest = submitScore("sequence", finalScore, "higher");
       setIsNewBest(newBest);
-      recordCompletion("sequence", finalScore);
+      recordCompletion("sequence", finalScore, { isNewBest: newBest });
       setPhase("result");
     },
     [submitScore]

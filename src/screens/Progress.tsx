@@ -6,16 +6,23 @@ import { EXERCISES } from "../lib/exercises";
 import { useHistory } from "../store/useHistory";
 import { useBestScores } from "../store/useBestScores";
 import { useDailyChallenge } from "../store/useDailyChallenge";
+import { useActivityStreak } from "../store/useActivityStreak";
+import { useAchievements } from "../store/useAchievements";
+import { ACHIEVEMENTS } from "../lib/achievements";
 import { NeuralSkillMap } from "../components/brain/NeuralSkillMap";
 
 export function Progress() {
   const history = useHistory((s) => s.history);
   const bestScores = useBestScores((s) => s.bestScores);
-  const streak = useDailyChallenge((s) => s.streak);
+  const dailyStreak = useDailyChallenge((s) => s.streak);
+  const activityStreak = useActivityStreak((s) => s.streak);
+  const longestStreak = useActivityStreak((s) => s.longestStreak);
+  const unlocked = useAchievements((s) => s.unlocked);
 
   const totalSessions = Object.values(history).reduce((sum, arr) => sum + (arr?.length ?? 0), 0);
   const totalSkills = Object.keys(history).length;
   const level = Math.max(1, Math.floor(totalSessions / 5) + 1);
+  const unlockedCount = Object.keys(unlocked).length;
 
   return (
     <div className="min-h-dvh">
@@ -26,7 +33,9 @@ export function Progress() {
         <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
           {[
             { label: "المستوى", value: level, hint: "كل 5 محاولات = مستوى" },
-            { label: "السلسلة", value: `${streak} يوم`, hint: "أيام متتالية" },
+            { label: "سلسلة النشاط", value: `${activityStreak} يوم`, hint: `الأطول: ${longestStreak} يوم` },
+            { label: "تحدي اليومي", value: `${dailyStreak} يوم`, hint: "تمرين اليوم متتالي" },
+            { label: "الشارات", value: `${unlockedCount}/${ACHIEVEMENTS.length}`, hint: "إنجازات مفتوحة" },
             { label: "التمارين", value: totalSessions, hint: "إجمالي المحاولات" },
             { label: "المهارات", value: `${totalSkills}/${EXERCISES.length}`, hint: "مهارات نشطة" },
           ].map((s) => (
@@ -37,6 +46,43 @@ export function Progress() {
             </div>
           ))}
         </div>
+
+        {/* Achievements */}
+        <div className="rounded-3xl border border-white/10 bg-white/[0.02] p-6 backdrop-blur-xl">
+          <div className="mb-4 flex items-center justify-between">
+            <h2 className="font-display text-lg font-bold text-teal-900">الشارات والإنجازات</h2>
+            <span className="text-xs text-ink-soft">{unlockedCount} / {ACHIEVEMENTS.length}</span>
+          </div>
+          <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
+            {ACHIEVEMENTS.map((a) => {
+              const isOpen = Boolean(unlocked[a.id]);
+              return (
+                <div
+                  key={a.id}
+                  className={`flex items-start gap-3 rounded-2xl border p-3 transition-all ${
+                    isOpen
+                      ? "border-teal-500/40 bg-gradient-to-br from-teal-900/25 to-teal-500/10 shadow-[0_10px_30px_-15px_rgba(80,220,200,0.6)]"
+                      : "border-white/5 bg-white/[0.02] opacity-55"
+                  }`}
+                >
+                  <span
+                    className={`flex size-10 shrink-0 items-center justify-center rounded-xl text-xl ring-1 ${
+                      isOpen ? "bg-teal-500/20 ring-teal-500/40" : "bg-white/[0.03] ring-white/10 grayscale"
+                    }`}
+                  >
+                    {a.emoji}
+                  </span>
+                  <div className="min-w-0">
+                    <p className="font-display text-sm font-bold text-teal-900">{a.title}</p>
+                    <p className="text-[11px] leading-relaxed text-ink-soft">{a.description}</p>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        </div>
+
+
 
         {/* Neural skill map */}
         <div className="rounded-3xl border border-white/10 bg-white/[0.02] p-6 backdrop-blur-xl">

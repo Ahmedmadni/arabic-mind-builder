@@ -70,7 +70,7 @@ export function useDigitSpan() {
       clearTimers();
       const newBest = submitScore("digit-span", finalScore, "higher");
       setIsNewBest(newBest);
-      recordCompletion("digit-span", finalScore);
+      recordCompletion("digit-span", finalScore, { isNewBest: newBest });
       setPhase("result");
     },
     [submitScore]
