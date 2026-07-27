@@ -48,7 +48,7 @@ export function useStroop() {
       if (interval.current) clearInterval(interval.current);
       const newBest = submitScore("stroop", finalScore, "higher");
       setIsNewBest(newBest);
-      recordCompletion("stroop", finalScore);
+      recordCompletion("stroop", finalScore, { isNewBest: newBest });
       setPhase("result");
     },
     [submitScore]

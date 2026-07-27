@@ -65,7 +65,7 @@ export function NBackGame() {
       const clamped = Math.max(0, finalScore);
       const newBest = submitScore("n-back", clamped, "higher");
       setIsNewBest(newBest);
-      recordCompletion("n-back", clamped);
+      recordCompletion("n-back", clamped, { isNewBest: newBest });
       setScore(clamped);
       setPhase("result");
     },

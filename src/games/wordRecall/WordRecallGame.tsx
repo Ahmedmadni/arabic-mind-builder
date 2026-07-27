@@ -84,7 +84,7 @@ export function WordRecallGame() {
     setScore(correct);
     const newBest = submitScore("word-recall", correct, "higher");
     setIsNewBest(newBest);
-    recordCompletion("word-recall", correct);
+    recordCompletion("word-recall", correct, { isNewBest: newBest });
     setPhase("result");
   }, [answer, words, submitScore]);
 

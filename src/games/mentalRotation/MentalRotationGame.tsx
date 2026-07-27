@@ -65,7 +65,7 @@ export function MentalRotationGame() {
     (finalScore: number) => {
       const newBest = submitScore("mental-rotation", finalScore, "higher");
       setIsNewBest(newBest);
-      recordCompletion("mental-rotation", finalScore);
+      recordCompletion("mental-rotation", finalScore, { isNewBest: newBest });
       setPhase("result");
     },
     [submitScore],

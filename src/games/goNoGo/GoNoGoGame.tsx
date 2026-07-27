@@ -47,7 +47,7 @@ export function GoNoGoGame() {
       if (stimRef.current) clearInterval(stimRef.current);
       const newBest = submitScore("go-no-go", finalScore, "higher");
       setIsNewBest(newBest);
-      recordCompletion("go-no-go", finalScore);
+      recordCompletion("go-no-go", finalScore, { isNewBest: newBest });
       setPhase("result");
     },
     [submitScore],

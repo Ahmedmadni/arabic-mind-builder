@@ -62,7 +62,7 @@ export function ReactionTimeGame() {
       const avg = Math.round(finalTimes.reduce((a, b) => a + b, 0) / finalTimes.length);
       const newBest = submitScore("reaction-time", avg, "lower");
       setIsNewBest(newBest);
-      recordCompletion("reaction-time", avg);
+      recordCompletion("reaction-time", avg, { isNewBest: newBest });
       setLastTime(avg);
       setPhase("result");
     },

@@ -79,7 +79,7 @@ export function useMentalMath() {
       if (interval.current) clearInterval(interval.current);
       const newBest = submitScore("mental-math", finalScore, "higher");
       setIsNewBest(newBest);
-      recordCompletion("mental-math", finalScore);
+      recordCompletion("mental-math", finalScore, { isNewBest: newBest });
       setPhase("result");
     },
     [submitScore]

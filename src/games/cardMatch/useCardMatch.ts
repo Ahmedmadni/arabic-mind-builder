@@ -59,7 +59,7 @@ export function useCardMatch() {
       const t = setTimeout(() => {
         const newBest = submitScore("card-match", moves, "lower");
         setIsNewBest(newBest);
-        recordCompletion("card-match", moves);
+        recordCompletion("card-match", moves, { isNewBest: newBest });
         setPhase("result");
       }, 500);
       timeouts.current.push(t);

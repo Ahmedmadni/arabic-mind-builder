@@ -56,7 +56,7 @@ export function OddOneOutGame() {
       if (interval.current) clearInterval(interval.current);
       const newBest = submitScore("odd-one-out", finalScore, "higher");
       setIsNewBest(newBest);
-      recordCompletion("odd-one-out", finalScore);
+      recordCompletion("odd-one-out", finalScore, { isNewBest: newBest });
       setPhase("result");
     },
     [submitScore],

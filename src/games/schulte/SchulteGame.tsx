@@ -73,7 +73,7 @@ export function SchulteGame() {
         if (tick.current) clearInterval(tick.current);
         const newBest = submitScore("schulte", totalSeconds, "lower");
         setIsNewBest(newBest);
-        recordCompletion("schulte", totalSeconds);
+        recordCompletion("schulte", totalSeconds, { isNewBest: newBest });
         setElapsed(totalSeconds);
         setPhase("result");
         return;
