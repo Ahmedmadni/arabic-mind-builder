@@ -1,7 +1,9 @@
 import { useEffect, useState } from "react";
-import { Link } from "@tanstack/react-router";
+import { Link, useRouter } from "@tanstack/react-router";
 import { IconArrowBack, IconBrain, IconChartLine } from "./Icons";
 import { isMuted, setMuted, unlockAudio, play } from "../lib/neuralAudio";
+import { supabase } from "@/integrations/supabase/client";
+import { useAuthSession } from "../hooks/useAuthSession";
 
 interface HeaderProps {
   backTo?: string;
