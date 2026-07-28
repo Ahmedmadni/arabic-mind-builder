@@ -15,6 +15,7 @@ import { BrainStateProvider } from "../components/brain/BrainStateContext";
 import { CursorGlow } from "../components/brain/CursorGlow";
 import { UpdatePrompt } from "../components/UpdatePrompt";
 import { AchievementToast } from "../components/AchievementToast";
+import { useAuthSession } from "../hooks/useAuthSession";
 
 function NotFoundComponent() {
   return (
