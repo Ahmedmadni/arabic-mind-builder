@@ -131,11 +131,37 @@ function RootComponent() {
       <BrainStateProvider>
         <CursorGlow />
         <div className="relative z-10">
-          <Outlet />
+          <AuthGate>
+            <Outlet />
+          </AuthGate>
         </div>
         <UpdatePrompt />
         <AchievementToast />
       </BrainStateProvider>
     </QueryClientProvider>
   );
+}
+
+function AuthGate({ children }: { children: ReactNode }) {
+  const { session, loading } = useAuthSession();
+  const router = useRouter();
+  const pathname = router.state.location.pathname;
+  const isAuthRoute = pathname === "/auth";
+
+  useEffect(() => {
+    if (loading) return;
+    if (!session && !isAuthRoute) {
+      router.navigate({ to: "/auth", replace: true });
+    }
+  }, [loading, session, isAuthRoute, router]);
+
+  if (loading) {
+    return (
+      <div className="flex min-h-dvh items-center justify-center">
+        <div className="size-10 animate-spin rounded-full border-2 border-teal-500 border-t-transparent" />
+      </div>
+    );
+  }
+  if (!session && !isAuthRoute) return null;
+  return <>{children}</>;
 }
