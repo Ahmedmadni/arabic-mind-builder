@@ -1,7 +1,9 @@
 import { useEffect, useState } from "react";
-import { Link } from "@tanstack/react-router";
+import { Link, useRouter } from "@tanstack/react-router";
 import { IconArrowBack, IconBrain, IconChartLine } from "./Icons";
 import { isMuted, setMuted, unlockAudio, play } from "../lib/neuralAudio";
+import { supabase } from "@/integrations/supabase/client";
+import { useAuthSession } from "../hooks/useAuthSession";
 
 interface HeaderProps {
   backTo?: string;
@@ -38,6 +40,30 @@ function SoundToggle() {
           <path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13" />
         </svg>
       )}
+    </button>
+  );
+}
+
+function SignOutButton() {
+  const { user } = useAuthSession();
+  const router = useRouter();
+  if (!user) return null;
+  return (
+    <button
+      type="button"
+      aria-label="تسجيل الخروج"
+      onClick={async () => {
+        await supabase.auth.signOut();
+        router.navigate({ to: "/auth", replace: true });
+      }}
+      className="flex size-9 items-center justify-center rounded-xl border border-white/10 bg-white/[0.03] text-teal-900 transition-colors hover:bg-coral-500/20 hover:text-coral-500"
+      title={user.email ?? "خروج"}
+    >
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+        <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />
+        <polyline points="16 17 21 12 16 7" />
+        <line x1="21" y1="12" x2="9" y2="12" />
+      </svg>
     </button>
   );
 }
@@ -79,6 +105,7 @@ export function Header({ backTo, title, showProgressLink }: HeaderProps) {
               <span className="hidden sm:inline">تقدّمي</span>
             </Link>
           )}
+          <SignOutButton />
         </div>
       </div>
     </header>
