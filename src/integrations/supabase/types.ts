@@ -14,13 +14,119 @@ export type Database = {
   }
   public: {
     Tables: {
-      [_ in never]: never
+      achievements: {
+        Row: {
+          achievement_id: string
+          unlocked_at: string
+          user_id: string
+        }
+        Insert: {
+          achievement_id: string
+          unlocked_at?: string
+          user_id: string
+        }
+        Update: {
+          achievement_id?: string
+          unlocked_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      best_scores: {
+        Row: {
+          exercise_id: string
+          score: number
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          exercise_id: string
+          score: number
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          exercise_id?: string
+          score?: number
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      sessions: {
+        Row: {
+          created_at: string
+          exercise_id: string
+          id: string
+          score: number
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          exercise_id: string
+          id?: string
+          score: number
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          exercise_id?: string
+          id?: string
+          score?: number
+          user_id?: string
+        }
+        Relationships: []
+      }
+      user_stats: {
+        Row: {
+          daily_last_completed: string | null
+          daily_streak: number
+          last_active_date: string | null
+          longest_streak: number
+          streak: number
+          total_active_days: number
+          total_new_bests: number
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          daily_last_completed?: string | null
+          daily_streak?: number
+          last_active_date?: string | null
+          longest_streak?: number
+          streak?: number
+          total_active_days?: number
+          total_new_bests?: number
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          daily_last_completed?: string | null
+          daily_streak?: number
+          last_active_date?: string | null
+          longest_streak?: number
+          streak?: number
+          total_active_days?: number
+          total_new_bests?: number
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
     }
     Views: {
       [_ in never]: never
     }
     Functions: {
-      [_ in never]: never
+      get_leaderboard_weekly: {
+        Args: never
+        Returns: {
+          last_session_at: string
+          sessions_count: number
+          total_score: number
+          user_id: string
+        }[]
+      }
     }
     Enums: {
       [_ in never]: never
