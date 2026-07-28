@@ -29,6 +29,17 @@ export function Progress() {
       <Header backTo="/" title="خريطة تطور عقلك" />
 
       <main className="mx-auto flex max-w-3xl flex-col gap-6 px-5 py-8">
+        <Link
+          to="/leaderboard"
+          className="flex items-center justify-between rounded-3xl border border-teal-500/30 bg-gradient-to-br from-teal-900/25 to-teal-500/10 p-4 backdrop-blur-xl transition-transform hover:scale-[1.01]"
+        >
+          <div>
+            <p className="font-display text-base font-bold text-teal-900">🏆 لوحة الصدارة الأسبوعية</p>
+            <p className="text-xs text-ink-soft">شوف ترتيبك بين متدربي العقل هذا الأسبوع</p>
+          </div>
+          <span className="text-teal-800">←</span>
+        </Link>
+
         {/* Overview */}
         <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
           {[
