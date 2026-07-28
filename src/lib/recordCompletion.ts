@@ -5,6 +5,12 @@ import { getTodayExerciseId } from "./dailyChallenge";
 import { useActivityStreak } from "../store/useActivityStreak";
 import { useAchievements } from "../store/useAchievements";
 import { evaluateAchievements } from "./achievements";
+import {
+  pushSession,
+  pushBestScore,
+  pushAchievements,
+  pushUserStats,
+} from "./cloudSync";
 
 export function recordCompletion(
   exerciseId: ExerciseId,
@@ -26,5 +32,17 @@ export function recordCompletion(
     isNewBest: Boolean(opts.isNewBest),
     totalNewBests,
   });
-  achievementsStore.unlock(unlocked);
+  const fresh = achievementsStore.unlock(unlocked);
+
+  // Fire-and-forget cloud sync (offline-safe: errors are swallowed).
+  void (async () => {
+    try {
+      await pushSession(exerciseId, score);
+      if (opts.isNewBest) await pushBestScore(exerciseId, score);
+      if (fresh.length) await pushAchievements(fresh);
+      await pushUserStats();
+    } catch {
+      /* ignore — local state is source of truth */
+    }
+  })();
 }
