@@ -145,7 +145,7 @@ function RootComponent() {
 }
 
 function AuthGate({ children }: { children: ReactNode }) {
-  const { session, loading } = useAuthSession();
+  const { session, loading, user } = useAuthSession();
   const router = useRouter();
   const pathname = router.state.location.pathname;
   const isAuthRoute = pathname === "/auth";
@@ -156,6 +156,10 @@ function AuthGate({ children }: { children: ReactNode }) {
       router.navigate({ to: "/auth", replace: true });
     }
   }, [loading, session, isAuthRoute, router]);
+
+  useEffect(() => {
+    if (user) void hydrateFromCloud();
+  }, [user?.id]);
 
   if (loading) {
     return (
