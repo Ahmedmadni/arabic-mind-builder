@@ -81,6 +81,7 @@ export function Header({ backTo, title, showProgressLink }: HeaderProps) {
               <span className="hidden sm:inline">تقدّمي</span>
             </Link>
           )}
+          <SignOutButton />
         </div>
       </div>
     </header>
