@@ -1,7 +1,7 @@
 import { motion } from "framer-motion";
 import { Link } from "@tanstack/react-router";
 import { Header } from "../components/Header";
-import { ExerciseCard } from "../components/ExerciseCard";
+import { ExerciseArcReel } from "../components/ExerciseArcReel";
 import { DailyChallengeCard } from "../components/DailyChallengeCard";
 import { EXERCISES } from "../lib/exercises";
 import { InteractiveBrain } from "../components/brain/InteractiveBrain";
@@ -82,14 +82,10 @@ export function Home() {
 
         <section id="exercises" className="pt-2" aria-label="التمارين المعرفية">
           <div className="mb-5 flex items-center justify-between">
-            <h2 className="font-display text-lg font-bold text-teal-900">مسارات التدريب</h2>
-            <span className="text-xs text-ink-soft">{EXERCISES.length} تمارين</span>
+            <h2 className="font-display text-lg font-bold text-teal-900">شريط التمارين السينمائي</h2>
+            <span className="text-xs text-ink-soft">{EXERCISES.length} تمارين · اسحب أو انتظر</span>
           </div>
-          <div className="grid gap-4 sm:grid-cols-2">
-            {EXERCISES.map((exercise, index) => (
-              <ExerciseCard key={exercise.id} exercise={exercise} index={index} />
-            ))}
-          </div>
+          <ExerciseArcReel />
         </section>
       </main>
     </div>

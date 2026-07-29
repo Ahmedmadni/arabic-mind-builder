@@ -268,3 +268,11 @@
     }
   }
 }
+
+@keyframes filmStripScroll {
+  from { transform: translateX(0); }
+  to { transform: translateX(-50%); }
+}
+.film-strip-anim {
+  animation: filmStripScroll 8s linear infinite;
+}
