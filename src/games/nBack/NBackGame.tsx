@@ -124,7 +124,7 @@ export function NBackGame() {
     <div className="min-h-dvh bg-paper">
       <Header backTo="/" title={exercise.title} />
 
-      <main className="mx-auto flex max-w-md flex-col gap-6 px-5 py-8">
+      <main className="page-x page-bottom-safe mx-auto flex max-w-md flex-col gap-6 pt-8">
         {phase === "playing" && (
           <StatsBar level={`${trial}/${TOTAL_TRIALS}`} score={score} scoreLabel="نقاط" />
         )}
