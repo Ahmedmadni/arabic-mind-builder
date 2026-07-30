@@ -16,7 +16,7 @@ export function Home() {
     <div className="min-h-dvh">
       <Header showProgressLink />
 
-      <main className="mx-auto max-w-4xl px-5 pb-20">
+      <main className="page-x page-bottom-safe mx-auto max-w-4xl">
         {/* Hero */}
         <section className="relative flex flex-col items-center gap-6 py-8 text-center sm:py-14">
           <div className="relative">

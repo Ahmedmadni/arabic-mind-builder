@@ -27,7 +27,7 @@ function LeaderboardPage() {
   return (
     <div className="min-h-dvh">
       <Header backTo="/" title="لوحة الصدارة الأسبوعية" />
-      <main className="mx-auto flex max-w-2xl flex-col gap-4 px-5 py-8">
+      <main className="page-x page-bottom-safe mx-auto flex max-w-2xl flex-col gap-4 pt-8">
         <div className="rounded-3xl border border-white/10 bg-white/[0.02] p-5 backdrop-blur-xl">
           <p className="text-sm text-ink-soft">
             الترتيب مبني على عدد الجلسات المسجّلة خلال الـ 7 أيام الماضية.

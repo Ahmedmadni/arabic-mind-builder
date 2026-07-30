@@ -124,7 +124,7 @@ export function ReactionTimeGame() {
     <div className="min-h-dvh bg-paper">
       <Header backTo="/" title={exercise.title} />
 
-      <main className="mx-auto flex max-w-md flex-col gap-6 px-5 py-8">
+      <main className="page-x page-bottom-safe mx-auto flex max-w-md flex-col gap-6 pt-8">
         {phase === "idle" && (
           <div className="mx-auto flex w-full max-w-sm flex-col items-center gap-5 rounded-3xl bg-paper-raised p-7 text-center shadow-card">
             <p className="text-sm leading-relaxed text-ink-soft">
