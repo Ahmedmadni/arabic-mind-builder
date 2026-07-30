@@ -1,7 +1,7 @@
 import { motion } from "framer-motion";
 import { Link } from "@tanstack/react-router";
 import { Header } from "../components/Header";
-import { ExerciseArcReel } from "../components/ExerciseArcReel";
+import { ExerciseRail } from "../components/ExerciseRail";
 import { DailyChallengeCard } from "../components/DailyChallengeCard";
 import { EXERCISES } from "../lib/exercises";
 import { InteractiveBrain } from "../components/brain/InteractiveBrain";
@@ -82,10 +82,10 @@ export function Home() {
 
         <section id="exercises" className="pt-2" aria-label="التمارين المعرفية">
           <div className="mb-5 flex items-center justify-between">
-            <h2 className="font-display text-lg font-bold text-teal-900">شريط التمارين السينمائي</h2>
-            <span className="text-xs text-ink-soft">{EXERCISES.length} تمارين · اسحب أو انتظر</span>
+            <h2 className="font-display text-lg font-bold text-teal-900">التمارين</h2>
+            <span className="text-xs text-ink-soft">{EXERCISES.length} تمرينًا · اسحب أفقيًا</span>
           </div>
-          <ExerciseArcReel />
+          <ExerciseRail />
         </section>
       </main>
     </div>
