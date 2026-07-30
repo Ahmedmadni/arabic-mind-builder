@@ -97,6 +97,15 @@ export function Header({ backTo, title, showProgressLink }: HeaderProps) {
           <SoundToggle />
           {showProgressLink && (
             <Link
+              to="/exercises"
+              aria-label="كل التمارين"
+              className="rounded-xl border border-white/10 bg-white/[0.03] px-2.5 py-1.5 text-sm font-semibold text-teal-900 transition-colors hover:bg-white/[0.06]"
+            >
+              التمارين
+            </Link>
+          )}
+          {showProgressLink && (
+            <Link
               to="/progress"
               aria-label="خريطة التقدّم"
               className="flex items-center gap-1.5 rounded-xl border border-white/10 bg-white/[0.03] px-2.5 py-1.5 text-sm font-semibold text-teal-900 transition-colors hover:bg-white/[0.06]"

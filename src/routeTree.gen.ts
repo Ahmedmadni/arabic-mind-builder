@@ -11,6 +11,7 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as AuthRouteImport } from './routes/auth'
+import { Route as ExercisesRouteImport } from './routes/exercises'
 import { Route as LeaderboardRouteImport } from './routes/leaderboard'
 import { Route as ProgressRouteImport } from './routes/progress'
 import { Route as PlayIdRouteImport } from './routes/play.$id'
@@ -23,6 +24,11 @@ const IndexRoute = IndexRouteImport.update({
 const AuthRoute = AuthRouteImport.update({
   id: '/auth',
   path: '/auth',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ExercisesRoute = ExercisesRouteImport.update({
+  id: '/exercises',
+  path: '/exercises',
   getParentRoute: () => rootRouteImport,
 } as any)
 const LeaderboardRoute = LeaderboardRouteImport.update({
@@ -44,6 +50,7 @@ const PlayIdRoute = PlayIdRouteImport.update({
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/auth': typeof AuthRoute
+  '/exercises': typeof ExercisesRoute
   '/leaderboard': typeof LeaderboardRoute
   '/progress': typeof ProgressRoute
   '/play/$id': typeof PlayIdRoute
@@ -51,6 +58,7 @@ export interface FileRoutesByFullPath {
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/auth': typeof AuthRoute
+  '/exercises': typeof ExercisesRoute
   '/leaderboard': typeof LeaderboardRoute
   '/progress': typeof ProgressRoute
   '/play/$id': typeof PlayIdRoute
@@ -59,21 +67,31 @@ export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/auth': typeof AuthRoute
+  '/exercises': typeof ExercisesRoute
   '/leaderboard': typeof LeaderboardRoute
   '/progress': typeof ProgressRoute
   '/play/$id': typeof PlayIdRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/auth' | '/leaderboard' | '/progress' | '/play/$id'
+  fullPaths:
+    '/' | '/auth' | '/exercises' | '/leaderboard' | '/progress' | '/play/$id'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/auth' | '/leaderboard' | '/progress' | '/play/$id'
-  id: '__root__' | '/' | '/auth' | '/leaderboard' | '/progress' | '/play/$id'
+  to: '/' | '/auth' | '/exercises' | '/leaderboard' | '/progress' | '/play/$id'
+  id:
+    | '__root__'
+    | '/'
+    | '/auth'
+    | '/exercises'
+    | '/leaderboard'
+    | '/progress'
+    | '/play/$id'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AuthRoute: typeof AuthRoute
+  ExercisesRoute: typeof ExercisesRoute
   LeaderboardRoute: typeof LeaderboardRoute
   ProgressRoute: typeof ProgressRoute
   PlayIdRoute: typeof PlayIdRoute
@@ -93,6 +111,13 @@ declare module '@tanstack/react-router' {
       path: '/auth'
       fullPath: '/auth'
       preLoaderRoute: typeof AuthRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/exercises': {
+      id: '/exercises'
+      path: '/exercises'
+      fullPath: '/exercises'
+      preLoaderRoute: typeof ExercisesRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/leaderboard': {
@@ -122,6 +147,7 @@ declare module '@tanstack/react-router' {
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AuthRoute: AuthRoute,
+  ExercisesRoute: ExercisesRoute,
   LeaderboardRoute: LeaderboardRoute,
   ProgressRoute: ProgressRoute,
   PlayIdRoute: PlayIdRoute,
@@ -129,13 +155,3 @@ const rootRouteChildren: RootRouteChildren = {
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
   ._addFileTypes<FileRouteTypes>()
-
-import type { getRouter } from './router.tsx'
-import type { startInstance } from './start.ts'
-declare module '@tanstack/react-start' {
-  interface Register {
-    ssr: true
-    router: Awaited<ReturnType<typeof getRouter>>
-    config: Awaited<ReturnType<typeof startInstance.getOptions>>
-  }
-}
