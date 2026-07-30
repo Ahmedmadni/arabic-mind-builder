@@ -276,3 +276,33 @@
 .film-strip-anim {
   animation: filmStripScroll 8s linear infinite;
 }
+
+/* ---- Consistent page gutters & safe areas ---- */
+:root {
+  --page-gutter: 1.25rem;
+  --page-gutter-safe: max(var(--page-gutter), env(safe-area-inset-left), env(safe-area-inset-right));
+}
+
+@utility page-x {
+  padding-inline: var(--page-gutter-safe);
+}
+
+/* Full-bleed horizontal scrollers that still align with the page gutter */
+@utility page-rail {
+  margin-inline: calc(-1 * var(--page-gutter-safe));
+  padding-inline: var(--page-gutter-safe);
+  scroll-padding-inline: var(--page-gutter-safe);
+  overflow-x: auto;
+  scrollbar-width: none;
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+@utility page-top-safe {
+  padding-top: env(safe-area-inset-top);
+}
+
+@utility page-bottom-safe {
+  padding-bottom: calc(5rem + env(safe-area-inset-bottom));
+}
