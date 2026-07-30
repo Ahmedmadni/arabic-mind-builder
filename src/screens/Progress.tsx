@@ -28,7 +28,7 @@ export function Progress() {
     <div className="min-h-dvh">
       <Header backTo="/" title="خريطة تطور عقلك" />
 
-      <main className="mx-auto flex max-w-3xl flex-col gap-6 px-5 py-8">
+      <main className="page-x page-bottom-safe mx-auto flex max-w-3xl flex-col gap-6 pt-8">
         <Link
           to="/leaderboard"
           className="flex items-center justify-between rounded-3xl border border-teal-500/30 bg-gradient-to-br from-teal-900/25 to-teal-500/10 p-4 backdrop-blur-xl transition-transform hover:scale-[1.01]"

@@ -11,9 +11,9 @@ export function ExerciseRail() {
   return (
     <div className="relative">
       {/* Mobile: snap rail */}
-      <div className="-mx-5 flex snap-x snap-mandatory gap-4 overflow-x-auto px-5 pb-4 [scrollbar-width:none] sm:hidden [&::-webkit-scrollbar]:hidden">
+      <div className="page-rail flex snap-x snap-mandatory gap-4 pb-4 sm:hidden">
         {EXERCISES.map((ex) => (
-          <div key={ex.id} className="w-[78vw] max-w-[300px] shrink-0 snap-center">
+          <div key={ex.id} className="w-[min(78vw,300px)] shrink-0 snap-start">
             <ExerciseTile exercise={ex} compact />
           </div>
         ))}

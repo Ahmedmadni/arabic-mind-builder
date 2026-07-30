@@ -70,8 +70,8 @@ function SignOutButton() {
 
 export function Header({ backTo, title, showProgressLink }: HeaderProps) {
   return (
-    <header className="sticky top-0 z-30 border-b border-white/5 bg-[rgba(5,11,20,0.75)] backdrop-blur-xl">
-      <div className="mx-auto flex max-w-4xl items-center justify-between gap-3 px-5 py-3.5">
+    <header className="page-top-safe sticky top-0 z-30 border-b border-white/5 bg-[rgba(5,11,20,0.75)] backdrop-blur-xl">
+      <div className="page-x mx-auto flex max-w-4xl items-center justify-between gap-2 py-3 sm:gap-3 sm:py-3.5">
         {backTo ? (
           <Link
             to={backTo}
@@ -92,16 +92,22 @@ export function Header({ backTo, title, showProgressLink }: HeaderProps) {
             </div>
           </Link>
         )}
-        {title && <h1 className="truncate font-display text-base font-bold text-teal-900">{title}</h1>}
-        <div className="flex items-center gap-2">
+        {title && <h1 className="min-w-0 truncate font-display text-base font-bold text-teal-900">{title}</h1>}
+        <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
           <SoundToggle />
           {showProgressLink && (
             <Link
               to="/exercises"
               aria-label="كل التمارين"
-              className="rounded-xl border border-white/10 bg-white/[0.03] px-2.5 py-1.5 text-sm font-semibold text-teal-900 transition-colors hover:bg-white/[0.06]"
+              className="flex shrink-0 items-center gap-1.5 rounded-xl border border-white/10 bg-white/[0.03] px-2.5 py-1.5 text-sm font-semibold text-teal-900 transition-colors hover:bg-white/[0.06]"
             >
-              التمارين
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" className="shrink-0">
+                <rect x="3" y="3" width="7" height="7" rx="1.5" />
+                <rect x="14" y="3" width="7" height="7" rx="1.5" />
+                <rect x="3" y="14" width="7" height="7" rx="1.5" />
+                <rect x="14" y="14" width="7" height="7" rx="1.5" />
+              </svg>
+              <span className="hidden sm:inline">التمارين</span>
             </Link>
           )}
           {showProgressLink && (

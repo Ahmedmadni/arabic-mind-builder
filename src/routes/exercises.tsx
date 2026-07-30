@@ -32,7 +32,7 @@ function ExercisesPage() {
     <div className="min-h-dvh">
       <Header backTo="/" title="كل التمارين" />
 
-      <main className="mx-auto max-w-4xl px-5 pb-20 pt-6">
+      <main className="page-x page-bottom-safe mx-auto max-w-4xl pt-6">
         <section className="mb-6 flex flex-col gap-4">
           <div>
             <h1 className="font-display text-2xl font-extrabold text-teal-900 sm:text-3xl">مكتبة التمارين</h1>
@@ -43,7 +43,7 @@ function ExercisesPage() {
           <DifficultyPicker />
         </section>
 
-        <div className="-mx-5 mb-6 flex gap-2 overflow-x-auto px-5 pb-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+        <div className="page-rail mb-6 flex gap-2 pb-2">
           {categories.map((c) => (
             <button
               key={c}
