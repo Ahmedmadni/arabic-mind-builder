@@ -135,13 +135,14 @@ function RootComponent() {
       <BrainStateProvider>
         <CursorGlow />
         <div className="relative z-10 flex min-h-dvh flex-col">
-          <AuthGate>
-            <div className="flex-1">
+          <div className="flex-1">
+            <AuthGate>
               <Outlet />
-            </div>
-            <SiteFooter />
-          </AuthGate>
+            </AuthGate>
+          </div>
+          <SiteFooter />
         </div>
+
 
         <UpdatePrompt />
         <AchievementToast />
