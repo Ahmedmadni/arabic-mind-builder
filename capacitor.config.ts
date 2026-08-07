@@ -1,0 +1,30 @@
+import type { CapacitorConfig } from "@capacitor/cli";
+
+const config: CapacitorConfig = {
+  appId: "com.ahmedelmadni.brainy",
+  appName: "Brainy",
+  webDir: "www",
+  android: {
+    allowMixedContent: false,
+    // Keeps the native back button navigating web history instead of closing the app.
+    webContentsDebuggingEnabled: false,
+  },
+  server: {
+    androidScheme: "https",
+    // The app is a server-rendered TanStack Start site, so the native shell loads
+    // the published HTTPS deployment. Change this to your own domain if needed.
+    url: "https://brainy-arabic-boost.lovable.app",
+    cleartext: false,
+  },
+  plugins: {
+    SplashScreen: {
+      launchShowDuration: 1200,
+      backgroundColor: "#050b14",
+      androidScaleType: "CENTER_CROP",
+      showSpinner: false,
+      splashImmersive: false,
+    },
+  },
+};
+
+export default config;

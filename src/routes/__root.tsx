@@ -17,6 +17,8 @@ import { UpdatePrompt } from "../components/UpdatePrompt";
 import { AchievementToast } from "../components/AchievementToast";
 import { useAuthSession } from "../hooks/useAuthSession";
 import { hydrateFromCloud } from "../lib/cloudSync";
+import { SiteFooter } from "../components/SiteFooter";
+
 
 function NotFoundComponent() {
   return (
@@ -74,7 +76,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
   head: () => ({
     meta: [
       { charSet: "utf-8" },
-      { name: "viewport", content: "width=device-width, initial-scale=1" },
+      { name: "viewport", content: "width=device-width, initial-scale=1, viewport-fit=cover" },
       { title: "Brainy — درّب عقلك، طوّر تركيزك" },
       {
         name: "description",
@@ -132,11 +134,16 @@ function RootComponent() {
     <QueryClientProvider client={queryClient}>
       <BrainStateProvider>
         <CursorGlow />
-        <div className="relative z-10">
-          <AuthGate>
-            <Outlet />
-          </AuthGate>
+        <div className="relative z-10 flex min-h-dvh flex-col">
+          <div className="flex-1">
+            <AuthGate>
+              <Outlet />
+            </AuthGate>
+          </div>
+          <SiteFooter />
         </div>
+
+
         <UpdatePrompt />
         <AchievementToast />
       </BrainStateProvider>

@@ -90,7 +90,7 @@ export function DailyChallengeCard() {
 
       <div className="relative mt-5 flex items-center gap-3">
         <Link
-          to={`/play/${exercise.id}`}
+          to="/play/$id" params={{ id: exercise.id }}
           onClick={() => { unlockAudio(); play("tap"); }}
           className="rounded-2xl bg-amber-500 px-5 py-2.5 font-display text-sm font-bold text-teal-950 shadow-[0_10px_30px_-10px_rgba(245,182,74,0.5)] transition-transform hover:scale-[1.02]"
         >

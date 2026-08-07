@@ -45,7 +45,7 @@ export function Home() {
 
             <div className="mt-2 flex flex-wrap items-center justify-center gap-3">
               <Link
-                to={`/play/${todayId}`}
+                to="/play/$id" params={{ id: todayId }}
                 onClick={() => { unlockAudio(); play("tap"); }}
                 className="group relative overflow-hidden rounded-2xl bg-gradient-to-br from-teal-900 to-teal-500 px-6 py-3.5 font-display text-sm font-bold text-paper shadow-[0_10px_40px_-10px_rgba(80,220,200,0.55)] transition-transform hover:scale-[1.02] active:scale-[0.98]"
               >

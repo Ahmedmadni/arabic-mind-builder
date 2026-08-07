@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Brainy</string>
+    <string name="title_activity_main">Brainy</string>
+    <string name="package_name">com.ahmedelmadni.brainy</string>
+    <string name="custom_url_scheme">com.ahmedelmadni.brainy</string>
+</resources>
