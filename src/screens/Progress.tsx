@@ -127,7 +127,7 @@ export function Progress() {
                   </div>
                 </div>
                 <Link
-                  to={`/play/${exercise.id}`}
+                  to="/play/$id" params={{ id: exercise.id }}
                   className="shrink-0 rounded-xl border border-white/10 bg-white/[0.03] px-3 py-1.5 text-xs font-bold text-teal-800 transition-colors hover:bg-white/[0.06]"
                 >
                   العب ←

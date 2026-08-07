@@ -16,7 +16,7 @@ export function ExerciseTile({ exercise, compact = false }: Props) {
 
   return (
     <Link
-      to={`/play/${exercise.id}`}
+      to="/play/$id" params={{ id: exercise.id }}
       onClick={() => { unlockAudio(); play("tap"); }}
       className={[
         "group relative flex h-full flex-col overflow-hidden rounded-3xl border border-white/10",
