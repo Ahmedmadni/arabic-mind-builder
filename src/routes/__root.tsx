@@ -17,6 +17,8 @@ import { UpdatePrompt } from "../components/UpdatePrompt";
 import { AchievementToast } from "../components/AchievementToast";
 import { useAuthSession } from "../hooks/useAuthSession";
 import { hydrateFromCloud } from "../lib/cloudSync";
+import { SiteFooter } from "../components/SiteFooter";
+
 
 function NotFoundComponent() {
   return (
@@ -132,11 +134,15 @@ function RootComponent() {
     <QueryClientProvider client={queryClient}>
       <BrainStateProvider>
         <CursorGlow />
-        <div className="relative z-10">
+        <div className="relative z-10 flex min-h-dvh flex-col">
           <AuthGate>
-            <Outlet />
+            <div className="flex-1">
+              <Outlet />
+            </div>
+            <SiteFooter />
           </AuthGate>
         </div>
+
         <UpdatePrompt />
         <AchievementToast />
       </BrainStateProvider>
