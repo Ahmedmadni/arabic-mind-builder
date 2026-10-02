@@ -5,10 +5,14 @@ import { getEncouragement } from "../lib/encouragement";
 import { Button } from "./Button";
 import { IconStar } from "./Icons";
 import { InteractiveBrain } from "./brain/InteractiveBrain";
-import { useEffect } from "react";
+import { useEffect, useMemo } from "react";
 import { useBrainState } from "./brain/BrainStateContext";
 import { play } from "../lib/neuralAudio";
 import { useBestScores } from "../store/useBestScores";
+import { useHistory } from "../store/useHistory";
+import { useLocalDay } from "../hooks/useLocalDay";
+import { createDailyTrainingPlan } from "../lib/dailyTrainingPlan";
+import { getExercise } from "../lib/exercises";
 
 interface ResultCardProps {
   exercise: ExerciseMeta;
@@ -23,6 +27,13 @@ export function ResultCard({ exercise, score, best, isNewBest, onRetry }: Result
   const displayedBest = storedBest ?? best;
   const message = getEncouragement(isNewBest);
   const { setState } = useBrainState();
+  const day = useLocalDay();
+  const history = useHistory((s) => s.history);
+  const trainingPlan = useMemo(() => createDailyTrainingPlan(history, day), [day, history]);
+  const onDailyPlan = trainingPlan.some((step) => step.exerciseId === exercise.id);
+  const nextStep = trainingPlan.find((step) => !step.completed);
+  const nextExercise = nextStep ? getExercise(nextStep.exerciseId) : undefined;
+  const completedCount = trainingPlan.filter((step) => step.completed).length;
 
   useEffect(() => {
     setState("completed");
@@ -76,6 +87,30 @@ export function ResultCard({ exercise, score, best, isNewBest, onRetry }: Result
             نتائج التمارين لقياس أدائك في اللعبة ومتابعة تطورك فيها، وليست اختبار ذكاء أو تقييمًا طبيًا.
           </p>
         </div>
+
+        {onDailyPlan && (
+          <section className="w-full rounded-2xl border border-amber-500/25 bg-amber-500/10 p-4 text-right" aria-label="تقدم خطتك اليومية">
+            <p className="text-xs font-bold text-teal-900">خطتك اليومية · {completedCount} من {trainingPlan.length}</p>
+            <p className="mt-1 text-xs leading-6 text-ink-soft">
+              {nextExercise
+                ? `تم تسجيل محاولتك. التمرين المقترح التالي: ${nextExercise.title}.`
+                : "أتممت تمارين خطتك المقترحة لليوم. يمكنك الاطلاع على سجل تقدمك."}
+            </p>
+            {nextExercise ? (
+              <Link
+                to="/play/$id"
+                params={{ id: nextExercise.id }}
+                className="mt-3 inline-flex min-h-11 w-full items-center justify-center rounded-xl bg-amber-500 px-4 py-2 text-sm font-extrabold text-teal-950 transition-colors hover:bg-amber-400"
+              >
+                متابعة الخطة: {nextExercise.title} ←
+              </Link>
+            ) : (
+              <Link to="/progress" className="mt-3 inline-flex min-h-11 w-full items-center justify-center rounded-xl bg-teal-500 px-4 py-2 text-sm font-bold text-teal-950">
+                عرض التقدم ←
+              </Link>
+            )}
+          </section>
+        )}
 
         <div className="flex w-full flex-col gap-3 sm:flex-row-reverse">
           <Button variant="primary" className="flex-1" onClick={onRetry}>
