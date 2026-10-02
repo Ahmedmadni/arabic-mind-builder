@@ -6,7 +6,6 @@ export interface LeaderboardEntry {
 }
 export interface LeaderboardResult {
   rows: LeaderboardEntry[];
-  compatibilityMode: boolean;
 }
 /** Per-week position is not a stable identifier. */
 export function getLeaderboardLabel(entry: LeaderboardEntry): string {
