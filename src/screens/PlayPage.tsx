@@ -14,6 +14,8 @@ import { OddOneOutGame } from "../games/oddOneOut/OddOneOutGame";
 import { GoNoGoGame } from "../games/goNoGo/GoNoGoGame";
 import { MentalRotationGame } from "../games/mentalRotation/MentalRotationGame";
 import { AnagramGame } from "../games/anagram/AnagramGame";
+import { SpatialSpanGame } from "../games/spatialSpan/SpatialSpanGame";
+import { TrailSwitchGame } from "../games/trailSwitch/TrailSwitchGame";
 
 const GAME_COMPONENTS = {
   "digit-span": DigitSpanGame,
@@ -29,6 +31,8 @@ const GAME_COMPONENTS = {
   "go-no-go": GoNoGoGame,
   "mental-rotation": MentalRotationGame,
   anagram: AnagramGame,
+  "spatial-span": SpatialSpanGame,
+  "trail-switch": TrailSwitchGame,
 } as const;
 
 export function PlayPage() {

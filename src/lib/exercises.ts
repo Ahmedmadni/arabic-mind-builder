@@ -11,7 +11,9 @@ export type ExerciseId =
   | "odd-one-out"
   | "go-no-go"
   | "mental-rotation"
-  | "anagram";
+  | "anagram"
+  | "spatial-span"
+  | "trail-switch";
 
 export type ScoreDirection = "higher" | "lower";
 
@@ -37,7 +39,9 @@ export interface ExerciseMeta {
     | "odd"
     | "gonogo"
     | "rotation"
-    | "anagram";
+    | "anagram"
+    | "spatial"
+    | "trail";
 }
 
 export const EXERCISES: ExerciseMeta[] = [
@@ -183,6 +187,28 @@ export const EXERCISES: ExerciseMeta[] = [
     scoreDirection: "higher",
     tip: "جرّب تبحث عن مقاطع مألوفة داخل الحروف المبعثرة، وبعدها اختار الكلمة اللي تطابقها.",
     icon: "anagram",
+  },
+  {
+    id: "spatial-span",
+    title: "ذاكرة المواقع",
+    category: "الذاكرة البصرية المكانية",
+    description: "راقب 9 مواقع تضيء واحدًا بعد الآخر، ثم اضغطها بالترتيب. يطول المسار مع كل نجاح.",
+    scoreLabel: "أطول تسلسل",
+    scoreUnit: "موقع",
+    scoreDirection: "higher",
+    tip: "مستوحى من مهمة Corsi لتكرار تسلسل مكاني. الدرجة تعبّر عن أطول تسلسل نجحت في تذكّره داخل اللعبة.",
+    icon: "spatial",
+  },
+  {
+    id: "trail-switch",
+    title: "تبديل المسارات",
+    category: "المرونة والانتباه",
+    description: "انتقل بين الأرقام والحروف: ١، أ، ٢، ب… حتى النهاية بأقل وقت وأخطاء.",
+    scoreLabel: "الوقت مع الأخطاء",
+    scoreUnit: "ثانية",
+    scoreDirection: "lower",
+    tip: "مستوحى من مهام تبديل القواعد مثل Trail Making. قارن وقت إكمال المسار وعدد أخطائك بمحاولاتك السابقة.",
+    icon: "trail",
   },
 ];
 
