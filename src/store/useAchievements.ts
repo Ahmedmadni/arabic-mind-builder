@@ -1,3 +1,4 @@
+import { accountPersistence } from "../lib/accountStorage";
 import { create } from "zustand";
 import { persist } from "zustand/middleware";
 import type { AchievementId } from "../lib/achievements";
@@ -45,6 +46,6 @@ export const useAchievements = create<AchievementsState>()(
       },
       isUnlocked: (id) => Boolean(get().unlocked[id]),
     }),
-    { name: "focus-lab-achievements" },
+    accountPersistence<AchievementsState>("focus-lab-achievements"),
   ),
 );

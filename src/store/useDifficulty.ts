@@ -1,3 +1,4 @@
+import { accountPersistence } from "../lib/accountStorage";
 import { create } from "zustand";
 import { persist } from "zustand/middleware";
 
@@ -14,8 +15,8 @@ export const useDifficulty = create<DifficultyState>()(
       difficulty: "medium",
       setDifficulty: (difficulty) => set({ difficulty }),
     }),
-    { name: "brainy-difficulty" }
-  )
+    accountPersistence<DifficultyState>("brainy-difficulty"),
+  ),
 );
 
 /** Numeric multiplier applied to starting sequence/round lengths and math tier shifts. */

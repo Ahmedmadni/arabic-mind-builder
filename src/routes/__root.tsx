@@ -16,9 +16,10 @@ import { CursorGlow } from "../components/brain/CursorGlow";
 import { UpdatePrompt } from "../components/UpdatePrompt";
 import { AchievementToast } from "../components/AchievementToast";
 import { useAuthSession } from "../hooks/useAuthSession";
-import { hydrateFromCloud } from "../lib/cloudSync";
+import { AuthProvider } from "../components/AuthProvider";
+import { ProgressSync } from "../components/ProgressSync";
+import { useProgressAccount } from "../lib/progressAccount";
 import { SiteFooter } from "../components/SiteFooter";
-
 
 function NotFoundComponent() {
   return (
@@ -26,9 +27,7 @@ function NotFoundComponent() {
       <div className="glass max-w-md rounded-3xl p-8 text-center">
         <h1 className="font-numeric text-7xl font-bold text-teal-900">404</h1>
         <h2 className="mt-4 text-xl font-semibold text-ink">الصفحة غير موجودة</h2>
-        <p className="mt-2 text-sm text-ink-soft">
-          المسار اللي بتحاول تفتحه مش موجود أو اتنقل.
-        </p>
+        <p className="mt-2 text-sm text-ink-soft">المسار اللي بتحاول تفتحه مش موجود أو اتنقل.</p>
         <div className="mt-6">
           <Link
             to="/"
@@ -53,17 +52,21 @@ function ErrorComponent({ error, reset }: { error: Error; reset: () => void }) {
     <div className="flex min-h-screen items-center justify-center px-4">
       <div className="glass max-w-md rounded-3xl p-8 text-center">
         <h1 className="text-xl font-semibold text-ink">حصل خطأ غير متوقع</h1>
-        <p className="mt-2 text-sm text-ink-soft">
-          حاول تعمل تحديث للصفحة أو ارجع للرئيسية.
-        </p>
+        <p className="mt-2 text-sm text-ink-soft">حاول تعمل تحديث للصفحة أو ارجع للرئيسية.</p>
         <div className="mt-6 flex flex-wrap justify-center gap-2">
           <button
-            onClick={() => { router.invalidate(); reset(); }}
+            onClick={() => {
+              router.invalidate();
+              reset();
+            }}
             className="rounded-2xl bg-teal-900 px-4 py-2 text-sm font-bold text-paper"
           >
             حاول تاني
           </button>
-          <a href="/" className="rounded-2xl border border-white/10 px-4 py-2 text-sm font-medium text-ink hover:bg-white/5">
+          <a
+            href="/"
+            className="rounded-2xl border border-white/10 px-4 py-2 text-sm font-medium text-ink hover:bg-white/5"
+          >
             الرئيسية
           </a>
         </div>
@@ -132,43 +135,58 @@ function RootComponent() {
 
   return (
     <QueryClientProvider client={queryClient}>
-      <BrainStateProvider>
-        <CursorGlow />
-        <div className="relative z-10 flex min-h-dvh flex-col">
-          <div className="flex-1">
-            <AuthGate>
-              <Outlet />
-            </AuthGate>
+      <AuthProvider>
+        <BrainStateProvider>
+          <CursorGlow />
+          <div className="relative z-10 flex min-h-dvh flex-col">
+            <div className="flex-1">
+              <AuthGate>
+                <Outlet />
+              </AuthGate>
+            </div>
+            <SiteFooter />
           </div>
-          <SiteFooter />
-        </div>
 
-
-        <UpdatePrompt />
-        <AchievementToast />
-      </BrainStateProvider>
+          <UpdatePrompt />
+          <AchievementToast />
+        </BrainStateProvider>
+      </AuthProvider>
     </QueryClientProvider>
   );
 }
 
 function AuthGate({ children }: { children: ReactNode }) {
-  const { session, loading, user } = useAuthSession();
+  const { session, loading, user, error, retry } = useAuthSession();
+  const progress = useProgressAccount();
   const router = useRouter();
   const pathname = router.state.location.pathname;
   const isAuthRoute = pathname === "/auth";
 
   useEffect(() => {
-    if (loading) return;
+    if (loading || error) return;
     if (!session && !isAuthRoute) {
       router.navigate({ to: "/auth", replace: true });
     }
-  }, [loading, session, isAuthRoute, router]);
+  }, [loading, error, session, isAuthRoute, router]);
 
-  useEffect(() => {
-    if (user) void hydrateFromCloud();
-  }, [user?.id]);
+  if (error)
+    return (
+      <div
+        role="alert"
+        className="page-x mx-auto flex min-h-dvh max-w-md flex-col items-center justify-center gap-4 text-center"
+      >
+        <p>تعذّر التحقق من تسجيل الدخول. تحقق من اتصالك وحاول مرة أخرى.</p>
+        <button
+          type="button"
+          onClick={retry}
+          className="rounded-xl bg-teal-900 px-5 py-3 font-bold text-paper"
+        >
+          إعادة المحاولة
+        </button>
+      </div>
+    );
 
-  if (loading) {
+  if (loading || !progress.ready || progress.userId !== (user?.id ?? null)) {
     return (
       <div className="flex min-h-dvh items-center justify-center">
         <div className="size-10 animate-spin rounded-full border-2 border-teal-500 border-t-transparent" />
@@ -176,6 +194,10 @@ function AuthGate({ children }: { children: ReactNode }) {
     );
   }
   if (!session && !isAuthRoute) return null;
-  return <>{children}</>;
+  return (
+    <div key={user?.id ?? "signed-out"}>
+      {user && <ProgressSync />}
+      {children}
+    </div>
+  );
 }
-

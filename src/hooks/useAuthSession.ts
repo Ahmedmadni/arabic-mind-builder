@@ -1,27 +1,17 @@
-import { useEffect, useState } from "react";
+import { createContext, useContext } from "react";
 import type { Session } from "@supabase/supabase-js";
-import { supabase } from "@/integrations/supabase/client";
+
+export interface AuthSessionState {
+  session: Session | null;
+  loading: boolean;
+  error: boolean;
+  retry: () => void;
+}
+
+export const AuthSessionContext = createContext<AuthSessionState | null>(null);
 
 export function useAuthSession() {
-  const [session, setSession] = useState<Session | null>(null);
-  const [loading, setLoading] = useState(true);
-
-  useEffect(() => {
-    let mounted = true;
-    supabase.auth.getSession().then(({ data }) => {
-      if (!mounted) return;
-      setSession(data.session);
-      setLoading(false);
-    });
-    const { data: sub } = supabase.auth.onAuthStateChange((_e, s) => {
-      setSession(s);
-      setLoading(false);
-    });
-    return () => {
-      mounted = false;
-      sub.subscription.unsubscribe();
-    };
-  }, []);
-
-  return { session, loading, user: session?.user ?? null };
+  const state = useContext(AuthSessionContext);
+  if (!state) throw new Error("useAuthSession requires AuthProvider");
+  return { ...state, user: state.session?.user ?? null };
 }

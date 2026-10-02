@@ -18,8 +18,9 @@ export const Route = createFileRoute("/leaderboard")({
 
 function LeaderboardPage() {
   const { user } = useAuthSession();
-  const { data, isLoading } = useQuery({
-    queryKey: ["leaderboard-weekly"],
+  const { data, isLoading, isError, refetch } = useQuery({
+    queryKey: ["leaderboard-weekly", user?.id],
+    enabled: Boolean(user),
     queryFn: fetchLeaderboard,
     staleTime: 60_000,
   });
@@ -37,6 +38,16 @@ function LeaderboardPage() {
         {isLoading ? (
           <div className="rounded-2xl border border-white/10 bg-white/[0.02] p-8 text-center text-sm text-ink-soft">
             جاري تحميل الترتيب…
+          </div>
+        ) : isError ? (
+          <div
+            role="alert"
+            className="rounded-2xl border border-white/10 p-6 text-center text-sm text-ink-soft"
+          >
+            تعذّر تحميل الترتيب.
+            <button type="button" onClick={() => void refetch()} className="ms-3 underline">
+              إعادة المحاولة
+            </button>
           </div>
         ) : !data || data.length === 0 ? (
           <div className="rounded-2xl border border-white/10 bg-white/[0.02] p-8 text-center text-sm text-ink-soft">

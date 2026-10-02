@@ -8,6 +8,7 @@ import { InteractiveBrain } from "./brain/InteractiveBrain";
 import { useEffect } from "react";
 import { useBrainState } from "./brain/BrainStateContext";
 import { play } from "../lib/neuralAudio";
+import { useBestScores } from "../store/useBestScores";
 
 interface ResultCardProps {
   exercise: ExerciseMeta;
@@ -18,6 +19,8 @@ interface ResultCardProps {
 }
 
 export function ResultCard({ exercise, score, best, isNewBest, onRetry }: ResultCardProps) {
+  const storedBest = useBestScores((s) => s.bestScores[exercise.id]);
+  const displayedBest = storedBest ?? best;
   const message = getEncouragement(isNewBest);
   const { setState } = useBrainState();
 
@@ -58,9 +61,10 @@ export function ResultCard({ exercise, score, best, isNewBest, onRetry }: Result
 
         <p className="font-display text-lg font-bold text-teal-900">{message}</p>
 
-        {best !== undefined && (
+        {displayedBest !== undefined && (
           <p className="text-sm text-ink-soft">
-            أفضل نتيجة ليك: <span className="font-numeric font-semibold text-teal-800">{best}</span>{" "}
+            أفضل نتيجة ليك:{" "}
+            <span className="font-numeric font-semibold text-teal-800">{displayedBest}</span>{" "}
             {exercise.scoreUnit}
           </p>
         )}
