@@ -1,27 +1,21 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useBestScores } from "../../store/useBestScores";
 import { recordCompletion } from "../../lib/recordCompletion";
-import { STROOP_COLORS } from "./colors";
+import { makeStroopRound } from "./round";
 import { useDeadlineTimer } from "../../hooks/useDeadlineTimer";
 
 export type StroopPhase = "idle" | "playing" | "result";
 
 const ROUND_SECONDS = 30;
 
-function nextRound(prevInkId?: number) {
-  const wordId = Math.floor(Math.random() * STROOP_COLORS.length);
-  let inkId = Math.floor(Math.random() * STROOP_COLORS.length);
-  while (inkId === wordId || inkId === prevInkId) {
-    inkId = Math.floor(Math.random() * STROOP_COLORS.length);
-  }
-  return { wordId, inkId };
-}
-
 export function useStroop() {
   const [phase, setPhase] = useState<StroopPhase>("idle");
   const [wordId, setWordId] = useState(0);
   const [inkId, setInkId] = useState(1);
   const [score, setScore] = useState(0);
+  const scoreRef = useRef(0);
+  const deadlineAtRef = useRef(0);
+  const lockedRef = useRef(false);
   const [feedback, setFeedback] = useState<"correct" | "wrong" | null>(null);
   const [best, setBestLocal] = useState<number | undefined>(undefined);
   const [isNewBest, setIsNewBest] = useState(false);
@@ -47,6 +41,9 @@ export function useStroop() {
     (finalScore: number) => {
       if (finishedRef.current) return;
       finishedRef.current = true;
+      lockedRef.current = true;
+      if (feedbackTimeout.current !== null) clearTimeout(feedbackTimeout.current);
+      feedbackTimeout.current = null;
       const newBest = submitScore("stroop", finalScore, "higher");
       setIsNewBest(newBest);
       recordCompletion("stroop", finalScore, { isNewBest: newBest });
@@ -55,14 +52,19 @@ export function useStroop() {
     [submitScore],
   );
 
-  const { timeLeft, startTimer } = useDeadlineTimer(ROUND_SECONDS, () => finish(score));
+  const { timeLeft, startTimer } = useDeadlineTimer(ROUND_SECONDS, () => finish(scoreRef.current));
 
   const start = useCallback(() => {
+    if (feedbackTimeout.current !== null) clearTimeout(feedbackTimeout.current);
+    feedbackTimeout.current = null;
     finishedRef.current = false;
+    lockedRef.current = false;
+    scoreRef.current = 0;
+    deadlineAtRef.current = Date.now() + ROUND_SECONDS * 1000;
     setScore(0);
     setIsNewBest(false);
     setFeedback(null);
-    const round = nextRound();
+    const round = makeStroopRound();
     setWordId(round.wordId);
     setInkId(round.inkId);
     setPhase("playing");
@@ -71,18 +73,29 @@ export function useStroop() {
 
   const answer = useCallback(
     (chosenInkId: number) => {
-      if (phase !== "playing" || timeLeft === 0 || feedback) return;
+      if (phase !== "playing" || finishedRef.current || lockedRef.current || document.hidden) return;
+      // A click can arrive before an overdue browser timer is delivered.
+      if (timeLeft === 0 || Date.now() >= deadlineAtRef.current) {
+        finish(scoreRef.current);
+        return;
+      }
+      lockedRef.current = true;
       const correct = chosenInkId === inkId;
-      setScore((s) => s + (correct ? 1 : -1));
+      scoreRef.current += correct ? 1 : -1;
+      setScore(scoreRef.current);
       setFeedback(correct ? "correct" : "wrong");
-      if (feedbackTimeout.current) clearTimeout(feedbackTimeout.current);
-      feedbackTimeout.current = setTimeout(() => setFeedback(null), 250);
+      if (feedbackTimeout.current !== null) clearTimeout(feedbackTimeout.current);
+      feedbackTimeout.current = setTimeout(() => {
+        if (finishedRef.current) return;
+        lockedRef.current = false;
+        setFeedback(null);
+      }, 250);
 
-      const round = nextRound(inkId);
+      const round = makeStroopRound(inkId);
       setWordId(round.wordId);
       setInkId(round.inkId);
     },
-    [phase, inkId, timeLeft, feedback],
+    [phase, inkId, timeLeft, finish],
   );
 
   return {
