@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { useBestScores } from "../../store/useBestScores";
 import { recordCompletion } from "../../lib/recordCompletion";
 import { STROOP_COLORS } from "./colors";
+import { useDeadlineTimer } from "../../hooks/useDeadlineTimer";
 
 export type StroopPhase = "idle" | "playing" | "result";
 
@@ -21,7 +22,6 @@ export function useStroop() {
   const [wordId, setWordId] = useState(0);
   const [inkId, setInkId] = useState(1);
   const [score, setScore] = useState(0);
-  const [timeLeft, setTimeLeft] = useState(ROUND_SECONDS);
   const [feedback, setFeedback] = useState<"correct" | "wrong" | null>(null);
   const [best, setBestLocal] = useState<number | undefined>(undefined);
   const [isNewBest, setIsNewBest] = useState(false);
@@ -31,7 +31,6 @@ export function useStroop() {
   const submitScore = useBestScores((s) => s.submitScore);
   const getBest = useBestScores((s) => s.getBest);
 
-  const interval = useRef<ReturnType<typeof setInterval> | null>(null);
   const feedbackTimeout = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   useEffect(() => {
@@ -40,7 +39,6 @@ export function useStroop() {
 
   useEffect(() => {
     return () => {
-      if (interval.current) clearInterval(interval.current);
       if (feedbackTimeout.current) clearTimeout(feedbackTimeout.current);
     };
   }, []);
@@ -49,7 +47,6 @@ export function useStroop() {
     (finalScore: number) => {
       if (finishedRef.current) return;
       finishedRef.current = true;
-      if (interval.current) clearInterval(interval.current);
       const newBest = submitScore("stroop", finalScore, "higher");
       setIsNewBest(newBest);
       recordCompletion("stroop", finalScore, { isNewBest: newBest });
@@ -58,34 +55,19 @@ export function useStroop() {
     [submitScore],
   );
 
+  const { timeLeft, startTimer } = useDeadlineTimer(ROUND_SECONDS, () => finish(score));
+
   const start = useCallback(() => {
     finishedRef.current = false;
-    if (interval.current) clearInterval(interval.current);
     setScore(0);
-    setTimeLeft(ROUND_SECONDS);
     setIsNewBest(false);
     setFeedback(null);
     const round = nextRound();
     setWordId(round.wordId);
     setInkId(round.inkId);
     setPhase("playing");
-
-    interval.current = setInterval(() => {
-      setTimeLeft((t) => {
-        if (t <= 1) {
-          if (interval.current) clearInterval(interval.current);
-          return 0;
-        }
-        return t - 1;
-      });
-    }, 1000);
-  }, []);
-
-  useEffect(() => {
-    if (phase === "playing" && timeLeft === 0) {
-      finish(score);
-    }
-  }, [timeLeft, phase, finish, score]);
+    startTimer();
+  }, [startTimer]);
 
   const answer = useCallback(
     (chosenInkId: number) => {

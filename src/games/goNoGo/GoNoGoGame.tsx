@@ -7,6 +7,7 @@ import { getExercise } from "../../lib/exercises";
 import { play, unlockAudio } from "../../lib/neuralAudio";
 import { useBestScores } from "../../store/useBestScores";
 import { recordCompletion } from "../../lib/recordCompletion";
+import { useDeadlineTimer } from "../../hooks/useDeadlineTimer";
 
 const exercise = getExercise("go-no-go")!;
 const ROUND_SECONDS = 30;
@@ -18,13 +19,11 @@ type Stim = { kind: "go" | "nogo"; id: number } | null;
 export function GoNoGoGame() {
   const [phase, setPhase] = useState<Phase>("idle");
   const [score, setScore] = useState(0);
-  const [timeLeft, setTimeLeft] = useState(ROUND_SECONDS);
   const [stim, setStim] = useState<Stim>(null);
   const [flash, setFlash] = useState<"correct" | "wrong" | null>(null);
   const [best, setBest] = useState<number | undefined>(undefined);
   const [isNewBest, setIsNewBest] = useState(false);
 
-  const clockRef = useRef<ReturnType<typeof setInterval> | null>(null);
   const stimRef = useRef<ReturnType<typeof setInterval> | null>(null);
   const currentStim = useRef<Stim>(null);
   const answered = useRef(false);
@@ -37,7 +36,6 @@ export function GoNoGoGame() {
   useEffect(() => setBest(getBest("go-no-go")), [getBest]);
   useEffect(
     () => () => {
-      if (clockRef.current) clearInterval(clockRef.current);
       if (stimRef.current) clearInterval(stimRef.current);
     },
     [],
@@ -47,7 +45,6 @@ export function GoNoGoGame() {
     (finalScore: number) => {
       if (finishedRef.current) return;
       finishedRef.current = true;
-      if (clockRef.current) clearInterval(clockRef.current);
       if (stimRef.current) clearInterval(stimRef.current);
       const newBest = submitScore("go-no-go", finalScore, "higher");
       setIsNewBest(newBest);
@@ -56,6 +53,8 @@ export function GoNoGoGame() {
     },
     [submitScore],
   );
+
+  const { timeLeft, startTimer } = useDeadlineTimer(ROUND_SECONDS, () => finish(score));
 
   const nextStim = useCallback(() => {
     // Judge previous stim before showing next
@@ -78,7 +77,6 @@ export function GoNoGoGame() {
   const start = useCallback(() => {
     finishedRef.current = false;
     setScore(0);
-    setTimeLeft(ROUND_SECONDS);
     setIsNewBest(false);
     setFlash(null);
     currentStim.current = null;
@@ -88,24 +86,8 @@ export function GoNoGoGame() {
     nextStim();
     if (stimRef.current) clearInterval(stimRef.current);
     stimRef.current = setInterval(nextStim, STIM_INTERVAL);
-
-    if (clockRef.current) clearInterval(clockRef.current);
-    clockRef.current = setInterval(() => {
-      setTimeLeft((t) => {
-        if (t <= 1) {
-          if (clockRef.current) clearInterval(clockRef.current);
-          return 0;
-        }
-        return t - 1;
-      });
-    }, 1000);
-  }, [nextStim]);
-
-  useEffect(() => {
-    if (phase === "playing" && timeLeft === 0) {
-      finish(score);
-    }
-  }, [timeLeft, phase, finish, score]);
+    startTimer();
+  }, [nextStim, startTimer]);
 
   const handleTap = useCallback(() => {
     if (phase !== "playing" || !stim || answered.current) return;

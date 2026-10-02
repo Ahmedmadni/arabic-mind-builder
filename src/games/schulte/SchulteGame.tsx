@@ -11,7 +11,7 @@ const exercise = getExercise("schulte")!;
 const SIZE = 5;
 const TOTAL = SIZE * SIZE;
 
-type Phase = "idle" | "playing" | "result";
+type Phase = "idle" | "playing" | "paused" | "result";
 
 function shuffled(): number[] {
   const arr = Array.from({ length: TOTAL }, (_, i) => i + 1);
@@ -32,7 +32,9 @@ export function SchulteGame() {
   const [isNewBest, setIsNewBest] = useState(false);
 
   const startAt = useRef<number>(0);
+  const accumulatedMs = useRef(0);
   const tick = useRef<ReturnType<typeof setInterval> | null>(null);
+  const wrongTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const submitScore = useBestScores((s) => s.submitScore);
   const getBest = useBestScores((s) => s.getBest);
 
@@ -40,23 +42,49 @@ export function SchulteGame() {
   useEffect(
     () => () => {
       if (tick.current) clearInterval(tick.current);
+      if (wrongTimer.current) clearTimeout(wrongTimer.current);
     },
     [],
   );
+
+  const startClock = useCallback(() => {
+    if (tick.current) clearInterval(tick.current);
+    startAt.current = performance.now();
+    tick.current = setInterval(() => {
+      const totalMs = accumulatedMs.current + performance.now() - startAt.current;
+      setElapsed(Math.floor(totalMs / 1000));
+    }, 250);
+  }, []);
+
+  useEffect(() => {
+    const pauseHiddenGame = () => {
+      if (!document.hidden || phase !== "playing") return;
+      accumulatedMs.current += performance.now() - startAt.current;
+      if (tick.current) clearInterval(tick.current);
+      tick.current = null;
+      setElapsed(Math.round(accumulatedMs.current / 100) / 10);
+      setPhase("paused");
+    };
+    document.addEventListener("visibilitychange", pauseHiddenGame);
+    return () => document.removeEventListener("visibilitychange", pauseHiddenGame);
+  }, [phase]);
 
   const start = useCallback(() => {
     setNumbers(shuffled());
     setNext(1);
     setWrong(null);
+    if (wrongTimer.current) clearTimeout(wrongTimer.current);
     setIsNewBest(false);
     setElapsed(0);
-    startAt.current = performance.now();
+    accumulatedMs.current = 0;
     setPhase("playing");
-    if (tick.current) clearInterval(tick.current);
-    tick.current = setInterval(() => {
-      setElapsed(Math.floor((performance.now() - startAt.current) / 1000));
-    }, 250);
-  }, []);
+    startClock();
+  }, [startClock]);
+
+  const resume = useCallback(() => {
+    setPhase("playing");
+    startClock();
+  }, [startClock]);
 
   const handleTap = useCallback(
     (n: number) => {
@@ -64,12 +92,14 @@ export function SchulteGame() {
       if (n !== next) {
         setWrong(n);
         play("wrong");
-        setTimeout(() => setWrong(null), 250);
+        if (wrongTimer.current) clearTimeout(wrongTimer.current);
+        wrongTimer.current = setTimeout(() => setWrong(null), 250);
         return;
       }
       play("tap");
       if (n === TOTAL) {
-        const totalSeconds = Math.round((performance.now() - startAt.current) / 100) / 10;
+        const totalMs = accumulatedMs.current + performance.now() - startAt.current;
+        const totalSeconds = Math.round(totalMs / 100) / 10;
         if (tick.current) clearInterval(tick.current);
         const newBest = submitScore("schulte", totalSeconds, "lower");
         setIsNewBest(newBest);
@@ -96,7 +126,15 @@ export function SchulteGame() {
               اضغط الأرقام من 1 لـ {TOTAL} بالترتيب. حاول تثبّت عينك في وسط الجدول واستخدم رؤيتك
               المحيطية للبحث عن الرقم التالي.
             </p>
-            <Button onClick={() => { unlockAudio(); play("start"); start(); }}>ابدأ التمرين</Button>
+            <Button
+              onClick={() => {
+                unlockAudio();
+                play("start");
+                start();
+              }}
+            >
+              ابدأ التمرين
+            </Button>
           </div>
         )}
 
@@ -130,6 +168,15 @@ export function SchulteGame() {
                 </button>
               ))}
             </div>
+          </div>
+        )}
+
+        {phase === "paused" && (
+          <div className="mx-auto flex w-full max-w-sm flex-col items-center gap-4 rounded-3xl bg-paper-raised p-7 text-center shadow-card">
+            <p className="text-sm leading-relaxed text-ink-soft">
+              أوقفنا الساعة أثناء اختفاء التطبيق حتى لا تُحسب عليك فترة التوقف.
+            </p>
+            <Button onClick={resume}>متابعة التمرين</Button>
           </div>
         )}
 

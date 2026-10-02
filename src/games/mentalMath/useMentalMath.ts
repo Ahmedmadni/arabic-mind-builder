@@ -3,6 +3,7 @@ import { useBestScores } from "../../store/useBestScores";
 import { useHistory } from "../../store/useHistory";
 import { getMentalMathTier, type MathTier } from "../../lib/adaptive";
 import { recordCompletion } from "../../lib/recordCompletion";
+import { useDeadlineTimer } from "../../hooks/useDeadlineTimer";
 
 export type MentalMathPhase = "idle" | "playing" | "result";
 export type Operator = "+" | "-" | "×";
@@ -51,7 +52,6 @@ export function useMentalMath() {
   const [problem, setProblem] = useState<Problem>(() => generateProblem("medium"));
   const [input, setInput] = useState("");
   const [score, setScore] = useState(0);
-  const [timeLeft, setTimeLeft] = useState(ROUND_SECONDS);
   const [feedback, setFeedback] = useState<"correct" | "wrong" | null>(null);
   const [best, setBestLocal] = useState<number | undefined>(undefined);
   const [isNewBest, setIsNewBest] = useState(false);
@@ -62,7 +62,6 @@ export function useMentalMath() {
   const getBest = useBestScores((s) => s.getBest);
 
   const tierRef = useRef<MathTier>("medium");
-  const interval = useRef<ReturnType<typeof setInterval> | null>(null);
   const feedbackTimeout = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   useEffect(() => {
@@ -71,7 +70,6 @@ export function useMentalMath() {
 
   useEffect(() => {
     return () => {
-      if (interval.current) clearInterval(interval.current);
       if (feedbackTimeout.current) clearTimeout(feedbackTimeout.current);
     };
   }, []);
@@ -80,7 +78,6 @@ export function useMentalMath() {
     (finalScore: number) => {
       if (finishedRef.current) return;
       finishedRef.current = true;
-      if (interval.current) clearInterval(interval.current);
       if (feedbackTimeout.current) clearTimeout(feedbackTimeout.current);
       const newBest = submitScore("mental-math", finalScore, "higher");
       setIsNewBest(newBest);
@@ -90,36 +87,21 @@ export function useMentalMath() {
     [submitScore],
   );
 
+  const { timeLeft, startTimer } = useDeadlineTimer(ROUND_SECONDS, () => finish(score));
+
   const start = useCallback(() => {
     finishedRef.current = false;
-    if (interval.current) clearInterval(interval.current);
     if (feedbackTimeout.current) clearTimeout(feedbackTimeout.current);
     const recent = useHistory.getState().getRecent("mental-math");
     tierRef.current = getMentalMathTier(recent);
     setScore(0);
-    setTimeLeft(ROUND_SECONDS);
     setIsNewBest(false);
     setFeedback(null);
     setInput("");
     setProblem(generateProblem(tierRef.current));
     setPhase("playing");
-
-    interval.current = setInterval(() => {
-      setTimeLeft((t) => {
-        if (t <= 1) {
-          if (interval.current) clearInterval(interval.current);
-          return 0;
-        }
-        return t - 1;
-      });
-    }, 1000);
-  }, []);
-
-  useEffect(() => {
-    if (phase === "playing" && timeLeft === 0) {
-      finish(score);
-    }
-  }, [timeLeft, phase, finish, score]);
+    startTimer();
+  }, [startTimer]);
 
   const inputDigit = useCallback(
     (digit: number) => {
