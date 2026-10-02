@@ -33,15 +33,9 @@ function LeaderboardPage() {
         <div className="rounded-3xl border border-white/10 bg-white/[0.02] p-5 backdrop-blur-xl">
           <p className="text-sm text-ink-soft">
             ترتيب ترفيهي لمتابعة انتظام التدريب خلال آخر 7 أيام، وليس اختبارًا للذكاء أو ترتيبًا تنافسيًا موثّقًا.
-            {data?.compatibilityMode ? (
-              <span className="mt-2 block text-xs leading-6 text-amber-500" role="status">
-                وضع التوافق القديم نشط حتى تحديث قاعدة البيانات؛ الأسماء الظاهرة مستعارة، لكن الواجهة القديمة قد تتيح معرّفات الحسابات ضمن رد الشبكة.
-              </span>
-            ) : (
-              <span className="mt-2 block text-xs leading-6 text-teal-800">
-                نحتسب بحد أقصى 3 جلسات لكل يوم، ونقدّم انتظام أيام التدريب دون كشف معرّفات الحسابات.
-              </span>
-            )}
+            <span className="mt-2 block text-xs leading-6 text-teal-800">
+              نحتسب بحد أقصى 3 جلسات لكل يوم، ونقدّم انتظام أيام التدريب دون كشف معرّفات الحسابات.
+            </span>
           </p>
         </div>
 
@@ -93,7 +87,7 @@ function LeaderboardPage() {
                       {getLeaderboardLabel(row)}
                     </p>
                     <p className="text-[11px] text-ink-soft">
-                      {data.compatibilityMode ? "جلسات الأسبوع المسجلة" : `${row.active_days} يوم نشط خلال الأسبوع`}
+                      `${row.active_days} يوم نشط خلال الأسبوع`
                     </p>
                   </div>
                   <div className="text-left">

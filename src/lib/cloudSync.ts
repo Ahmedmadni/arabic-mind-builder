@@ -312,29 +312,14 @@ export function syncProgress(): Promise<void> {
   return task;
 }
 
-/** Discard all account IDs/timestamps before passing any rows to UI. */
+/** Only invoke the privacy-preserving V2 RPC; never download raw leaderboard user IDs. */
 export async function fetchLeaderboard(userId: string): Promise<LeaderboardResult> {
-  if (!userId) return { rows: [], compatibilityMode: false };
+  if (!userId) return { rows: [] };
   const v2 = await supabase.rpc("get_leaderboard_weekly_v2");
-  if (!v2.error) {
-    return {
-      compatibilityMode: false,
-      rows: (v2.data ?? []).map(({ place, sessions_count, active_days, is_me }) => ({
-        place, sessions_count, active_days, is_me,
-      })),
-    };
-  }
-  // Preserve availability during deployment. No fallback on unexpected errors.
-  if (!["PGRST202", "42883"].includes(v2.error.code ?? "")) throw v2.error;
-  const legacy = await supabase.rpc("get_leaderboard_weekly");
-  if (legacy.error) throw legacy.error;
+  if (v2.error) throw v2.error;
   return {
-    compatibilityMode: true,
-    rows: (legacy.data ?? []).map((entry, i) => ({
-      place: i + 1,
-      sessions_count: entry.sessions_count,
-      active_days: 0,
-      is_me: entry.user_id === userId,
+    rows: (v2.data ?? []).map(({ place, sessions_count, active_days, is_me }) => ({
+      place, sessions_count, active_days, is_me,
     })),
   };
 }
