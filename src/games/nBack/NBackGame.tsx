@@ -37,7 +37,7 @@ export function NBackGame() {
   const prevRef = useRef<string | null>(null);
   const isMatchRef = useRef<boolean>(false);
   const respondedRef = useRef<boolean>(false);
-  const missedMatchesRef = useRef<number>(0);
+  const scoreRef = useRef(0);
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const submitScore = useBestScores((s) => s.submitScore);
@@ -73,12 +73,13 @@ export function NBackGame() {
   );
 
   const nextTrial = useCallback(
-    (index: number, currentScore: number) => {
+    (index: number) => {
       if (prevRef.current && isMatchRef.current && !respondedRef.current) {
-        missedMatchesRef.current += 1;
+        scoreRef.current = Math.max(0, scoreRef.current - 1);
+        setScore(scoreRef.current);
       }
       if (index >= TOTAL_TRIALS) {
-        finish(currentScore - missedMatchesRef.current);
+        finish(scoreRef.current);
         return;
       }
       const shouldMatch = index > 0 && Math.random() < 0.35;
@@ -90,7 +91,7 @@ export function NBackGame() {
       setFeedback(null);
       timer.current = setTimeout(() => {
         prevRef.current = letter;
-        nextTrial(index + 1, currentScore);
+        nextTrial(index + 1);
       }, STEP_MS);
     },
     [finish],
@@ -100,22 +101,24 @@ export function NBackGame() {
     prevRef.current = null;
     isMatchRef.current = false;
     respondedRef.current = false;
-    missedMatchesRef.current = 0;
+    scoreRef.current = 0;
     setScore(0);
     setIsNewBest(false);
     setPhase("playing");
     if (timer.current) clearTimeout(timer.current);
-    nextTrial(0, 0);
+    nextTrial(0);
   }, [nextTrial]);
 
   const press = useCallback(() => {
     if (phase !== "playing" || respondedRef.current) return;
     respondedRef.current = true;
     if (isMatchRef.current) {
-      setScore((s) => s + 1);
+      scoreRef.current += 1;
+      setScore(scoreRef.current);
       setFeedback("hit");
     } else {
-      setScore((s) => Math.max(0, s - 1));
+      scoreRef.current = Math.max(0, scoreRef.current - 1);
+      setScore(scoreRef.current);
       setFeedback("miss");
     }
   }, [phase]);
@@ -135,7 +138,15 @@ export function NBackGame() {
               هيظهر لك حرف كل حوالي ثانيتين. اضغط «مطابق» فقط لو الحرف الحالي هو نفس الحرف اللي قبله
               مباشرة. مجموع 20 محاولة.
             </p>
-            <Button onClick={() => { unlockAudio(); play("start"); start(); }}>ابدأ التمرين</Button>
+            <Button
+              onClick={() => {
+                unlockAudio();
+                play("start");
+                start();
+              }}
+            >
+              ابدأ التمرين
+            </Button>
           </div>
         )}
 

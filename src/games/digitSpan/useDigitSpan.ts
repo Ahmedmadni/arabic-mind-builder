@@ -50,7 +50,7 @@ export function useDigitSpan() {
     timeouts.current.push(
       setTimeout(() => {
         setPhase("input");
-      }, finishAt)
+      }, finishAt),
     );
   }, []);
 
@@ -73,7 +73,7 @@ export function useDigitSpan() {
       recordCompletion("digit-span", finalScore, { isNewBest: newBest });
       setPhase("result");
     },
-    [submitScore]
+    [submitScore],
   );
 
   const inputDigit = useCallback(
@@ -91,6 +91,7 @@ export function useDigitSpan() {
       setUserInput(nextInput);
 
       if (nextInput.length === sequence.length) {
+        setPhase("showing");
         const completedLength = sequence.length;
         setBestCompleted(completedLength);
         const nextLength = currentLength + 1;
@@ -101,7 +102,7 @@ export function useDigitSpan() {
         timeouts.current.push(setTimeout(() => playSequence(nextSeq), 500));
       }
     },
-    [phase, userInput, sequence, bestCompleted, currentLength, finish, playSequence]
+    [phase, userInput, sequence, bestCompleted, currentLength, finish, playSequence],
   );
 
   return {

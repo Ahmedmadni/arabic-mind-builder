@@ -173,7 +173,7 @@ export function InteractiveBrain({
     <div
       ref={wrapRef}
       className={`relative select-none ${className}`}
-      style={{ width: size, height: size, maxWidth: "100%", aspectRatio: "1", perspective: "900px", touchAction: "none" }}
+      style={{ width: size, height: "auto", maxWidth: "100%", aspectRatio: "1", perspective: "900px", touchAction: "none" }}
       onPointerDown={onPointerDown}
       onPointerMove={onPointerMove}
       onPointerUp={onPointerEnd}
@@ -303,3 +303,4 @@ export function InteractiveBrain({
     </div>
   );
 }
+

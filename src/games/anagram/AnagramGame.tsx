@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Header } from "../../components/Header";
 import { StatsBar } from "../../components/StatsBar";
 import { Button } from "../../components/Button";
@@ -12,10 +12,38 @@ const exercise = getExercise("anagram")!;
 const ROUND_SECONDS = 60;
 
 const WORDS = [
-  "كتاب", "قلم", "شمس", "قمر", "بحر", "جبل", "نهر", "زهرة",
-  "طائر", "سمكة", "مطر", "ثلج", "ريح", "نجم", "شجرة", "باب",
-  "نافذة", "مدرسة", "طريق", "مدينة", "قرية", "عائلة", "صديق", "حلم",
-  "أمل", "فرح", "سلام", "حب", "نور", "ظل", "صوت", "لون",
+  "كتاب",
+  "قلم",
+  "شمس",
+  "قمر",
+  "بحر",
+  "جبل",
+  "نهر",
+  "زهرة",
+  "طائر",
+  "سمكة",
+  "مطر",
+  "ثلج",
+  "ريح",
+  "نجم",
+  "شجرة",
+  "باب",
+  "نافذة",
+  "مدرسة",
+  "طريق",
+  "مدينة",
+  "قرية",
+  "عائلة",
+  "صديق",
+  "حلم",
+  "أمل",
+  "فرح",
+  "سلام",
+  "حب",
+  "نور",
+  "ظل",
+  "صوت",
+  "لون",
 ];
 
 type Phase = "idle" | "playing" | "result";
@@ -59,6 +87,15 @@ export function AnagramGame() {
   const [best, setBest] = useState<number | undefined>(undefined);
   const [isNewBest, setIsNewBest] = useState(false);
 
+  const finishedRef = useRef(false);
+  const feedbackTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  useEffect(
+    () => () => {
+      if (feedbackTimer.current) clearTimeout(feedbackTimer.current);
+    },
+    [],
+  );
+
   const submitScore = useBestScores((s) => s.submitScore);
   const getBest = useBestScores((s) => s.getBest);
 
@@ -66,6 +103,9 @@ export function AnagramGame() {
 
   const finish = useCallback(
     (finalScore: number) => {
+      if (finishedRef.current) return;
+      finishedRef.current = true;
+      if (feedbackTimer.current) clearTimeout(feedbackTimer.current);
       const newBest = submitScore("anagram", finalScore, "higher");
       setIsNewBest(newBest);
       recordCompletion("anagram", finalScore, { isNewBest: newBest });
@@ -75,6 +115,8 @@ export function AnagramGame() {
   );
 
   const start = useCallback(() => {
+    finishedRef.current = false;
+    if (feedbackTimer.current) clearTimeout(feedbackTimer.current);
     setScore(0);
     setTimeLeft(ROUND_SECONDS);
     setIsNewBest(false);
@@ -86,15 +128,12 @@ export function AnagramGame() {
   useEffect(() => {
     if (phase !== "playing") return;
     if (timeLeft === 0) {
-      setScore((s) => {
-        finish(s);
-        return s;
-      });
+      finish(score);
       return;
     }
     const t = setTimeout(() => setTimeLeft((v) => v - 1), 1000);
     return () => clearTimeout(t);
-  }, [phase, timeLeft, finish]);
+  }, [phase, timeLeft, finish, score]);
 
   const pick = useCallback(
     (option: string, idx: number) => {
@@ -108,7 +147,7 @@ export function AnagramGame() {
         play("wrong");
       }
       setFlash({ idx, correct });
-      setTimeout(() => {
+      feedbackTimer.current = setTimeout(() => {
         setFlash(null);
         setPuzzle(makePuzzle());
       }, 350);
@@ -116,10 +155,7 @@ export function AnagramGame() {
     [phase, flash, puzzle],
   );
 
-  const scrambledDisplay = useMemo(
-    () => puzzle.scrambled.join(" · "),
-    [puzzle.scrambled],
-  );
+  const scrambledDisplay = useMemo(() => puzzle.scrambled.join(" · "), [puzzle.scrambled]);
 
   return (
     <div className="min-h-dvh bg-paper">
@@ -136,7 +172,15 @@ export function AnagramGame() {
               الحروف مبعثرة — رتّبها ذهنيًا واختار الكلمة الصحيحة من بين ثلاث كلمات. عندك{" "}
               {ROUND_SECONDS} ثانية.
             </p>
-            <Button onClick={() => { unlockAudio(); play("start"); start(); }}>ابدأ التمرين</Button>
+            <Button
+              onClick={() => {
+                unlockAudio();
+                play("start");
+                start();
+              }}
+            >
+              ابدأ التمرين
+            </Button>
           </div>
         )}
 

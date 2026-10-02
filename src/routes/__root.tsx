@@ -87,7 +87,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { property: "og:title", content: "Brainy — درّب عقلك، طوّر تركيزك" },
       {
         property: "og:description",
-        content: "تجربة عصبية غامرة: عقل نابض، مسارات ضوئية، وعشر تمارين لتنشيط الذاكرة والتركيز.",
+        content: "تجربة عصبية غامرة: عقل نابض، مسارات ضوئية، و13 تمرينًا لتنشيط الذاكرة والتركيز.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
@@ -178,3 +178,4 @@ function AuthGate({ children }: { children: ReactNode }) {
   if (!session && !isAuthRoute) return null;
   return <>{children}</>;
 }
+

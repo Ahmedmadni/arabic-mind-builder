@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { Header } from "../../components/Header";
 import { StatsBar } from "../../components/StatsBar";
 import { Button } from "../../components/Button";
@@ -56,6 +56,15 @@ export function MentalRotationGame() {
   const [best, setBest] = useState<number | undefined>(undefined);
   const [isNewBest, setIsNewBest] = useState(false);
 
+  const finishedRef = useRef(false);
+  const feedbackTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  useEffect(
+    () => () => {
+      if (feedbackTimer.current) clearTimeout(feedbackTimer.current);
+    },
+    [],
+  );
+
   const submitScore = useBestScores((s) => s.submitScore);
   const getBest = useBestScores((s) => s.getBest);
 
@@ -63,6 +72,9 @@ export function MentalRotationGame() {
 
   const finish = useCallback(
     (finalScore: number) => {
+      if (finishedRef.current) return;
+      finishedRef.current = true;
+      if (feedbackTimer.current) clearTimeout(feedbackTimer.current);
       const newBest = submitScore("mental-rotation", finalScore, "higher");
       setIsNewBest(newBest);
       recordCompletion("mental-rotation", finalScore, { isNewBest: newBest });
@@ -72,6 +84,8 @@ export function MentalRotationGame() {
   );
 
   const start = useCallback(() => {
+    finishedRef.current = false;
+    if (feedbackTimer.current) clearTimeout(feedbackTimer.current);
     setScore(0);
     setTimeLeft(ROUND_SECONDS);
     setIsNewBest(false);
@@ -83,15 +97,12 @@ export function MentalRotationGame() {
   useEffect(() => {
     if (phase !== "playing") return;
     if (timeLeft === 0) {
-      setScore((s) => {
-        finish(s);
-        return s;
-      });
+      finish(score);
       return;
     }
     const t = setTimeout(() => setTimeLeft((v) => v - 1), 1000);
     return () => clearTimeout(t);
-  }, [phase, timeLeft, finish]);
+  }, [phase, timeLeft, finish, score]);
 
   const answer = useCallback(
     (same: boolean) => {
@@ -106,7 +117,7 @@ export function MentalRotationGame() {
         setFlash("wrong");
         play("wrong");
       }
-      setTimeout(() => {
+      feedbackTimer.current = setTimeout(() => {
         setFlash(null);
         setPuzzle(makePuzzle());
       }, 300);
@@ -129,7 +140,15 @@ export function MentalRotationGame() {
               شكلين — تخيّل تدوير الشكل التاني. هل هم نفس الشكل بس مدوَّر؟ ولا واحد منهم انعكاس
               (صورة مرآة) للتاني؟ عندك {ROUND_SECONDS} ثانية.
             </p>
-            <Button onClick={() => { unlockAudio(); play("start"); start(); }}>ابدأ التمرين</Button>
+            <Button
+              onClick={() => {
+                unlockAudio();
+                play("start");
+                start();
+              }}
+            >
+              ابدأ التمرين
+            </Button>
           </div>
         )}
 
@@ -137,7 +156,11 @@ export function MentalRotationGame() {
           <>
             <div
               className={`grid grid-cols-2 gap-3 rounded-3xl bg-paper-raised p-5 shadow-card transition-colors ${
-                flash === "wrong" ? "ring-2 ring-coral-500" : flash === "correct" ? "ring-2 ring-teal-500" : ""
+                flash === "wrong"
+                  ? "ring-2 ring-coral-500"
+                  : flash === "correct"
+                    ? "ring-2 ring-teal-500"
+                    : ""
               }`}
             >
               <div className="flex aspect-square items-center justify-center rounded-2xl bg-teal-50">
@@ -148,8 +171,12 @@ export function MentalRotationGame() {
               </div>
             </div>
             <div className="grid grid-cols-2 gap-3">
-              <Button onClick={() => answer(true)} variant="primary">نفس الشكل</Button>
-              <Button onClick={() => answer(false)} variant="ghost">انعكاس</Button>
+              <Button onClick={() => answer(true)} variant="primary">
+                نفس الشكل
+              </Button>
+              <Button onClick={() => answer(false)} variant="ghost">
+                انعكاس
+              </Button>
             </div>
           </>
         )}

@@ -40,6 +40,15 @@ export function OddOneOutGame() {
   const [pulseKey, setPulseKey] = useState(0);
 
   const interval = useRef<ReturnType<typeof setInterval> | null>(null);
+  const finishedRef = useRef(false);
+  const feedbackTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  useEffect(
+    () => () => {
+      if (feedbackTimer.current) clearTimeout(feedbackTimer.current);
+    },
+    [],
+  );
+
   const submitScore = useBestScores((s) => s.submitScore);
   const getBest = useBestScores((s) => s.getBest);
 
@@ -53,6 +62,9 @@ export function OddOneOutGame() {
 
   const finish = useCallback(
     (finalScore: number) => {
+      if (finishedRef.current) return;
+      finishedRef.current = true;
+      if (feedbackTimer.current) clearTimeout(feedbackTimer.current);
       if (interval.current) clearInterval(interval.current);
       const newBest = submitScore("odd-one-out", finalScore, "higher");
       setIsNewBest(newBest);
@@ -63,6 +75,8 @@ export function OddOneOutGame() {
   );
 
   const start = useCallback(() => {
+    finishedRef.current = false;
+    if (feedbackTimer.current) clearTimeout(feedbackTimer.current);
     setScore(0);
     setTimeLeft(ROUND_SECONDS);
     setIsNewBest(false);
@@ -83,12 +97,9 @@ export function OddOneOutGame() {
 
   useEffect(() => {
     if (phase === "playing" && timeLeft === 0) {
-      setScore((s) => {
-        finish(s);
-        return s;
-      });
+      finish(score);
     }
-  }, [timeLeft, phase, finish]);
+  }, [timeLeft, phase, finish, score]);
 
   const handleTap = useCallback(
     (i: number) => {
@@ -103,7 +114,7 @@ export function OddOneOutGame() {
         setFeedback("wrong");
         play("wrong");
       }
-      setTimeout(() => {
+      feedbackTimer.current = setTimeout(() => {
         setFeedback(null);
         setPuzzle(makePuzzle());
       }, 250);
@@ -126,7 +137,15 @@ export function OddOneOutGame() {
               في كل شبكة رمز مختلف عن الباقي — اضغط عليه بأسرع وقت. عندك {ROUND_SECONDS} ثانية.
               الإجابة الخطأ بتنقّص نقطة.
             </p>
-            <Button onClick={() => { unlockAudio(); play("start"); start(); }}>ابدأ التمرين</Button>
+            <Button
+              onClick={() => {
+                unlockAudio();
+                play("start");
+                start();
+              }}
+            >
+              ابدأ التمرين
+            </Button>
           </div>
         )}
 

@@ -26,6 +26,8 @@ export function useStroop() {
   const [best, setBestLocal] = useState<number | undefined>(undefined);
   const [isNewBest, setIsNewBest] = useState(false);
 
+  const finishedRef = useRef(false);
+
   const submitScore = useBestScores((s) => s.submitScore);
   const getBest = useBestScores((s) => s.getBest);
 
@@ -45,16 +47,19 @@ export function useStroop() {
 
   const finish = useCallback(
     (finalScore: number) => {
+      if (finishedRef.current) return;
+      finishedRef.current = true;
       if (interval.current) clearInterval(interval.current);
       const newBest = submitScore("stroop", finalScore, "higher");
       setIsNewBest(newBest);
       recordCompletion("stroop", finalScore, { isNewBest: newBest });
       setPhase("result");
     },
-    [submitScore]
+    [submitScore],
   );
 
   const start = useCallback(() => {
+    finishedRef.current = false;
     if (interval.current) clearInterval(interval.current);
     setScore(0);
     setTimeLeft(ROUND_SECONDS);
@@ -78,16 +83,13 @@ export function useStroop() {
 
   useEffect(() => {
     if (phase === "playing" && timeLeft === 0) {
-      setScore((s) => {
-        finish(s);
-        return s;
-      });
+      finish(score);
     }
-  }, [timeLeft, phase, finish]);
+  }, [timeLeft, phase, finish, score]);
 
   const answer = useCallback(
     (chosenInkId: number) => {
-      if (phase !== "playing") return;
+      if (phase !== "playing" || timeLeft === 0 || feedback) return;
       const correct = chosenInkId === inkId;
       setScore((s) => s + (correct ? 1 : -1));
       setFeedback(correct ? "correct" : "wrong");
@@ -98,7 +100,7 @@ export function useStroop() {
       setWordId(round.wordId);
       setInkId(round.inkId);
     },
-    [phase, inkId]
+    [phase, inkId, timeLeft, feedback],
   );
 
   return {
