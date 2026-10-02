@@ -15,6 +15,7 @@ const config: CapacitorConfig = {
     // the published HTTPS deployment. Change this to your own domain if needed.
     url: "https://brainy-arabic-boost.lovable.app",
     cleartext: false,
+    errorPath: "offline.html", // Local fallback when the hosted app is unreachable.
   },
   plugins: {
     SplashScreen: {
