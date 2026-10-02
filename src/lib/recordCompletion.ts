@@ -5,19 +5,20 @@ import { getTodayExerciseId } from "./dailyChallenge";
 import { useActivityStreak } from "../store/useActivityStreak";
 import { useAchievements } from "../store/useAchievements";
 import { evaluateAchievements } from "./achievements";
-import {
-  pushSession,
-  pushBestScore,
-  pushAchievements,
-  pushUserStats,
-} from "./cloudSync";
+import { syncProgress } from "./cloudSync";
+import { getAccountScope } from "./accountStorage";
+import { useProgressAccount } from "./progressAccount";
+import { useSyncQueue } from "../store/useSyncQueue";
 
 export function recordCompletion(
   exerciseId: ExerciseId,
   score: number,
   opts: { isNewBest?: boolean } = {},
 ) {
-  useHistory.getState().recordSession(exerciseId, score);
+  if (!getAccountScope().userId || !useProgressAccount.getState().ready || !Number.isFinite(score))
+    return;
+  const session = { id: crypto.randomUUID(), exerciseId, score, timestamp: Date.now() };
+  useHistory.getState().recordSession(exerciseId, score, session.id, session.timestamp);
   useDailyChallenge.getState().completeIfToday(exerciseId, getTodayExerciseId());
   useActivityStreak.getState().markActiveToday();
 
@@ -32,17 +33,7 @@ export function recordCompletion(
     isNewBest: Boolean(opts.isNewBest),
     totalNewBests,
   });
-  const fresh = achievementsStore.unlock(unlocked);
-
-  // Fire-and-forget cloud sync (offline-safe: errors are swallowed).
-  void (async () => {
-    try {
-      await pushSession(exerciseId, score);
-      if (opts.isNewBest) await pushBestScore(exerciseId, score);
-      if (fresh.length) await pushAchievements(fresh);
-      await pushUserStats();
-    } catch {
-      /* ignore — local state is source of truth */
-    }
-  })();
+  achievementsStore.unlock(unlocked);
+  useSyncQueue.getState().enqueue(session);
+  void syncProgress();
 }

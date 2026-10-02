@@ -1,3 +1,4 @@
+import { accountPersistence } from "../lib/accountStorage";
 import { create } from "zustand";
 import { persist } from "zustand/middleware";
 import { isYesterday, todayKey } from "../lib/dailyChallenge";
@@ -23,8 +24,7 @@ export const useActivityStreak = create<ActivityStreakState>()(
         if (lastActiveDate === today) {
           return { streakBefore: streak, streakAfter: streak, newDay: false };
         }
-        const nextStreak =
-          lastActiveDate && isYesterday(lastActiveDate) ? streak + 1 : 1;
+        const nextStreak = lastActiveDate && isYesterday(lastActiveDate) ? streak + 1 : 1;
         const nextLongest = Math.max(longestStreak, nextStreak);
         set({
           lastActiveDate: today,
@@ -35,6 +35,6 @@ export const useActivityStreak = create<ActivityStreakState>()(
         return { streakBefore: streak, streakAfter: nextStreak, newDay: true };
       },
     }),
-    { name: "focus-lab-activity-streak" },
+    accountPersistence<ActivityStreakState>("focus-lab-activity-streak"),
   ),
 );

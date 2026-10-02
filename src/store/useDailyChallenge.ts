@@ -1,3 +1,4 @@
+import { accountPersistence } from "../lib/accountStorage";
 import { create } from "zustand";
 import { persist } from "zustand/middleware";
 import type { ExerciseId } from "../lib/exercises";
@@ -27,6 +28,6 @@ export const useDailyChallenge = create<DailyChallengeState>()(
       },
       setReminderEnabled: (enabled) => set({ reminderEnabled: enabled }),
     }),
-    { name: "focus-lab-daily-challenge" }
-  )
+    accountPersistence<DailyChallengeState>("focus-lab-daily-challenge"),
+  ),
 );

@@ -1,3 +1,4 @@
+import { accountPersistence } from "../lib/accountStorage";
 import { create } from "zustand";
 import { persist } from "zustand/middleware";
 import type { ExerciseId, ScoreDirection } from "../lib/exercises";
@@ -15,8 +16,7 @@ export const useBestScores = create<BestScoresState>()(
       submitScore: (id, score, direction) => {
         const current = get().bestScores[id];
         const isNewBest =
-          current === undefined ||
-          (direction === "higher" ? score > current : score < current);
+          current === undefined || (direction === "higher" ? score > current : score < current);
         if (isNewBest) {
           set((state) => ({ bestScores: { ...state.bestScores, [id]: score } }));
         }
@@ -24,6 +24,6 @@ export const useBestScores = create<BestScoresState>()(
       },
       getBest: (id) => get().bestScores[id],
     }),
-    { name: "focus-lab-best-scores" }
-  )
+    accountPersistence<BestScoresState>("focus-lab-best-scores"),
+  ),
 );
