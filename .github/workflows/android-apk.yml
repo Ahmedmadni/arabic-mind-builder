@@ -26,6 +26,10 @@ jobs:
   apk:
     runs-on: ubuntu-latest
     timeout-minutes: 45
+    env:
+      # Monotonically increasing within this workflow; do not reset this on future releases.
+      BRAINY_VERSION_CODE: ${{ github.run_number }}
+      BRAINY_VERSION_NAME: 1.0.${{ github.run_number }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -89,7 +93,7 @@ jobs:
             export ANDROID_KEYSTORE_PASSWORD="$KEYSTORE_PASS"
             export ANDROID_KEY_ALIAS="$KEY_ALIAS"
             export ANDROID_KEY_PASSWORD="$KEY_PASS"
-            (cd android && ./gradlew --no-daemon :app:assembleRelease)
+            (cd android && ./gradlew --no-daemon :app:assembleRelease :app:bundleRelease)
             file=android/app/build/outputs/apk/release/app-release.apk
           else
             (cd android && ./gradlew --no-daemon :app:assembleDebug)
@@ -98,8 +102,47 @@ jobs:
           test -s "$file"
           mkdir -p output
           cp "$file" "output/Brainy-Android-${BUILD_TYPE}.apk"
-          (cd output && sha256sum "Brainy-Android-${BUILD_TYPE}.apk" > SHA256SUMS.txt)
           unzip -t "output/Brainy-Android-${BUILD_TYPE}.apk" | tail -n 2
+
+      - name: Verify signed APK and package identity
+        shell: bash
+        env:
+          BUILD_TYPE: ${{ github.event_name == 'workflow_dispatch' && inputs.build_type || 'debug' }}
+        run: |
+          set -euo pipefail
+          apk="output/Brainy-Android-${BUILD_TYPE}.apk"
+          build_tools="$ANDROID_HOME/build-tools/36.0.0"
+          "$build_tools/apksigner" verify --verbose --print-certs "$apk"
+          badging=$("$build_tools/aapt" dump badging "$apk")
+          printf '%s\\n' "$badging" | head -n 6
+          printf '%s\\n' "$badging" | grep -F "name='com.ahmedelmadni.brainy'"
+          printf '%s\\n' "$badging" | grep -F "versionCode='${BRAINY_VERSION_CODE}'"
+          printf '%s\\n' "$badging" | grep -F "versionName='${BRAINY_VERSION_NAME}'"
+          printf '%s\\n' "$badging" | grep -F "sdkVersion:'24'"
+          printf '%s\\n' "$badging" | grep -F "targetSdkVersion:'36'"
+          if [[ "$BUILD_TYPE" == release ]]; then
+            bundle="android/app/build/outputs/bundle/release/app-release.aab"
+            test -s "$bundle"
+            jarsigner -verify "$bundle" | grep -F "jar verified."
+            cp "$bundle" output/Brainy-Android-release.aab
+          fi
+          (
+            cd output
+            sha256sum Brainy-Android-*.apk > SHA256SUMS.txt
+            if [[ "$BUILD_TYPE" == release ]]; then
+              sha256sum Brainy-Android-*.aab >> SHA256SUMS.txt
+            fi
+            cat > BUILD-INFO.txt <<EOF
+          Package: com.ahmedelmadni.brainy
+          Build type: ${BUILD_TYPE}
+          Version code: ${BRAINY_VERSION_CODE}
+          Version name: ${BRAINY_VERSION_NAME}
+          Commit: ${GITHUB_SHA}
+          GitHub run: ${GITHUB_RUN_ID}
+          Android SDK: 36
+          Min SDK: 24
+          EOF
+          )
       - uses: actions/upload-artifact@v4
         with:
           name: brainy-android-${{ github.event_name == 'workflow_dispatch' && inputs.build_type || 'debug' }}-${{ github.run_number }}
