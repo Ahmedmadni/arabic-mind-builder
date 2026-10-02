@@ -1,16 +1,19 @@
 import { useEffect, useState } from "react";
 import { Link } from "@tanstack/react-router";
 import { getExercise } from "../lib/exercises";
-import { getTodayExerciseId, todayKey } from "../lib/dailyChallenge";
+import { getExerciseForDay, getVisibleStreak } from "../lib/dailyChallenge";
+import { useLocalDay } from "../hooks/useLocalDay";
 import { useDailyChallenge } from "../store/useDailyChallenge";
 import { EXERCISE_ICONS, IconBell, IconFlame } from "./Icons";
 import { unlockAudio, play } from "../lib/neuralAudio";
 
 export function DailyChallengeCard() {
-  const exercise = getExercise(getTodayExerciseId())!;
+  const day = useLocalDay();
+  const exercise = getExercise(getExerciseForDay(day))!;
   const Icon = EXERCISE_ICONS[exercise.icon];
   const { lastCompletedDate, streak, reminderEnabled, setReminderEnabled } = useDailyChallenge();
-  const isDoneToday = lastCompletedDate === todayKey();
+  const activeStreak = getVisibleStreak(lastCompletedDate, streak, day);
+  const isDoneToday = lastCompletedDate === day;
   const [notice, setNotice] = useState<string | null>(null);
 
   useEffect(() => {
@@ -19,22 +22,13 @@ export function DailyChallengeCard() {
     return () => clearTimeout(t);
   }, [notice]);
 
-  async function handleReminderToggle() {
+  function handleReminderToggle() {
     if (reminderEnabled) {
       setReminderEnabled(false);
       return;
     }
     setReminderEnabled(true);
-    setNotice("هيفكّرك جوّه التطبيق كل ما تفتحه ولحد ما تخلّص تحدي اليوم.");
-    if (typeof Notification === "undefined") return;
-    try {
-      const permission = await Notification.requestPermission();
-      if (permission === "granted") {
-        new Notification("Brainy", { body: "تم تفعيل التذكير اليومي 🎉" });
-      }
-    } catch {
-      // best-effort
-    }
+    setNotice("هيظهر لك تنبيه داخل بطاقة تحدي اليوم في الرئيسية، من غير إشعارات للهاتف.");
   }
 
   return (
@@ -56,23 +50,23 @@ export function DailyChallengeCard() {
           تحدّي اليوم
         </span>
         <div className="flex items-center gap-2">
-          {streak > 0 && (
+          {activeStreak > 0 && (
             <span className="flex items-center gap-1 rounded-full border border-amber-500/40 bg-amber-500/15 px-2.5 py-1 text-xs font-bold text-amber-500">
               <IconFlame className="size-3.5" />
-              <span className="font-numeric">{streak}</span> يوم
+              <span className="font-numeric">{activeStreak}</span> يوم
             </span>
           )}
           <button
             type="button"
             onClick={handleReminderToggle}
             aria-pressed={reminderEnabled}
-            aria-label="تذكير يومي"
+            aria-label="إظهار تذكير داخل التطبيق"
             className={`flex items-center gap-1 rounded-full px-2.5 py-1 text-xs font-bold transition-colors ${
               reminderEnabled ? "bg-amber-500 text-teal-950" : "border border-white/15 bg-white/[0.05] text-teal-900 hover:bg-white/[0.1]"
             }`}
           >
             <IconBell className="size-3.5" />
-            {reminderEnabled ? "التذكير شغّال" : "ذكّرني"}
+            {reminderEnabled ? "التذكير ظاهر" : "ذكّرني"}
           </button>
         </div>
       </div>
@@ -101,7 +95,12 @@ export function DailyChallengeCard() {
         )}
       </div>
 
-      {notice && <p className="relative mt-3 text-xs text-ink-soft">{notice}</p>}
+      {reminderEnabled && !isDoneToday && (
+        <p className="relative mt-3 rounded-xl border border-amber-500/25 bg-amber-500/10 p-3 text-xs text-ink-soft" role="status">
+          تحدّي اليوم مستنيك — ابدأ وقت ما يناسبك.
+        </p>
+      )}
+      {notice && <p aria-live="polite" className="relative mt-3 text-xs text-ink-soft">{notice}</p>}
     </div>
   );
 }
