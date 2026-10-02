@@ -11,7 +11,7 @@ import { useCardMatch } from "./useCardMatch";
 const exercise = getExercise("card-match")!;
 
 export function CardMatchGame() {
-  const { phase, cards, moves, matchedCount, totalPairs, best, isNewBest, start, flipCard } =
+  const { phase, cards, moves, matchedCount, totalPairs, isResolving, best, isNewBest, start, flipCard } =
     useCardMatch();
 
   const [pulseKey, setPulseKey] = useState(0);
@@ -54,7 +54,7 @@ export function CardMatchGame() {
                   type="button"
                   onClick={() => flipCard(card.id)}
                   aria-label={isRevealed ? card.symbol : "بطاقة مقلوبة"}
-                  disabled={isRevealed}
+                  disabled={isRevealed || isResolving}
                   className="aspect-square [perspective:600px]"
                 >
                   <span
