@@ -25,14 +25,7 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
 
-            <!-- Deep links into the app's own web origin -->
-            <intent-filter>
-                <action android:name="android.intent.action.VIEW" />
-                <category android:name="android.intent.category.DEFAULT" />
-                <category android:name="android.intent.category.BROWSABLE" />
-                <data android:scheme="https" android:host="brainy-arabic-boost.lovable.app" />
-            </intent-filter>
-
+            <!-- App links remain disabled until an owned domain and Digital Asset Links are configured. -->
         </activity>
 
         <provider
