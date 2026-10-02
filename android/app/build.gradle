@@ -7,8 +7,10 @@ android {
         applicationId "com.ahmedelmadni.brainy"
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
-        versionCode 1
-        versionName "1.0.0"
+        // Local builds default to 1. CI increments per workflow run so the
+        // signed release APK/AAB can be upgraded on devices and in Play Console.
+        versionCode (System.getenv("BRAINY_VERSION_CODE")?.toInteger() ?: 1)
+        versionName (System.getenv("BRAINY_VERSION_NAME") ?: "1.0.0")
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
         aaptOptions {
              // Files and dirs to omit from the packaged assets dir, modified to accommodate modern web apps.
