@@ -31,12 +31,15 @@ describe("personal daily training plan", () => {
   });
 
   it("marks steps complete using local calendar boundaries and does not reshuffle them", () => {
-    const initial = createDailyTrainingPlan({}, day);
+    // Historical sessions are known before today's plan is selected.
+    // Only a completion timestamped *today* is introduced afterwards.
+    const baseline: Partial<Record<ExerciseId, SessionRecord[]>> = {
+      [getExerciseForDay(day)]: [session(4, yesterday)],
+    };
+    const initial = createDailyTrainingPlan(baseline, day);
     const after: Partial<Record<ExerciseId, SessionRecord[]>> = {
-      [initial[1].exerciseId]: [
-        session(4, yesterday),
-        session(6, first + 1000),
-      ],
+      ...baseline,
+      [initial[1].exerciseId]: [session(6, first + 1000)],
     };
     const next = createDailyTrainingPlan(after, day);
     expect(next.map((x) => x.exerciseId)).toEqual(initial.map((x) => x.exerciseId));
