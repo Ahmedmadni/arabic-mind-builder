@@ -11,7 +11,7 @@ const exercise = getExercise("reaction-time")!;
 const TOTAL_ROUNDS = 5;
 const EARLY_PENALTY = 500;
 
-type Phase = "idle" | "waiting" | "go" | "tooSoon" | "result";
+type Phase = "idle" | "waiting" | "go" | "tooSoon" | "paused" | "result";
 
 export function ReactionTimeGame() {
   const [phase, setPhase] = useState<Phase>("idle");
@@ -23,6 +23,7 @@ export function ReactionTimeGame() {
 
   const startAt = useRef<number>(0);
   const timeout = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const finishedRef = useRef(false);
 
   const submitScore = useBestScores((s) => s.submitScore);
   const getBest = useBestScores((s) => s.getBest);
@@ -40,7 +41,19 @@ export function ReactionTimeGame() {
     else if (phase === "tooSoon") play("wrong");
   }, [phase]);
 
+  useEffect(() => {
+    const pauseHiddenRound = () => {
+      if (!document.hidden || (phase !== "waiting" && phase !== "go")) return;
+      if (timeout.current) clearTimeout(timeout.current);
+      timeout.current = null;
+      setPhase("paused");
+    };
+    document.addEventListener("visibilitychange", pauseHiddenRound);
+    return () => document.removeEventListener("visibilitychange", pauseHiddenRound);
+  }, [phase]);
+
   const scheduleGo = useCallback(() => {
+    if (timeout.current) clearTimeout(timeout.current);
     setPhase("waiting");
     const delay = 900 + Math.random() * 2200;
     timeout.current = setTimeout(() => {
@@ -50,6 +63,8 @@ export function ReactionTimeGame() {
   }, []);
 
   const start = useCallback(() => {
+    finishedRef.current = false;
+    if (timeout.current) clearTimeout(timeout.current);
     setTimes([]);
     setLastTime(null);
     setRound(0);
@@ -59,6 +74,9 @@ export function ReactionTimeGame() {
 
   const finish = useCallback(
     (finalTimes: number[]) => {
+      if (finishedRef.current) return;
+      finishedRef.current = true;
+      if (timeout.current) clearTimeout(timeout.current);
       const avg = Math.round(finalTimes.reduce((a, b) => a + b, 0) / finalTimes.length);
       const newBest = submitScore("reaction-time", avg, "lower");
       setIsNewBest(newBest);
@@ -98,6 +116,7 @@ export function ReactionTimeGame() {
         scheduleGo();
       }
     }
+    if (phase === "paused") scheduleGo();
   }, [phase, times, round, scheduleGo, finish]);
 
   const bg =
@@ -118,7 +137,9 @@ export function ReactionTimeGame() {
           ? "اضغط الآن!"
           : phase === "tooSoon"
             ? "بدري! اضغط للمتابعة"
-            : "";
+            : phase === "paused"
+              ? "تابع الجولة"
+              : "";
 
   return (
     <div className="min-h-dvh bg-paper">
@@ -131,11 +152,18 @@ export function ReactionTimeGame() {
               5 جولات — اضغط على الدائرة بأسرع ما تقدر لحظة ما لونها يتحوّل للأخضر. لو ضغطت قبل ما
               يتحوّل، هتاخد جزاء.
             </p>
-            <Button onClick={() => { unlockAudio(); start(); }}>ابدأ التمرين</Button>
+            <Button
+              onClick={() => {
+                unlockAudio();
+                start();
+              }}
+            >
+              ابدأ التمرين
+            </Button>
           </div>
         )}
 
-        {(phase === "waiting" || phase === "go" || phase === "tooSoon") && (
+        {(phase === "waiting" || phase === "go" || phase === "tooSoon" || phase === "paused") && (
           <div className="flex flex-col items-center gap-4">
             <p className="text-sm font-semibold text-ink-soft">
               الجولة {round + 1} من {TOTAL_ROUNDS}
@@ -146,6 +174,11 @@ export function ReactionTimeGame() {
             >
               {label}
             </button>
+            {phase === "paused" && (
+              <p className="text-center text-sm text-ink-soft">
+                أوقفنا الجولة لأن التطبيق اختفى، حتى تفضل نتيجة زمن الاستجابة عادلة.
+              </p>
+            )}
             {lastTime !== null && phase !== "tooSoon" && (
               <p className="font-numeric text-sm text-ink-soft" dir="ltr">
                 آخر زمن: {lastTime} ms

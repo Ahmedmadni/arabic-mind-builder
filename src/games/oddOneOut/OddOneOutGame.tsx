@@ -8,6 +8,7 @@ import { getExercise } from "../../lib/exercises";
 import { play, unlockAudio } from "../../lib/neuralAudio";
 import { useBestScores } from "../../store/useBestScores";
 import { recordCompletion } from "../../lib/recordCompletion";
+import { useDeadlineTimer } from "../../hooks/useDeadlineTimer";
 
 const exercise = getExercise("odd-one-out")!;
 const ROUND_SECONDS = 45;
@@ -23,7 +24,11 @@ interface Puzzle {
 }
 
 function makePuzzle(): Puzzle {
-  const [main, other] = [...SYMBOLS].sort(() => Math.random() - 0.5);
+  const mainIndex = Math.floor(Math.random() * SYMBOLS.length);
+  let otherIndex = Math.floor(Math.random() * (SYMBOLS.length - 1));
+  if (otherIndex >= mainIndex) otherIndex += 1;
+  const main = SYMBOLS[mainIndex];
+  const other = SYMBOLS[otherIndex];
   const oddIndex = Math.floor(Math.random() * GRID);
   const cells = Array.from({ length: GRID }, (_, i) => (i === oddIndex ? other : main));
   return { cells, oddIndex };
@@ -33,13 +38,11 @@ export function OddOneOutGame() {
   const [phase, setPhase] = useState<Phase>("idle");
   const [puzzle, setPuzzle] = useState<Puzzle>(() => makePuzzle());
   const [score, setScore] = useState(0);
-  const [timeLeft, setTimeLeft] = useState(ROUND_SECONDS);
   const [feedback, setFeedback] = useState<"correct" | "wrong" | null>(null);
   const [best, setBest] = useState<number | undefined>(undefined);
   const [isNewBest, setIsNewBest] = useState(false);
   const [pulseKey, setPulseKey] = useState(0);
 
-  const interval = useRef<ReturnType<typeof setInterval> | null>(null);
   const finishedRef = useRef(false);
   const feedbackTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   useEffect(
@@ -53,19 +56,11 @@ export function OddOneOutGame() {
   const getBest = useBestScores((s) => s.getBest);
 
   useEffect(() => setBest(getBest("odd-one-out")), [getBest]);
-  useEffect(
-    () => () => {
-      if (interval.current) clearInterval(interval.current);
-    },
-    [],
-  );
-
   const finish = useCallback(
     (finalScore: number) => {
       if (finishedRef.current) return;
       finishedRef.current = true;
       if (feedbackTimer.current) clearTimeout(feedbackTimer.current);
-      if (interval.current) clearInterval(interval.current);
       const newBest = submitScore("odd-one-out", finalScore, "higher");
       setIsNewBest(newBest);
       recordCompletion("odd-one-out", finalScore, { isNewBest: newBest });
@@ -74,32 +69,18 @@ export function OddOneOutGame() {
     [submitScore],
   );
 
+  const { timeLeft, startTimer } = useDeadlineTimer(ROUND_SECONDS, () => finish(score));
+
   const start = useCallback(() => {
     finishedRef.current = false;
     if (feedbackTimer.current) clearTimeout(feedbackTimer.current);
     setScore(0);
-    setTimeLeft(ROUND_SECONDS);
     setIsNewBest(false);
     setFeedback(null);
     setPuzzle(makePuzzle());
     setPhase("playing");
-    if (interval.current) clearInterval(interval.current);
-    interval.current = setInterval(() => {
-      setTimeLeft((t) => {
-        if (t <= 1) {
-          if (interval.current) clearInterval(interval.current);
-          return 0;
-        }
-        return t - 1;
-      });
-    }, 1000);
-  }, []);
-
-  useEffect(() => {
-    if (phase === "playing" && timeLeft === 0) {
-      finish(score);
-    }
-  }, [timeLeft, phase, finish, score]);
+    startTimer();
+  }, [startTimer]);
 
   const handleTap = useCallback(
     (i: number) => {

@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { Header } from "../../components/Header";
 import { Button } from "../../components/Button";
 import { ResultCard } from "../../components/ResultCard";
@@ -6,14 +6,51 @@ import { getExercise } from "../../lib/exercises";
 import { play, unlockAudio } from "../../lib/neuralAudio";
 import { useBestScores } from "../../store/useBestScores";
 import { recordCompletion } from "../../lib/recordCompletion";
+import { useDeadlineTimer } from "../../hooks/useDeadlineTimer";
 
 const exercise = getExercise("word-recall")!;
 
 const WORD_POOL = [
-  "قلم", "شمس", "بحر", "جبل", "كتاب", "نجمة", "زهرة", "طائر", "سحابة", "مفتاح",
-  "شجرة", "عصفور", "قمر", "نهر", "غابة", "مطر", "ثلج", "برق", "رمل", "مركب",
-  "خيمة", "جسر", "فنجان", "مصباح", "ساعة", "مرآة", "خريطة", "بوصلة", "نافذة", "باب",
-  "حصان", "غزال", "فراشة", "أسد", "دلفين", "نسر", "ذئب", "قطة", "أرنب", "ثعبان",
+  "قلم",
+  "شمس",
+  "بحر",
+  "جبل",
+  "كتاب",
+  "نجمة",
+  "زهرة",
+  "طائر",
+  "سحابة",
+  "مفتاح",
+  "شجرة",
+  "عصفور",
+  "قمر",
+  "نهر",
+  "غابة",
+  "مطر",
+  "ثلج",
+  "برق",
+  "رمل",
+  "مركب",
+  "خيمة",
+  "جسر",
+  "فنجان",
+  "مصباح",
+  "ساعة",
+  "مرآة",
+  "خريطة",
+  "بوصلة",
+  "نافذة",
+  "باب",
+  "حصان",
+  "غزال",
+  "فراشة",
+  "أسد",
+  "دلفين",
+  "نسر",
+  "ذئب",
+  "قطة",
+  "أرنب",
+  "ثعبان",
 ];
 const LIST_SIZE = 8;
 const MEMORIZE_SECONDS = 20;
@@ -30,29 +67,26 @@ function shuffle<T>(a: T[]): T[] {
 }
 
 function normalize(s: string): string {
-  return s.trim().replace(/[إأآا]/g, "ا").replace(/ة/g, "ه").replace(/ى/g, "ي");
+  return s
+    .trim()
+    .replace(/[إأآا]/g, "ا")
+    .replace(/ة/g, "ه")
+    .replace(/ى/g, "ي");
 }
 
 export function WordRecallGame() {
   const [phase, setPhase] = useState<Phase>("idle");
   const [words, setWords] = useState<string[]>([]);
-  const [timeLeft, setTimeLeft] = useState(MEMORIZE_SECONDS);
   const [answer, setAnswer] = useState("");
   const [score, setScore] = useState(0);
   const [best, setBest] = useState<number | undefined>(undefined);
   const [isNewBest, setIsNewBest] = useState(false);
 
-  const interval = useRef<ReturnType<typeof setInterval> | null>(null);
   const submitScore = useBestScores((s) => s.submitScore);
   const getBest = useBestScores((s) => s.getBest);
 
   useEffect(() => setBest(getBest("word-recall")), [getBest]);
-  useEffect(
-    () => () => {
-      if (interval.current) clearInterval(interval.current);
-    },
-    [],
-  );
+  const { timeLeft, startTimer } = useDeadlineTimer(MEMORIZE_SECONDS, () => setPhase("recall"));
 
   const start = useCallback(() => {
     const chosen = shuffle(WORD_POOL).slice(0, LIST_SIZE);
@@ -60,24 +94,16 @@ export function WordRecallGame() {
     setAnswer("");
     setScore(0);
     setIsNewBest(false);
-    setTimeLeft(MEMORIZE_SECONDS);
     setPhase("memorize");
-    if (interval.current) clearInterval(interval.current);
-    interval.current = setInterval(() => {
-      setTimeLeft((t) => {
-        if (t <= 1) {
-          if (interval.current) clearInterval(interval.current);
-          setPhase("recall");
-          return 0;
-        }
-        return t - 1;
-      });
-    }, 1000);
-  }, []);
+    startTimer();
+  }, [startTimer]);
 
   const submit = useCallback(() => {
     const written = new Set(
-      answer.split(/[\s,،\n]+/).map(normalize).filter(Boolean),
+      answer
+        .split(/[\s,،\n]+/)
+        .map(normalize)
+        .filter(Boolean),
     );
     const normalizedWords = words.map(normalize);
     const correct = normalizedWords.filter((w) => written.has(w)).length;
@@ -99,7 +125,15 @@ export function WordRecallGame() {
               هتشوف {LIST_SIZE} كلمات لمدة {MEMORIZE_SECONDS} ثانية. حاول تحفظها، وبعدين اكتب اللي
               فاكرها في أي ترتيب.
             </p>
-            <Button onClick={() => { unlockAudio(); play("start"); start(); }}>ابدأ التمرين</Button>
+            <Button
+              onClick={() => {
+                unlockAudio();
+                play("start");
+                start();
+              }}
+            >
+              ابدأ التمرين
+            </Button>
           </div>
         )}
 

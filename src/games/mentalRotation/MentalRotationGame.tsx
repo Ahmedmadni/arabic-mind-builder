@@ -7,6 +7,7 @@ import { getExercise } from "../../lib/exercises";
 import { play, unlockAudio } from "../../lib/neuralAudio";
 import { useBestScores } from "../../store/useBestScores";
 import { recordCompletion } from "../../lib/recordCompletion";
+import { useDeadlineTimer } from "../../hooks/useDeadlineTimer";
 
 const exercise = getExercise("mental-rotation")!;
 const ROUND_SECONDS = 60;
@@ -50,7 +51,6 @@ function makePuzzle(): Puzzle {
 export function MentalRotationGame() {
   const [phase, setPhase] = useState<Phase>("idle");
   const [score, setScore] = useState(0);
-  const [timeLeft, setTimeLeft] = useState(ROUND_SECONDS);
   const [puzzle, setPuzzle] = useState<Puzzle>(() => makePuzzle());
   const [flash, setFlash] = useState<"correct" | "wrong" | null>(null);
   const [best, setBest] = useState<number | undefined>(undefined);
@@ -83,26 +83,18 @@ export function MentalRotationGame() {
     [submitScore],
   );
 
+  const { timeLeft, startTimer } = useDeadlineTimer(ROUND_SECONDS, () => finish(score));
+
   const start = useCallback(() => {
     finishedRef.current = false;
     if (feedbackTimer.current) clearTimeout(feedbackTimer.current);
     setScore(0);
-    setTimeLeft(ROUND_SECONDS);
     setIsNewBest(false);
     setFlash(null);
     setPuzzle(makePuzzle());
     setPhase("playing");
-  }, []);
-
-  useEffect(() => {
-    if (phase !== "playing") return;
-    if (timeLeft === 0) {
-      finish(score);
-      return;
-    }
-    const t = setTimeout(() => setTimeLeft((v) => v - 1), 1000);
-    return () => clearTimeout(t);
-  }, [phase, timeLeft, finish, score]);
+    startTimer();
+  }, [startTimer]);
 
   const answer = useCallback(
     (same: boolean) => {

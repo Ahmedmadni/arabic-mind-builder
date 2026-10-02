@@ -6,6 +6,9 @@ import { useStroop } from "../src/games/stroop/useStroop";
 import { useDigitSpan } from "../src/games/digitSpan/useDigitSpan";
 import { useSequence } from "../src/games/sequence/useSequence";
 import { NBackGame } from "../src/games/nBack/NBackGame";
+import { ReactionTimeGame } from "../src/games/reactionTime/ReactionTimeGame";
+import { SchulteGame } from "../src/games/schulte/SchulteGame";
+import { useDeadlineTimer } from "../src/hooks/useDeadlineTimer";
 import { recordCompletion } from "../src/lib/recordCompletion";
 import { useBestScores } from "../src/store/useBestScores";
 import { useHistory } from "../src/store/useHistory";
@@ -22,6 +25,7 @@ vi.mock("../src/components/ResultCard", () => ({
 
 beforeEach(() => {
   vi.useFakeTimers();
+  Object.defineProperty(document, "hidden", { configurable: true, value: false });
   useBestScores.setState({ bestScores: {} });
   useHistory.setState({ history: {} });
   useDifficulty.setState({ difficulty: "medium" });
@@ -70,6 +74,51 @@ describe("round completion", () => {
     act(() => result.current.answer(result.current.inkId));
     act(() => vi.advanceTimersByTime(30000));
     expect(recordCompletion).toHaveBeenCalledExactlyOnceWith("stroop", 1, { isNewBest: true });
+  });
+});
+
+describe("fair timing across app visibility changes", () => {
+  it("expires a deadline from wall-clock time after background throttling", () => {
+    vi.setSystemTime(new Date("2026-10-02T12:00:00Z"));
+    const onExpire = vi.fn();
+    const { result } = renderHook(() => useDeadlineTimer(10, onExpire));
+
+    act(() => result.current.startTimer());
+    act(() => vi.advanceTimersByTime(3500));
+    expect(result.current.timeLeft).toBe(7);
+
+    vi.setSystemTime(new Date("2026-10-02T12:00:11Z"));
+    act(() => document.dispatchEvent(new Event("visibilitychange")));
+    expect(result.current.timeLeft).toBe(0);
+    expect(onExpire).toHaveBeenCalledOnce();
+    act(() => vi.advanceTimersByTime(20000));
+    expect(onExpire).toHaveBeenCalledOnce();
+  });
+
+  it("restarts a hidden reaction-time round without penalizing the player", () => {
+    render(<ReactionTimeGame />);
+    fireEvent.click(screen.getByText("ابدأ التمرين"));
+    Object.defineProperty(document, "hidden", { configurable: true, value: true });
+    act(() => document.dispatchEvent(new Event("visibilitychange")));
+    expect(screen.getByText("تابع الجولة")).toBeTruthy();
+
+    Object.defineProperty(document, "hidden", { configurable: true, value: false });
+    fireEvent.click(screen.getByText("تابع الجولة"));
+    expect(screen.getByText("استنى...")).toBeTruthy();
+  });
+
+  it("pauses the Schulte clock while the app is hidden", () => {
+    render(<SchulteGame />);
+    fireEvent.click(screen.getByText("ابدأ التمرين"));
+    act(() => vi.advanceTimersByTime(1250));
+    Object.defineProperty(document, "hidden", { configurable: true, value: true });
+    act(() => document.dispatchEvent(new Event("visibilitychange")));
+    act(() => vi.advanceTimersByTime(10000));
+
+    Object.defineProperty(document, "hidden", { configurable: true, value: false });
+    fireEvent.click(screen.getByText("متابعة التمرين"));
+    act(() => vi.advanceTimersByTime(1000));
+    expect(screen.getByText("2s")).toBeTruthy();
   });
 });
 
