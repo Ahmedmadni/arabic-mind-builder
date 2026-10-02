@@ -3,6 +3,7 @@ import { Link } from "@tanstack/react-router";
 import { Header } from "../components/Header";
 import { ExerciseRail } from "../components/ExerciseRail";
 import { DailyChallengeCard } from "../components/DailyChallengeCard";
+import { DailyTrainingPlan } from "../components/DailyTrainingPlan";
 import { EXERCISES } from "../lib/exercises";
 import { InteractiveBrain } from "../components/brain/InteractiveBrain";
 import { DifficultyPicker } from "../components/DifficultyPicker";
@@ -54,6 +55,12 @@ export function Home() {
                 <span className="absolute inset-0 bg-white/10 opacity-0 transition-opacity group-hover:opacity-100" />
               </Link>
               <a
+                href="#daily-training"
+                className="rounded-2xl border border-amber-500/30 bg-amber-500/10 px-5 py-3.5 font-display text-sm font-bold text-teal-900 transition-colors hover:bg-amber-500/15"
+              >
+                خطتي اليومية
+              </a>
+              <a
                 href="#exercises"
                 onClick={() => { unlockAudio(); }}
                 className="rounded-2xl border border-white/10 bg-white/[0.03] px-6 py-3.5 font-display text-sm font-bold text-teal-900 transition-colors hover:bg-white/[0.06]"
@@ -79,6 +86,17 @@ export function Home() {
           className="pb-8"
         >
           <DailyChallengeCard />
+        </motion.section>
+
+        <motion.section
+          id="daily-training"
+          initial={{ opacity: 0, y: 12 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true, margin: "-40px" }}
+          transition={{ duration: 0.45 }}
+          className="pb-10"
+        >
+          <DailyTrainingPlan />
         </motion.section>
 
         <section id="exercises" className="pt-2" aria-label="التمارين المعرفية">
