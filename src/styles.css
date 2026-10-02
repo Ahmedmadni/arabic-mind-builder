@@ -306,3 +306,18 @@
 @utility page-bottom-safe {
   padding-bottom: calc(5rem + env(safe-area-inset-bottom));
 }
+
+
+/* Clear keyboard focus and respect system motion preferences. */
+:where(button, a, input, textarea, select):focus-visible {
+  outline: 3px solid #50dcc8;
+  outline-offset: 4px;
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

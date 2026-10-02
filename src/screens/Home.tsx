@@ -19,7 +19,7 @@ export function Home() {
       <main className="page-x page-bottom-safe mx-auto max-w-4xl">
         {/* Hero */}
         <section className="relative flex flex-col items-center gap-6 py-8 text-center sm:py-14">
-          <div className="relative">
+          <div className="relative w-full max-w-[340px]">
             <InteractiveBrain size={340} />
             <div className="pointer-events-none absolute inset-0 -z-10 rounded-full blur-3xl" style={{
               background: "radial-gradient(circle, rgba(80,220,200,0.28) 0%, transparent 60%)",
@@ -39,8 +39,8 @@ export function Home() {
               درّب عقلك. طوّر تركيزك.
             </h1>
             <p className="max-w-xl text-base leading-relaxed text-ink-soft">
-              كل تمرين هنا هو <span className="font-semibold text-teal-800">مسار عصبي جديد</span> يتشكّل في دماغك.
-              عشر تدريبات قصيرة لتنشيط الذاكرة والانتباه وسرعة الاستجابة، مصمّمة على مبدأ اللدونة العصبية.
+              {EXERCISES.length} تمرينًا قصيرًا لتدريب الذاكرة والانتباه وسرعة الاستجابة.
+              ابدأ بتمرين اليوم، وتابع تقدّمك مقارنة بنتائجك السابقة.
             </p>
 
             <div className="mt-2 flex flex-wrap items-center justify-center gap-3">
@@ -91,3 +91,4 @@ export function Home() {
     </div>
   );
 }
+

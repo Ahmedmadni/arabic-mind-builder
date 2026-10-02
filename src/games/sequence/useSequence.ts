@@ -52,6 +52,7 @@ export function useSequence() {
   }, []);
 
   const start = useCallback(() => {
+    setWrongPad(null);
     setBestCompleted(0);
     setIsNewBest(false);
     const recent = useHistory.getState().getRecent("sequence");
@@ -69,7 +70,7 @@ export function useSequence() {
       recordCompletion("sequence", finalScore, { isNewBest: newBest });
       setPhase("result");
     },
-    [submitScore]
+    [submitScore],
   );
 
   const pressPad = useCallback(
@@ -80,8 +81,8 @@ export function useSequence() {
 
       if (padIndex !== expected) {
         setWrongPad(padIndex);
-        timeouts.current.push(setTimeout(() => setWrongPad(null), 400));
         finish(bestCompleted);
+        timeouts.current.push(setTimeout(() => setWrongPad(null), 400));
         return;
       }
 
@@ -89,6 +90,7 @@ export function useSequence() {
       setUserInput(nextInput);
 
       if (nextInput.length === sequence.length) {
+        setPhase("showing");
         const completedLength = sequence.length;
         setBestCompleted(completedLength);
         const nextSeq = [...sequence, randomStep()];
@@ -97,7 +99,7 @@ export function useSequence() {
         timeouts.current.push(setTimeout(() => playSequence(nextSeq), NEXT_ROUND_DELAY_MS));
       }
     },
-    [phase, userInput, sequence, bestCompleted, finish, playSequence]
+    [phase, userInput, sequence, bestCompleted, finish, playSequence],
   );
 
   return {

@@ -56,6 +56,8 @@ export function useMentalMath() {
   const [best, setBestLocal] = useState<number | undefined>(undefined);
   const [isNewBest, setIsNewBest] = useState(false);
 
+  const finishedRef = useRef(false);
+
   const submitScore = useBestScores((s) => s.submitScore);
   const getBest = useBestScores((s) => s.getBest);
 
@@ -76,17 +78,22 @@ export function useMentalMath() {
 
   const finish = useCallback(
     (finalScore: number) => {
+      if (finishedRef.current) return;
+      finishedRef.current = true;
       if (interval.current) clearInterval(interval.current);
+      if (feedbackTimeout.current) clearTimeout(feedbackTimeout.current);
       const newBest = submitScore("mental-math", finalScore, "higher");
       setIsNewBest(newBest);
       recordCompletion("mental-math", finalScore, { isNewBest: newBest });
       setPhase("result");
     },
-    [submitScore]
+    [submitScore],
   );
 
   const start = useCallback(() => {
+    finishedRef.current = false;
     if (interval.current) clearInterval(interval.current);
+    if (feedbackTimeout.current) clearTimeout(feedbackTimeout.current);
     const recent = useHistory.getState().getRecent("mental-math");
     tierRef.current = getMentalMathTier(recent);
     setScore(0);
@@ -110,19 +117,16 @@ export function useMentalMath() {
 
   useEffect(() => {
     if (phase === "playing" && timeLeft === 0) {
-      setScore((s) => {
-        finish(s);
-        return s;
-      });
+      finish(score);
     }
-  }, [timeLeft, phase, finish]);
+  }, [timeLeft, phase, finish, score]);
 
   const inputDigit = useCallback(
     (digit: number) => {
       if (phase !== "playing" || feedback) return;
       setInput((prev) => (prev.length >= MAX_ANSWER_DIGITS ? prev : prev + String(digit)));
     },
-    [phase, feedback]
+    [phase, feedback],
   );
 
   const backspace = useCallback(() => {

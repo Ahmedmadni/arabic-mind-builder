@@ -35,7 +35,12 @@ export function ResultCard({ exercise, score, best, isNewBest, onRetry }: Result
       className="relative mx-auto flex w-full max-w-md flex-col items-center gap-6 overflow-hidden rounded-3xl border border-teal-500/25 bg-white/[0.03] p-7 text-center backdrop-blur-xl"
     >
       <div className="pointer-events-none absolute inset-x-0 top-0 h-40 -z-0 opacity-70">
-        <InteractiveBrain size={220} interactive={false} stateOverride="completed" className="mx-auto" />
+        <InteractiveBrain
+          size={220}
+          interactive={false}
+          stateOverride="completed"
+          className="mx-auto"
+        />
       </div>
       <div className="relative z-10 flex w-full flex-col items-center gap-6 pt-24">
         {isNewBest && (
@@ -69,10 +74,11 @@ export function ResultCard({ exercise, score, best, isNewBest, onRetry }: Result
           <Button variant="primary" className="flex-1" onClick={onRetry}>
             حاول تاني
           </Button>
-          <Link to="/" className="flex-1">
-            <Button variant="ghost" className="w-full">
-              الرئيسية
-            </Button>
+          <Link
+            to="/"
+            className="flex flex-1 items-center justify-center rounded-2xl border border-white/10 px-6 py-3 font-display font-bold text-teal-900"
+          >
+            الرئيسية
           </Link>
         </div>
       </div>

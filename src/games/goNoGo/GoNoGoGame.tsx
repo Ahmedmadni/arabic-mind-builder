@@ -29,6 +29,8 @@ export function GoNoGoGame() {
   const currentStim = useRef<Stim>(null);
   const answered = useRef(false);
 
+  const finishedRef = useRef(false);
+
   const submitScore = useBestScores((s) => s.submitScore);
   const getBest = useBestScores((s) => s.getBest);
 
@@ -43,6 +45,8 @@ export function GoNoGoGame() {
 
   const finish = useCallback(
     (finalScore: number) => {
+      if (finishedRef.current) return;
+      finishedRef.current = true;
       if (clockRef.current) clearInterval(clockRef.current);
       if (stimRef.current) clearInterval(stimRef.current);
       const newBest = submitScore("go-no-go", finalScore, "higher");
@@ -72,6 +76,7 @@ export function GoNoGoGame() {
   }, []);
 
   const start = useCallback(() => {
+    finishedRef.current = false;
     setScore(0);
     setTimeLeft(ROUND_SECONDS);
     setIsNewBest(false);
@@ -98,12 +103,9 @@ export function GoNoGoGame() {
 
   useEffect(() => {
     if (phase === "playing" && timeLeft === 0) {
-      setScore((s) => {
-        finish(s);
-        return s;
-      });
+      finish(score);
     }
-  }, [timeLeft, phase, finish]);
+  }, [timeLeft, phase, finish, score]);
 
   const handleTap = useCallback(() => {
     if (phase !== "playing" || !stim || answered.current) return;
@@ -131,11 +133,19 @@ export function GoNoGoGame() {
         {phase === "idle" && (
           <div className="mx-auto flex w-full max-w-sm flex-col items-center gap-5 rounded-3xl bg-paper-raised p-7 text-center shadow-card">
             <p className="text-sm leading-relaxed text-ink-soft">
-              اضغط بسرعة لو ظهرت دائرة <span className="font-bold text-teal-800">خضراء</span> — ومتضغطش
-              لو ظهرت دائرة <span className="font-bold text-coral-500">حمراء</span>. عندك{" "}
+              اضغط بسرعة لو ظهرت دائرة <span className="font-bold text-teal-800">خضراء</span> —
+              ومتضغطش لو ظهرت دائرة <span className="font-bold text-coral-500">حمراء</span>. عندك{" "}
               {ROUND_SECONDS} ثانية.
             </p>
-            <Button onClick={() => { unlockAudio(); play("start"); start(); }}>ابدأ التمرين</Button>
+            <Button
+              onClick={() => {
+                unlockAudio();
+                play("start");
+                start();
+              }}
+            >
+              ابدأ التمرين
+            </Button>
           </div>
         )}
 
@@ -143,7 +153,11 @@ export function GoNoGoGame() {
           <button
             onClick={handleTap}
             className={`relative flex aspect-square w-full items-center justify-center rounded-3xl bg-paper-raised shadow-card transition-colors ${
-              flash === "wrong" ? "ring-4 ring-coral-500" : flash === "correct" ? "ring-4 ring-teal-500" : ""
+              flash === "wrong"
+                ? "ring-4 ring-coral-500"
+                : flash === "correct"
+                  ? "ring-4 ring-teal-500"
+                  : ""
             }`}
           >
             <span
