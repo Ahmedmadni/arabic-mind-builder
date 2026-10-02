@@ -1,4 +1,16 @@
-import { EXERCISES, type ExerciseId } from "./exercises";
+import type { ExerciseId } from "./exercises";
+
+/** Stable original challenge rotation. Adding games must not retroactively reassign
+ * a day's exercise or diverge clients using the original 13-game schedule.
+ * New games remain in the catalog until a deliberate, versioned rotation rollout.
+ */
+const DAILY_ROTATION: readonly ExerciseId[] = [
+  "digit-span", "sequence", "card-match", "stroop", "mental-math",
+  "reaction-time", "word-recall", "n-back", "schulte", "odd-one-out",
+  "go-no-go", "mental-rotation", "anagram",
+];
+
+
 
 function pad(n: number): string {
   return String(n).padStart(2, "0");
@@ -13,8 +25,8 @@ export function todayKey(date = new Date()): string {
 export function getExerciseForDay(dayKey: string): ExerciseId {
   const [year, month, day] = dayKey.split("-").map(Number);
   const epoch = Math.floor(Date.UTC(year, month - 1, day) / 86400000);
-  const index = ((epoch % EXERCISES.length) + EXERCISES.length) % EXERCISES.length;
-  return EXERCISES[index].id;
+  const index = ((epoch % DAILY_ROTATION.length) + DAILY_ROTATION.length) % DAILY_ROTATION.length;
+  return DAILY_ROTATION[index];
 }
 
 /** Deterministic exercise of the day for the user's local calendar date. */

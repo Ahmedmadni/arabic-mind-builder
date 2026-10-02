@@ -7,7 +7,7 @@ interface NeuralSkillMapProps {
 }
 
 /**
- * Radial constellation of the ten cognitive skills.
+ * Radial constellation of the available cognitive exercises.
  * Node brightness = strength (based on attempts + best score presence).
  */
 export function NeuralSkillMap({ history, bestScores }: NeuralSkillMapProps) {

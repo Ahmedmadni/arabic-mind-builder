@@ -6,7 +6,7 @@ import { ExerciseTile } from "./ExerciseTile";
  * Home-page rail: horizontal snap carousel on mobile, tidy grid preview on desktop.
  */
 export function ExerciseRail() {
-  const preview = EXERCISES.slice(0, 6);
+  const preview = [...EXERCISES.slice(0, 4), ...EXERCISES.slice(-2)];
 
   return (
     <div className="relative">
