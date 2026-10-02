@@ -15,7 +15,7 @@ const LETTERS = ["ا", "ب", "ت", "ج", "ح", "د", "ر", "س", "ط", "ف", "ك
 const TOTAL_TRIALS = 20;
 const STEP_MS = 2200;
 
-type Phase = "idle" | "playing" | "result";
+type Phase = "idle" | "playing" | "paused" | "result";
 
 function pickLetter(prev: string | null, matchNext: boolean): string {
   if (prev && matchNext) return prev;
@@ -26,6 +26,14 @@ function pickLetter(prev: string | null, matchNext: boolean): string {
 
 export function NBackGame() {
   const [phase, setPhase] = useState<Phase>("idle");
+  const phaseRef = useRef<Phase>("idle");
+  const finishedRef = useRef(false);
+  const currentTrialRef = useRef<{ index: number; letter: string } | null>(null);
+  const advanceRef = useRef<(index: number) => void>(() => {});
+  const updatePhase = (next: Phase) => {
+    phaseRef.current = next;
+    setPhase(next);
+  };
   const [current, setCurrent] = useState<string>("");
   const [trial, setTrial] = useState(0);
   const [score, setScore] = useState(0);
@@ -62,18 +70,34 @@ export function NBackGame() {
 
   const finish = useCallback(
     (finalScore: number) => {
+      if (finishedRef.current) return;
+      finishedRef.current = true;
+      if (timer.current !== null) clearTimeout(timer.current);
+      timer.current = null;
       const clamped = Math.max(0, finalScore);
       const newBest = submitScore("n-back", clamped, "higher");
       setIsNewBest(newBest);
       recordCompletion("n-back", clamped, { isNewBest: newBest });
       setScore(clamped);
-      setPhase("result");
+      updatePhase("result");
     },
     [submitScore],
   );
 
+  const scheduleCurrentTrial = useCallback((index: number, letter: string) => {
+    if (timer.current !== null) clearTimeout(timer.current);
+    timer.current = setTimeout(() => {
+      timer.current = null;
+      // Pagehide/visibilitychange may fire between scheduling and callback.
+      if (phaseRef.current !== "playing" || finishedRef.current || document.hidden) return;
+      prevRef.current = letter;
+      advanceRef.current(index + 1);
+    }, STEP_MS);
+  }, []);
+
   const nextTrial = useCallback(
     (index: number) => {
+      if (phaseRef.current !== "playing" || finishedRef.current) return;
       if (prevRef.current && isMatchRef.current && !respondedRef.current) {
         scoreRef.current = Math.max(0, scoreRef.current - 1);
         setScore(scoreRef.current);
@@ -89,28 +113,61 @@ export function NBackGame() {
       setCurrent(letter);
       setTrial(index + 1);
       setFeedback(null);
-      timer.current = setTimeout(() => {
-        prevRef.current = letter;
-        nextTrial(index + 1);
-      }, STEP_MS);
+      currentTrialRef.current = { index, letter };
+      scheduleCurrentTrial(index, letter);
     },
-    [finish],
+    [finish, scheduleCurrentTrial],
   );
+  advanceRef.current = nextTrial;
+
+  useEffect(() => {
+    const pauseIfHidden = () => {
+      if (!document.hidden || phaseRef.current !== "playing") return;
+      if (timer.current !== null) clearTimeout(timer.current);
+      timer.current = null;
+      updatePhase("paused");
+    };
+    const onPageHide = () => {
+      if (phaseRef.current !== "playing") return;
+      if (timer.current !== null) clearTimeout(timer.current);
+      timer.current = null;
+      updatePhase("paused");
+    };
+    document.addEventListener("visibilitychange", pauseIfHidden);
+    window.addEventListener("pagehide", onPageHide);
+    return () => {
+      document.removeEventListener("visibilitychange", pauseIfHidden);
+      window.removeEventListener("pagehide", onPageHide);
+    };
+  }, []);
+
+  const resume = useCallback(() => {
+    if (phaseRef.current !== "paused" || document.hidden || finishedRef.current) return;
+    const current = currentTrialRef.current;
+    if (!current) return;
+    updatePhase("playing");
+    // Re-display the same stimulus for a full interval; a previously
+    // recorded tap stays recorded and cannot score a second time.
+    setFeedback(null);
+    scheduleCurrentTrial(current.index, current.letter);
+  }, [scheduleCurrentTrial]);
 
   const start = useCallback(() => {
+    if (timer.current !== null) clearTimeout(timer.current);
+    finishedRef.current = false;
+    currentTrialRef.current = null;
     prevRef.current = null;
     isMatchRef.current = false;
     respondedRef.current = false;
     scoreRef.current = 0;
     setScore(0);
     setIsNewBest(false);
-    setPhase("playing");
-    if (timer.current) clearTimeout(timer.current);
+    updatePhase("playing");
     nextTrial(0);
   }, [nextTrial]);
 
   const press = useCallback(() => {
-    if (phase !== "playing" || respondedRef.current) return;
+    if (phaseRef.current !== "playing" || document.hidden || finishedRef.current || respondedRef.current) return;
     respondedRef.current = true;
     if (isMatchRef.current) {
       scoreRef.current += 1;
@@ -121,7 +178,7 @@ export function NBackGame() {
       setScore(scoreRef.current);
       setFeedback("miss");
     }
-  }, [phase]);
+  }, []);
 
   return (
     <div className="min-h-dvh bg-paper">
@@ -168,6 +225,17 @@ export function NBackGame() {
               مطابق للسابق
             </Button>
           </div>
+        )}
+
+        {phase === "paused" && (
+          <section className="mx-auto flex w-full max-w-sm flex-col items-center gap-5 rounded-3xl bg-paper-raised p-7 text-center shadow-card">
+            <h2 className="font-display text-lg font-bold text-teal-900">تم إيقاف الحروف مؤقتًا</h2>
+            <p className="text-sm leading-7 text-ink-soft">
+              رجّعنا عرض نفس الحرف الحالي عشان ما تفوتكش إشارة أثناء خروج التطبيق.
+              تقدمك والنقاط السابقة محفوظين، ومفيش عقوبة أثناء التوقف.
+            </p>
+            <Button onClick={resume}>متابعة نفس المحاولة</Button>
+          </section>
         )}
 
         {phase === "result" && (
