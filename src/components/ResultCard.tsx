@@ -72,6 +72,9 @@ export function ResultCard({ exercise, score, best, isNewBest, onRetry }: Result
         <div className="w-full rounded-2xl border border-white/5 bg-white/[0.03] p-4 text-right">
           <p className="text-xs font-bold text-teal-800">هل تعلم؟</p>
           <p className="mt-1 text-sm leading-relaxed text-ink-soft">{exercise.tip}</p>
+          <p className="mt-3 border-t border-white/10 pt-3 text-[11px] leading-relaxed text-ink-soft/75">
+            نتائج التمارين لقياس أدائك في اللعبة ومتابعة تطورك فيها، وليست اختبار ذكاء أو تقييمًا طبيًا.
+          </p>
         </div>
 
         <div className="flex w-full flex-col gap-3 sm:flex-row-reverse">
