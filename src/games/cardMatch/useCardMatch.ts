@@ -7,6 +7,7 @@ export type CardMatchPhase = "idle" | "playing" | "result";
 const SYMBOLS = ["🧠", "⭐", "🔷", "🍀", "🎯", "🌙", "🔔", "🧩"];
 const MISMATCH_DELAY_MS = 800;
 const MATCH_DELAY_MS = 350;
+const COMPLETION_DELAY_MS = 500;
 
 export interface CardState {
   id: number;
@@ -27,85 +28,116 @@ function shuffledDeck(): CardState[] {
 export function useCardMatch() {
   const [phase, setPhase] = useState<CardMatchPhase>("idle");
   const [cards, setCards] = useState<CardState[]>([]);
-  const [flippedIds, setFlippedIds] = useState<number[]>([]);
   const [moves, setMoves] = useState(0);
   const [matchedCount, setMatchedCount] = useState(0);
   const [isNewBest, setIsNewBest] = useState(false);
   const [isResolving, setIsResolving] = useState(false);
 
+  // Synchronous refs make two clicks in the same React event batch atomic:
+  // state alone may still contain the old deck/selected card list.
+  const phaseRef = useRef<CardMatchPhase>("idle");
+  const cardsRef = useRef<CardState[]>([]);
+  const selectedRef = useRef<number[]>([]);
+  const resolvingRef = useRef(false);
+  const movesRef = useRef(0);
+  const matchedRef = useRef(0);
+  const completedRef = useRef(false);
+  const generationRef = useRef(0);
+  const timeouts = useRef<ReturnType<typeof setTimeout>[]>([]);
+
   const submitScore = useBestScores((s) => s.submitScore);
   const best = useBestScores((s) => s.getBest("card-match"));
 
-  const timeouts = useRef<ReturnType<typeof setTimeout>[]>([]);
-  const clearTimers = () => {
+  const clearTimers = useCallback(() => {
     timeouts.current.forEach(clearTimeout);
     timeouts.current = [];
+  }, []);
+  useEffect(() => clearTimers, [clearTimers]);
+
+  const updatePhase = (next: CardMatchPhase) => {
+    phaseRef.current = next;
+    setPhase(next);
   };
-  useEffect(() => clearTimers, []);
 
   const start = useCallback(() => {
+    generationRef.current += 1;
     clearTimers();
-    setCards(shuffledDeck());
-    setFlippedIds([]);
+    const deck = shuffledDeck();
+    cardsRef.current = deck;
+    selectedRef.current = [];
+    resolvingRef.current = false;
+    movesRef.current = 0;
+    matchedRef.current = 0;
+    completedRef.current = false;
+    setCards(deck);
     setMoves(0);
     setMatchedCount(0);
     setIsNewBest(false);
     setIsResolving(false);
-    setPhase("playing");
-  }, []);
+    updatePhase("playing");
+  }, [clearTimers]);
 
-  useEffect(() => {
-    if (phase === "playing" && matchedCount === SYMBOLS.length && matchedCount > 0) {
-      const t = setTimeout(() => {
-        const newBest = submitScore("card-match", moves, "lower");
+  const flipCard = useCallback((id: number) => {
+    if (
+      phaseRef.current !== "playing" ||
+      resolvingRef.current ||
+      completedRef.current ||
+      document.hidden
+    ) return;
+    const card = cardsRef.current.find((candidate) => candidate.id === id);
+    if (!card || card.flipped || card.matched || selectedRef.current.length >= 2) return;
+
+    const nextCards = cardsRef.current.map((candidate) =>
+      candidate.id === id ? { ...candidate, flipped: true } : candidate
+    );
+    cardsRef.current = nextCards;
+    setCards(nextCards);
+    selectedRef.current = [...selectedRef.current, id];
+    if (selectedRef.current.length !== 2) return;
+
+    resolvingRef.current = true;
+    setIsResolving(true);
+    movesRef.current += 1;
+    setMoves(movesRef.current);
+
+    const [firstId, secondId] = selectedRef.current;
+    const first = nextCards.find((candidate) => candidate.id === firstId)!;
+    const second = nextCards.find((candidate) => candidate.id === secondId)!;
+    const match = first.symbol === second.symbol;
+    const generation = generationRef.current;
+
+    const timer = setTimeout(() => {
+      if (generation !== generationRef.current || phaseRef.current !== "playing") return;
+      const updated = cardsRef.current.map((candidate) =>
+        candidate.id === firstId || candidate.id === secondId
+          ? { ...candidate, flipped: match, matched: match }
+          : candidate
+      );
+      cardsRef.current = updated;
+      setCards(updated);
+      selectedRef.current = [];
+      resolvingRef.current = false;
+      setIsResolving(false);
+      if (!match) return;
+
+      matchedRef.current += 1;
+      setMatchedCount(matchedRef.current);
+      if (matchedRef.current !== SYMBOLS.length) return;
+
+      // Schedule once from the final resolved pair, not an effect that can
+      // run repeatedly during StrictMode re-renders.
+      completedRef.current = true;
+      const finalMoves = movesRef.current;
+      timeouts.current.push(setTimeout(() => {
+        if (generation !== generationRef.current || phaseRef.current !== "playing") return;
+        const newBest = submitScore("card-match", finalMoves, "lower");
         setIsNewBest(newBest);
-        recordCompletion("card-match", moves, { isNewBest: newBest });
-        setPhase("result");
-      }, 500);
-      timeouts.current.push(t);
-    }
-  }, [matchedCount, phase, moves, submitScore]);
-
-  const flipCard = useCallback(
-    (id: number) => {
-      if (phase !== "playing" || isResolving) return;
-      const card = cards.find((c) => c.id === id);
-      if (!card || card.flipped || card.matched) return;
-      if (flippedIds.length === 2) return;
-
-      const nextFlipped = [...flippedIds, id];
-      setCards((prev) => prev.map((c) => (c.id === id ? { ...c, flipped: true } : c)));
-      setFlippedIds(nextFlipped);
-
-      if (nextFlipped.length === 2) {
-        setIsResolving(true);
-        setMoves((m) => m + 1);
-        const [aId, bId] = nextFlipped;
-        const a = cards.find((c) => c.id === aId)!;
-        const b = bId === id ? card : cards.find((c) => c.id === bId)!;
-        const isMatch = a.symbol === b.symbol;
-
-        timeouts.current.push(
-          setTimeout(
-            () => {
-              setCards((prev) =>
-                prev.map((c) =>
-                  c.id === aId || c.id === bId
-                    ? { ...c, flipped: isMatch, matched: isMatch }
-                    : c
-                )
-              );
-              setFlippedIds([]);
-              setIsResolving(false);
-              if (isMatch) setMatchedCount((count) => count + 1);
-            },
-            isMatch ? MATCH_DELAY_MS : MISMATCH_DELAY_MS
-          )
-        );
-      }
-    },
-    [phase, isResolving, cards, flippedIds]
-  );
+        recordCompletion("card-match", finalMoves, { isNewBest: newBest });
+        updatePhase("result");
+      }, COMPLETION_DELAY_MS));
+    }, match ? MATCH_DELAY_MS : MISMATCH_DELAY_MS);
+    timeouts.current.push(timer);
+  }, [submitScore]);
 
   return {
     phase,
@@ -113,6 +145,7 @@ export function useCardMatch() {
     moves,
     matchedCount,
     totalPairs: SYMBOLS.length,
+    isResolving,
     best,
     isNewBest,
     start,
