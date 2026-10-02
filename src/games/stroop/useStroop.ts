@@ -73,12 +73,14 @@ export function useStroop() {
 
   const answer = useCallback(
     (chosenInkId: number) => {
-      if (phase !== "playing" || finishedRef.current || lockedRef.current || document.hidden) return;
-      // A click can arrive before an overdue browser timer is delivered.
+      if (phase !== "playing" || finishedRef.current || document.hidden) return;
+      // Deadline expiry takes precedence even while a feedback lock is pending:
+      // browser timer throttling must not extend the 30-second session.
       if (timeLeft === 0 || Date.now() >= deadlineAtRef.current) {
         finish(scoreRef.current);
         return;
       }
+      if (lockedRef.current) return;
       lockedRef.current = true;
       const correct = chosenInkId === inkId;
       scoreRef.current += correct ? 1 : -1;
