@@ -13,12 +13,22 @@ const exercise = getExercise("go-no-go")!;
 const ROUND_SECONDS = 30;
 const STIM_INTERVAL = 1100;
 
-type Phase = "idle" | "playing" | "result";
+type Phase = "idle" | "playing" | "interrupted" | "result";
 type Stim = { kind: "go" | "nogo"; id: number } | null;
 
 export function GoNoGoGame() {
   const [phase, setPhase] = useState<Phase>("idle");
+  const phaseRef = useRef<Phase>("idle");
+  const updatePhase = (next: Phase) => {
+    phaseRef.current = next;
+    setPhase(next);
+  };
   const [score, setScore] = useState(0);
+  const scoreRef = useRef(0);
+  const adjustScore = (delta: number) => {
+    scoreRef.current = Math.max(0, scoreRef.current + delta);
+    setScore(scoreRef.current);
+  };
   const [stim, setStim] = useState<Stim>(null);
   const [flash, setFlash] = useState<"correct" | "wrong" | null>(null);
   const [best, setBest] = useState<number | undefined>(undefined);
@@ -34,74 +44,99 @@ export function GoNoGoGame() {
   const getBest = useBestScores((s) => s.getBest);
 
   useEffect(() => setBest(getBest("go-no-go")), [getBest]);
-  useEffect(
-    () => () => {
-      if (stimRef.current) clearInterval(stimRef.current);
-    },
-    [],
-  );
+  const stopStim = useCallback(() => {
+    if (stimRef.current !== null) clearInterval(stimRef.current);
+    stimRef.current = null;
+  }, []);
+  useEffect(() => () => stopStim(), [stopStim]);
 
-  const finish = useCallback(
-    (finalScore: number) => {
-      if (finishedRef.current) return;
-      finishedRef.current = true;
-      if (stimRef.current) clearInterval(stimRef.current);
-      const newBest = submitScore("go-no-go", finalScore, "higher");
-      setIsNewBest(newBest);
-      recordCompletion("go-no-go", finalScore, { isNewBest: newBest });
-      setPhase("result");
-    },
-    [submitScore],
-  );
+  const interrupt = useCallback(() => {
+    if (phaseRef.current !== "playing") return;
+    finishedRef.current = true;
+    stopStim();
+    currentStim.current = null;
+    answered.current = false;
+    setStim(null);
+    setFlash(null);
+    updatePhase("interrupted");
+  }, [stopStim]);
 
-  const { timeLeft, startTimer } = useDeadlineTimer(ROUND_SECONDS, () => finish(score));
+  const finish = useCallback(() => {
+    // Unseen prompts may never generate points, and hidden-time
+    // expiration must not save a partially hidden attempt.
+    if (finishedRef.current || phaseRef.current !== "playing") return;
+    if (document.hidden) {
+      interrupt();
+      return;
+    }
+    finishedRef.current = true;
+    stopStim();
+    const finalScore = scoreRef.current;
+    const newBest = submitScore("go-no-go", finalScore, "higher");
+    setIsNewBest(newBest);
+    recordCompletion("go-no-go", finalScore, { isNewBest: newBest });
+    updatePhase("result");
+  }, [stopStim, submitScore, interrupt]);
+
+  const { timeLeft, startTimer, stopTimer } = useDeadlineTimer(ROUND_SECONDS, finish);
+
+  useEffect(() => {
+    const abortIfHidden = () => {
+      if (document.hidden && phaseRef.current === "playing") {
+        interrupt();
+        stopTimer();
+      }
+    };
+    document.addEventListener("visibilitychange", abortIfHidden);
+    window.addEventListener("pagehide", abortIfHidden);
+    return () => {
+      document.removeEventListener("visibilitychange", abortIfHidden);
+      window.removeEventListener("pagehide", abortIfHidden);
+    };
+  }, [interrupt, stopTimer]);
 
   const nextStim = useCallback(() => {
-    // Judge previous stim before showing next
-    const prev = currentStim.current;
-    if (prev && !answered.current) {
-      if (prev.kind === "nogo") {
-        setScore((s) => s + 1); // correct rejection
-      } else {
-        setScore((s) => Math.max(0, s - 1)); // miss
-      }
+    if (phaseRef.current !== "playing" || document.hidden || finishedRef.current) return;
+    const previous = currentStim.current;
+    if (previous && !answered.current) {
+      adjustScore(previous.kind === "nogo" ? 1 : -1);
     }
     answered.current = false;
     const kind: "go" | "nogo" = Math.random() < 0.7 ? "go" : "nogo";
-    const s = { kind, id: Date.now() + Math.random() };
-    currentStim.current = s;
-    setStim(s);
+    const upcoming = { kind, id: Date.now() + Math.random() };
+    currentStim.current = upcoming;
+    setStim(upcoming);
     setFlash(null);
   }, []);
 
   const start = useCallback(() => {
+    if (document.hidden) return;
+    stopTimer();
+    stopStim();
     finishedRef.current = false;
+    scoreRef.current = 0;
     setScore(0);
     setIsNewBest(false);
     setFlash(null);
     currentStim.current = null;
     answered.current = false;
-    setPhase("playing");
-
+    updatePhase("playing");
     nextStim();
-    if (stimRef.current) clearInterval(stimRef.current);
     stimRef.current = setInterval(nextStim, STIM_INTERVAL);
     startTimer();
-  }, [nextStim, startTimer]);
+  }, [nextStim, startTimer, stopTimer, stopStim]);
 
   const handleTap = useCallback(() => {
-    if (phase !== "playing" || !stim || answered.current) return;
+    if (
+      phaseRef.current !== "playing" || document.hidden ||
+      finishedRef.current || !currentStim.current || answered.current
+    ) return;
     answered.current = true;
-    if (stim.kind === "go") {
-      setScore((s) => s + 1);
-      setFlash("correct");
-      play("correct");
-    } else {
-      setScore((s) => Math.max(0, s - 1));
-      setFlash("wrong");
-      play("wrong");
-    }
-  }, [phase, stim]);
+    const correct = currentStim.current.kind === "go";
+    adjustScore(correct ? 1 : -1);
+    setFlash(correct ? "correct" : "wrong");
+    play(correct ? "correct" : "wrong");
+  }, []);
 
   return (
     <div className="min-h-dvh bg-paper">
@@ -131,9 +166,22 @@ export function GoNoGoGame() {
           </div>
         )}
 
+        {phase === "interrupted" && (
+          <section className="mx-auto flex w-full max-w-sm flex-col items-center gap-5 rounded-3xl bg-paper-raised p-7 text-center shadow-card">
+            <h2 className="font-display text-xl font-bold text-teal-900">تم إيقاف الجولة</h2>
+            <p className="text-sm leading-7 text-ink-soft">
+              خرجت من التطبيق أثناء ظهور الإشارات؛ لن نحتسب نقاطًا لإشارات لم تشاهدها،
+              ولن نسجل هذه المحاولة. تقدر تبدأ جولة جديدة كاملة.
+            </p>
+            <Button onClick={() => { unlockAudio(); start(); }}>ابدأ جولة جديدة</Button>
+          </section>
+        )}
+
         {phase === "playing" && stim && (
           <button
+            type="button"
             onClick={handleTap}
+            aria-label={stim.kind === "go" ? "إشارة خضراء، اضغط" : "إشارة حمراء، امتنع عن الضغط"}
             className={`relative flex aspect-square w-full items-center justify-center rounded-3xl bg-paper-raised shadow-card transition-colors ${
               flash === "wrong"
                 ? "ring-4 ring-coral-500"
