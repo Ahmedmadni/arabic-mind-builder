@@ -57,6 +57,9 @@ export function InteractiveBrain({
   const wrapRef = useRef<HTMLDivElement>(null);
   const innerRef = useRef<HTMLDivElement>(null);
   const [reducedMotion, setReducedMotion] = useState(false);
+  const [onScreen, setOnScreen] = useState(true);
+  const [pageVisible, setPageVisible] = useState(true);
+  const [finePointer, setFinePointer] = useState(false);
   const [pressed, setPressed] = useState(false);
   // Pulse center as normalized 0..1 within the brain box. Defaults to center.
   const [pulse, setPulse] = useState({ x: 0.5, y: 0.5 });
@@ -73,40 +76,76 @@ export function InteractiveBrain({
     return () => media.removeEventListener("change", update);
   }, []);
 
+  // Do not animate when hidden/offscreen. Reduced-motion users always see a
+  // static visual; the image remains present for layout stability.
   useEffect(() => {
-    if (!interactive || reducedMotion) return;
+    const target = wrapRef.current;
+    if (!target || typeof IntersectionObserver === "undefined") return;
+    const observer = new IntersectionObserver(([entry]) => {
+      setOnScreen(Boolean(entry?.isIntersecting));
+    }, { threshold: 0.01 });
+    observer.observe(target);
+    return () => observer.disconnect();
+  }, []);
+
+  useEffect(() => {
+    const onVisibility = () => setPageVisible(!document.hidden);
+    onVisibility();
+    document.addEventListener("visibilitychange", onVisibility);
+    return () => document.removeEventListener("visibilitychange", onVisibility);
+  }, []);
+
+  useEffect(() => {
+    if (typeof window.matchMedia !== "function") return;
+    const media = window.matchMedia("(pointer: fine)");
+    const onChange = () => setFinePointer(media.matches);
+    onChange();
+    media.addEventListener("change", onChange);
+    return () => media.removeEventListener("change", onChange);
+  }, []);
+
+  const motionEnabled = !reducedMotion && onScreen && pageVisible;
+  const tiltEnabled = interactive && finePointer && motionEnabled;
+
+  // Pointer-driven 3D tilt: no permanent requestAnimationFrame loop or global
+  // pointer listener. Resting/idle desktop and touchscreen devices do zero work.
+  useEffect(() => {
+    if (!tiltEnabled) {
+      if (innerRef.current) innerRef.current.style.transform = "";
+      return;
+    }
     const wrap = wrapRef.current;
     const inner = innerRef.current;
     if (!wrap || !inner) return;
 
-    let rx = 0, ry = 0, tx = 0, ty = 0;
-    let raf = 0;
-
-    const onMove = (e: PointerEvent) => {
-      const rect = wrap.getBoundingClientRect();
-      const px = (e.clientX - rect.left) / rect.width - 0.5;
-      const py = (e.clientY - rect.top) / rect.height - 0.5;
-      tx = px * 18;
-      ty = -py * 18;
-    };
-    const onLeave = () => { tx = 0; ty = 0; };
-
-    const loop = () => {
-      rx += (ty - rx) * 0.08;
-      ry += (tx - ry) * 0.08;
+    let rx = 0, ry = 0, tx = 0, ty = 0, frame = 0;
+    const animate = () => {
+      rx += (ty - rx) * 0.16;
+      ry += (tx - ry) * 0.16;
       inner.style.transform = `rotateX(${rx}deg) rotateY(${ry}deg)`;
-      raf = requestAnimationFrame(loop);
+      frame = Math.abs(rx - ty) > 0.05 || Math.abs(ry - tx) > 0.05
+        ? requestAnimationFrame(animate)
+        : 0;
     };
-    loop();
-
-    window.addEventListener("pointermove", onMove);
-    wrap.addEventListener("pointerleave", onLeave);
+    const schedule = () => {
+      if (!frame) frame = requestAnimationFrame(animate);
+    };
+    const move = (e: PointerEvent) => {
+      const rect = wrap.getBoundingClientRect();
+      if (rect.width <= 0 || rect.height <= 0) return;
+      tx = ((e.clientX - rect.left) / rect.width - 0.5) * 18;
+      ty = -((e.clientY - rect.top) / rect.height - 0.5) * 18;
+      schedule();
+    };
+    const leave = () => { tx = 0; ty = 0; schedule(); };
+    wrap.addEventListener("pointermove", move);
+    wrap.addEventListener("pointerleave", leave);
     return () => {
-      cancelAnimationFrame(raf);
-      window.removeEventListener("pointermove", onMove);
-      wrap.removeEventListener("pointerleave", onLeave);
+      cancelAnimationFrame(frame);
+      wrap.removeEventListener("pointermove", move);
+      wrap.removeEventListener("pointerleave", leave);
     };
-  }, [interactive, reducedMotion]);
+  }, [tiltEnabled]);
 
   // Ease pulse back to center when released.
   useEffect(() => {
@@ -144,13 +183,14 @@ export function InteractiveBrain({
   };
 
   const onPointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (!interactive) return;
     (e.currentTarget as HTMLDivElement).setPointerCapture?.(e.pointerId);
     setPressed(true);
     lastPointRef.current = null;
     updateFromEvent(e.clientX, e.clientY);
   };
   const onPointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
-    if (!pressed) return;
+    if (!interactive || !pressed) return;
     updateFromEvent(e.clientX, e.clientY);
   };
   const onPointerEnd = (e: React.PointerEvent<HTMLDivElement>) => {
@@ -173,12 +213,12 @@ export function InteractiveBrain({
     <div
       ref={wrapRef}
       className={`relative select-none ${className}`}
-      style={{ width: size, height: "auto", maxWidth: "100%", aspectRatio: "1", perspective: "900px", touchAction: "none" }}
-      onPointerDown={onPointerDown}
-      onPointerMove={onPointerMove}
-      onPointerUp={onPointerEnd}
-      onPointerCancel={onPointerEnd}
-      onPointerLeave={onPointerEnd}
+      style={{ width: size, height: "auto", maxWidth: "100%", aspectRatio: "1", perspective: "900px", touchAction: interactive ? "pan-y" : "auto" }}
+      onPointerDown={interactive ? onPointerDown : undefined}
+      onPointerMove={interactive ? onPointerMove : undefined}
+      onPointerUp={interactive ? onPointerEnd : undefined}
+      onPointerCancel={interactive ? onPointerEnd : undefined}
+      onPointerLeave={interactive ? onPointerEnd : undefined}
       aria-hidden="true"
     >
       {/* aura — center follows pulse position */}
@@ -188,12 +228,12 @@ export function InteractiveBrain({
           background: `radial-gradient(circle at ${cx}% ${cy}%, ${accent}${pressed ? "cc" : "66"} 0%, ${accent}22 40%, transparent 70%)`,
           filter: `blur(${pressed ? 46 : 30}px)`,
           transition: "background 0.15s ease-out, filter 0.2s ease",
-          animation: reducedMotion ? undefined : `brainAura ${pressDur * 1.6}s ease-in-out infinite`,
+          animation: motionEnabled ? `brainAura ${pressDur * 1.6}s ease-in-out infinite` : undefined,
         }}
       />
 
       {/* traveling comet glow along drag direction */}
-      {pressed && !reducedMotion && (
+      {pressed && motionEnabled && (
         <div
           className="pointer-events-none absolute rounded-full"
           style={{
@@ -210,7 +250,7 @@ export function InteractiveBrain({
       )}
 
       {/* spark rings emanating from the pulse point */}
-      {!reducedMotion && (
+      {motionEnabled && (
         <>
           <span
             className="pointer-events-none absolute"
@@ -253,7 +293,7 @@ export function InteractiveBrain({
       <div
         ref={innerRef}
         className="relative h-full w-full"
-        style={{ transformStyle: "preserve-3d", transition: reducedMotion ? undefined : "transform 0.1s linear" }}
+        style={{ transformStyle: "preserve-3d", transition: motionEnabled ? "transform 0.1s linear" : undefined }}
       >
         <img
           src={brainImg}
@@ -261,7 +301,7 @@ export function InteractiveBrain({
           className="h-full w-full object-contain"
           style={{
             filter: `drop-shadow(0 0 ${24 * intensity}px ${accent}${pressed ? "cc" : "88"}) drop-shadow(0 12px 30px rgba(0,0,0,0.55))`,
-            animation: reducedMotion ? undefined : `brainPulse ${pressDur}s ease-in-out infinite`,
+            animation: motionEnabled ? `brainPulse ${pressDur}s ease-in-out infinite` : undefined,
             transform: pressed ? "scale(1.06)" : "scale(1)",
             transition: "transform 0.15s ease, filter 0.2s ease",
           }}
