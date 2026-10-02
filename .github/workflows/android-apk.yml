@@ -1,7 +1,7 @@
 name: Build Android APK
 on:
   push:
-    branches: [main, "codex/android-*"]
+    branches: [main, "codex/**"]
     paths:
       - ".github/workflows/android-apk.yml"
       - "android/**"
@@ -30,6 +30,8 @@ jobs:
       # Monotonically increasing within this workflow; do not reset this on future releases.
       BRAINY_VERSION_CODE: ${{ github.run_number }}
       BRAINY_VERSION_NAME: 1.0.${{ github.run_number }}
+      BRAINY_APP_URL: ${{ vars.BRAINY_APP_URL }}
+      BRAINY_RELEASE: ${{ github.event_name == 'workflow_dispatch' && inputs.build_type == 'release' }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -49,6 +51,8 @@ jobs:
           "$sdkmanager_bin" --install "platforms;android-36" "build-tools;36.0.0"
       - name: Install dependencies
         run: npm ci
+      - name: Verify visible Brainy branding
+        run: node scripts/check-brand-visibility.mjs
       - name: Build and verify web project
         run: npm run build
       - name: Validate Android fallback assets

@@ -1,4 +1,5 @@
 import type { CapacitorConfig } from "@capacitor/cli";
+import { resolveAndroidHost } from "./src/lib/androidHost";
 
 const config: CapacitorConfig = {
   appId: "com.ahmedelmadni.brainy",
@@ -11,9 +12,8 @@ const config: CapacitorConfig = {
   },
   server: {
     androidScheme: "https",
-    // The app is a server-rendered TanStack Start site, so the native shell loads
-    // the published HTTPS deployment. Change this to your own domain if needed.
-    url: "https://brainy-arabic-boost.lovable.app",
+    // SSR currently needs an accessible HTTPS host. Release builds require an owned domain.
+    url: resolveAndroidHost(process.env.BRAINY_APP_URL, process.env.BRAINY_RELEASE === "true"),
     cleartext: false,
     errorPath: "offline.html", // Local fallback when the hosted app is unreachable.
   },

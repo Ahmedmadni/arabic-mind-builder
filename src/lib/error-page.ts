@@ -1,30 +1,24 @@
 export function renderErrorPage(): string {
   return `<!doctype html>
-<html lang="en">
+<html lang="ar" dir="rtl">
   <head>
     <meta charset="utf-8" />
-    <title>This page didn't load</title>
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Brainy — تعذر تحميل الصفحة</title>
+    <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+    <meta name="theme-color" content="#050b14" />
     <style>
-      body { font: 15px/1.5 system-ui, -apple-system, sans-serif; background: #fafafa; color: #111; display: grid; place-items: center; min-height: 100vh; margin: 0; padding: 1.5rem; }
-      .card { max-width: 28rem; width: 100%; text-align: center; padding: 2rem; }
-      h1 { font-size: 1.25rem; margin: 0 0 0.5rem; }
-      p { color: #4b5563; margin: 0 0 1.5rem; }
-      .actions { display: flex; gap: 0.5rem; justify-content: center; flex-wrap: wrap; }
-      a, button { padding: 0.5rem 1rem; border-radius: 0.375rem; font: inherit; cursor: pointer; text-decoration: none; border: 1px solid transparent; }
-      .primary { background: #111; color: #fff; }
-      .secondary { background: #fff; color: #111; border-color: #d1d5db; }
+      body { font: 16px/1.8 system-ui,sans-serif; background:#050b14; color:#e8f1ee; display:grid; place-items:center; min-height:100dvh; margin:0; padding:1.5rem; box-sizing:border-box; }
+      main { max-width:28rem; width:100%; text-align:center; padding:1.5rem; }
+      h1 { font-size:1.5rem; color:#2fd4bf; }
+      button,a { padding:.7rem 1rem; border-radius:.8rem; font:inherit; cursor:pointer; text-decoration:none; border:1px solid #2fd4bf; display:inline-block; margin:.3rem; }
+      button {background:#2fd4bf;color:#050b14}a{color:#2fd4bf}
     </style>
   </head>
-  <body>
-    <div class="card">
-      <h1>This page didn't load</h1>
-      <p>Something went wrong on our end. You can try refreshing or head back home.</p>
-      <div class="actions">
-        <button class="primary" onclick="location.reload()">Try again</button>
-        <a class="secondary" href="/">Go home</a>
-      </div>
-    </div>
-  </body>
+  <body><main>
+    <h1>تعذر تحميل Brainy</h1>
+    <p>حدث خطأ غير متوقع. جرّب تحديث الصفحة أو العودة للرئيسية.</p>
+    <button onclick="location.reload()">إعادة المحاولة</button>
+    <a href="/">العودة للرئيسية</a>
+  </main></body>
 </html>`;
 }
