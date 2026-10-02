@@ -4,7 +4,7 @@ import { useHistory } from "../../store/useHistory";
 import { getDigitSpanStartLength } from "../../lib/adaptive";
 import { recordCompletion } from "../../lib/recordCompletion";
 
-export type DigitSpanPhase = "idle" | "showing" | "input" | "result";
+export type DigitSpanPhase = "idle" | "showing" | "input" | "paused" | "result";
 
 const START_LENGTH = 3;
 const DIGIT_ON_MS = 700;
@@ -16,6 +16,10 @@ function randomSequence(length: number): number[] {
 
 export function useDigitSpan() {
   const [phase, setPhase] = useState<DigitSpanPhase>("idle");
+  const phaseRef = useRef<DigitSpanPhase>("idle");
+  const currentSequence = useRef<number[]>([]);
+  const recorded = useRef(false);
+  const setStatus = (next: DigitSpanPhase) => { phaseRef.current = next; setPhase(next); };
   const [sequence, setSequence] = useState<number[]>([]);
   const [currentLength, setCurrentLength] = useState(START_LENGTH);
   const [revealIndex, setRevealIndex] = useState(-1);
@@ -27,15 +31,16 @@ export function useDigitSpan() {
   const best = useBestScores((s) => s.getBest("digit-span"));
 
   const timeouts = useRef<ReturnType<typeof setTimeout>[]>([]);
-  const clearTimers = () => {
+  const clearTimers = useCallback(() => {
     timeouts.current.forEach(clearTimeout);
     timeouts.current = [];
-  };
-  useEffect(() => clearTimers, []);
+  }, []);
+  useEffect(() => clearTimers, [clearTimers]);
 
   const playSequence = useCallback((seq: number[]) => {
     clearTimers();
-    setPhase("showing");
+    currentSequence.current = seq;
+    setStatus("showing");
     setRevealIndex(-1);
     setUserInput([]);
 
@@ -49,36 +54,57 @@ export function useDigitSpan() {
     const finishAt = seq.length * (DIGIT_ON_MS + DIGIT_GAP_MS);
     timeouts.current.push(
       setTimeout(() => {
-        setPhase("input");
+        setStatus("input");
       }, finishAt),
     );
-  }, []);
+  }, [clearTimers]);
+
+  useEffect(() => {
+    const pauseOnHide = () => {
+      if (!document.hidden || !["showing", "input"].includes(phaseRef.current)) return;
+      clearTimers();
+      setRevealIndex(-1);
+      setStatus("paused");
+    };
+    document.addEventListener("visibilitychange", pauseOnHide);
+    return () => document.removeEventListener("visibilitychange", pauseOnHide);
+  }, [clearTimers]);
+
+  const resume = useCallback(() => {
+    if (phaseRef.current !== "paused" || document.hidden) return;
+    playSequence(currentSequence.current);
+  }, [playSequence]);
 
   const start = useCallback(() => {
+    clearTimers();
+    recorded.current = false;
     const recent = useHistory.getState().getRecent("digit-span");
     const startLength = getDigitSpanStartLength(recent, START_LENGTH);
     setCurrentLength(startLength);
     setBestCompleted(0);
     setIsNewBest(false);
     const seq = randomSequence(startLength);
+    currentSequence.current = seq;
     setSequence(seq);
     playSequence(seq);
   }, [playSequence]);
 
   const finish = useCallback(
     (finalScore: number) => {
+      if (recorded.current) return;
+      recorded.current = true;
       clearTimers();
       const newBest = submitScore("digit-span", finalScore, "higher");
       setIsNewBest(newBest);
       recordCompletion("digit-span", finalScore, { isNewBest: newBest });
-      setPhase("result");
+      setStatus("result");
     },
-    [submitScore],
+    [submitScore, clearTimers],
   );
 
   const inputDigit = useCallback(
     (digit: number) => {
-      if (phase !== "input") return;
+      if (phaseRef.current !== "input" || recorded.current) return;
       const nextIndex = userInput.length;
       const expected = sequence[nextIndex];
 
@@ -91,12 +117,13 @@ export function useDigitSpan() {
       setUserInput(nextInput);
 
       if (nextInput.length === sequence.length) {
-        setPhase("showing");
+        setStatus("showing");
         const completedLength = sequence.length;
         setBestCompleted(completedLength);
         const nextLength = currentLength + 1;
         setCurrentLength(nextLength);
         const nextSeq = randomSequence(nextLength);
+        currentSequence.current = nextSeq;
         setSequence(nextSeq);
         setUserInput([]);
         timeouts.current.push(setTimeout(() => playSequence(nextSeq), 500));
@@ -115,6 +142,7 @@ export function useDigitSpan() {
     best,
     isNewBest,
     start,
+    resume,
     inputDigit,
   };
 }

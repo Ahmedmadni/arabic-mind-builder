@@ -4,7 +4,7 @@ import { useHistory } from "../../store/useHistory";
 import { getSequenceStartRounds } from "../../lib/adaptive";
 import { recordCompletion } from "../../lib/recordCompletion";
 
-export type SequencePhase = "idle" | "showing" | "input" | "result";
+export type SequencePhase = "idle" | "showing" | "input" | "paused" | "result";
 
 export const PAD_COLORS = 4;
 const STEP_ON_MS = 500;
@@ -17,6 +17,10 @@ function randomStep(): number {
 
 export function useSequence() {
   const [phase, setPhase] = useState<SequencePhase>("idle");
+  const phaseRef = useRef<SequencePhase>("idle");
+  const currentSequence = useRef<number[]>([]);
+  const recorded = useRef(false);
+  const setStatus = (next: SequencePhase) => { phaseRef.current = next; setPhase(next); };
   const [sequence, setSequence] = useState<number[]>([]);
   const [activeIndex, setActiveIndex] = useState(-1);
   const [userInput, setUserInput] = useState<number[]>([]);
@@ -28,15 +32,16 @@ export function useSequence() {
   const best = useBestScores((s) => s.getBest("sequence"));
 
   const timeouts = useRef<ReturnType<typeof setTimeout>[]>([]);
-  const clearTimers = () => {
+  const clearTimers = useCallback(() => {
     timeouts.current.forEach(clearTimeout);
     timeouts.current = [];
-  };
-  useEffect(() => clearTimers, []);
+  }, []);
+  useEffect(() => clearTimers, [clearTimers]);
 
   const playSequence = useCallback((seq: number[]) => {
     clearTimers();
-    setPhase("showing");
+    currentSequence.current = seq;
+    setStatus("showing");
     setActiveIndex(-1);
     setUserInput([]);
 
@@ -48,34 +53,55 @@ export function useSequence() {
     });
 
     const finishAt = seq.length * (STEP_ON_MS + STEP_GAP_MS);
-    timeouts.current.push(setTimeout(() => setPhase("input"), finishAt));
-  }, []);
+    timeouts.current.push(setTimeout(() => setStatus("input"), finishAt));
+  }, [clearTimers]);
+
+  useEffect(() => {
+    const pauseOnHide = () => {
+      if (!document.hidden || !["showing", "input"].includes(phaseRef.current)) return;
+      clearTimers();
+      setActiveIndex(-1);
+      setStatus("paused");
+    };
+    document.addEventListener("visibilitychange", pauseOnHide);
+    return () => document.removeEventListener("visibilitychange", pauseOnHide);
+  }, [clearTimers]);
+
+  const resume = useCallback(() => {
+    if (phaseRef.current !== "paused" || document.hidden) return;
+    playSequence(currentSequence.current);
+  }, [playSequence]);
 
   const start = useCallback(() => {
+    clearTimers();
+    recorded.current = false;
     setWrongPad(null);
     setBestCompleted(0);
     setIsNewBest(false);
     const recent = useHistory.getState().getRecent("sequence");
     const startRounds = getSequenceStartRounds(recent);
     const seq = Array.from({ length: startRounds }, () => randomStep());
+    currentSequence.current = seq;
     setSequence(seq);
     playSequence(seq);
   }, [playSequence]);
 
   const finish = useCallback(
     (finalScore: number) => {
+      if (recorded.current) return;
+      recorded.current = true;
       clearTimers();
       const newBest = submitScore("sequence", finalScore, "higher");
       setIsNewBest(newBest);
       recordCompletion("sequence", finalScore, { isNewBest: newBest });
-      setPhase("result");
+      setStatus("result");
     },
-    [submitScore],
+    [submitScore, clearTimers],
   );
 
   const pressPad = useCallback(
     (padIndex: number) => {
-      if (phase !== "input") return;
+      if (phaseRef.current !== "input" || recorded.current) return;
       const nextIndex = userInput.length;
       const expected = sequence[nextIndex];
 
@@ -90,10 +116,11 @@ export function useSequence() {
       setUserInput(nextInput);
 
       if (nextInput.length === sequence.length) {
-        setPhase("showing");
+        setStatus("showing");
         const completedLength = sequence.length;
         setBestCompleted(completedLength);
         const nextSeq = [...sequence, randomStep()];
+        currentSequence.current = nextSeq;
         setSequence(nextSeq);
         setUserInput([]);
         timeouts.current.push(setTimeout(() => playSequence(nextSeq), NEXT_ROUND_DELAY_MS));
@@ -111,6 +138,7 @@ export function useSequence() {
     best,
     isNewBest,
     start,
+    resume,
     pressPad,
   };
 }
