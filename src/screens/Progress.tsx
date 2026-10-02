@@ -10,12 +10,17 @@ import { useActivityStreak } from "../store/useActivityStreak";
 import { useAchievements } from "../store/useAchievements";
 import { ACHIEVEMENTS } from "../lib/achievements";
 import { NeuralSkillMap } from "../components/brain/NeuralSkillMap";
+import { getVisibleStreak } from "../lib/dailyChallenge";
+import { useLocalDay } from "../hooks/useLocalDay";
 
 export function Progress() {
+  const day = useLocalDay();
+  const lastCompletedDate = useDailyChallenge((s) => s.lastCompletedDate);
+  const lastActiveDate = useActivityStreak((s) => s.lastActiveDate);
   const history = useHistory((s) => s.history);
   const bestScores = useBestScores((s) => s.bestScores);
-  const dailyStreak = useDailyChallenge((s) => s.streak);
-  const activityStreak = useActivityStreak((s) => s.streak);
+  const dailyStreak = getVisibleStreak(lastCompletedDate, useDailyChallenge((s) => s.streak), day);
+  const activityStreak = getVisibleStreak(lastActiveDate, useActivityStreak((s) => s.streak), day);
   const longestStreak = useActivityStreak((s) => s.longestStreak);
   const unlocked = useAchievements((s) => s.unlocked);
 
@@ -45,7 +50,7 @@ export function Progress() {
           {[
             { label: "المستوى", value: level, hint: "كل 5 محاولات = مستوى" },
             { label: "سلسلة النشاط", value: `${activityStreak} يوم`, hint: `الأطول: ${longestStreak} يوم` },
-            { label: "تحدي اليومي", value: `${dailyStreak} يوم`, hint: "تمرين اليوم متتالي" },
+            { label: "تحدي اليوم", value: `${dailyStreak} يوم`, hint: "تمرين اليوم متتالي" },
             { label: "الشارات", value: `${unlockedCount}/${ACHIEVEMENTS.length}`, hint: "إنجازات مفتوحة" },
             { label: "التمارين", value: totalSessions, hint: "إجمالي المحاولات" },
             { label: "المهارات", value: `${totalSkills}/${EXERCISES.length}`, hint: "مهارات نشطة" },

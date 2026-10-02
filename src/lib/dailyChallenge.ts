@@ -9,14 +9,28 @@ export function todayKey(date = new Date()): string {
   return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`;
 }
 
-function epochDay(date = new Date()): number {
-  return Math.floor(Date.UTC(date.getFullYear(), date.getMonth(), date.getDate()) / 86400000);
+/** Stable daily exercise for a local calendar key, without depending on the current clock. */
+export function getExerciseForDay(dayKey: string): ExerciseId {
+  const [year, month, day] = dayKey.split("-").map(Number);
+  const epoch = Math.floor(Date.UTC(year, month - 1, day) / 86400000);
+  const index = ((epoch % EXERCISES.length) + EXERCISES.length) % EXERCISES.length;
+  return EXERCISES[index].id;
 }
 
-/** Deterministic exercise-of-the-day, same for everyone on a given calendar date. */
+/** Deterministic exercise of the day for the user's local calendar date. */
 export function getTodayExerciseId(date = new Date()): ExerciseId {
-  const index = epochDay(date) % EXERCISES.length;
-  return EXERCISES[index].id;
+  return getExerciseForDay(todayKey(date));
+}
+
+/** A run is still current on its last active day and the following day only.
+ * Historical and longest records stay stored even after a missed day. */
+export function getVisibleStreak(lastDate: string | null, streak: number, calendarDay = todayKey()): number {
+  if (!lastDate || !Number.isFinite(streak) || streak <= 0) return 0;
+  const today = Date.parse(`${calendarDay}T00:00:00Z`);
+  const last = Date.parse(`${lastDate}T00:00:00Z`);
+  if (!Number.isFinite(today) || !Number.isFinite(last)) return 0;
+  const differenceInDays = (today - last) / 86400000;
+  return differenceInDays === 0 || differenceInDays === 1 ? Math.floor(streak) : 0;
 }
 
 /** True if `key` (YYYY-MM-DD) is exactly one calendar day before today. */

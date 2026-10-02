@@ -6,11 +6,12 @@ import { DailyChallengeCard } from "../components/DailyChallengeCard";
 import { EXERCISES } from "../lib/exercises";
 import { InteractiveBrain } from "../components/brain/InteractiveBrain";
 import { DifficultyPicker } from "../components/DifficultyPicker";
-import { getTodayExerciseId } from "../lib/dailyChallenge";
+import { getExerciseForDay } from "../lib/dailyChallenge";
+import { useLocalDay } from "../hooks/useLocalDay";
 import { unlockAudio, play } from "../lib/neuralAudio";
 
 export function Home() {
-  const todayId = getTodayExerciseId();
+  const todayId = getExerciseForDay(useLocalDay());
 
   return (
     <div className="min-h-dvh">
