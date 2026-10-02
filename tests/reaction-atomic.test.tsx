@@ -37,7 +37,7 @@ describe("reaction game atomic rounds", () => {
       fireEvent.click(go);
     });
     expect(screen.getByText("الجولة 2 من 5")).toBeTruthy();
-    expect(screen.getByRole("button", { name: "استعد للجولة التالية..." })).toBeDisabled();
+    expect((screen.getByRole("button", { name: "استعد للجولة التالية..." }) as HTMLButtonElement).disabled).toBe(true);
     act(() => vi.advanceTimersByTime(400));
     expect(screen.getByRole("button", { name: "استنى..." })).toBeTruthy();
     expect(recordCompletion).not.toHaveBeenCalled();
