@@ -8,90 +8,23 @@ import { play, unlockAudio } from "../../lib/neuralAudio";
 import { useBestScores } from "../../store/useBestScores";
 import { recordCompletion } from "../../lib/recordCompletion";
 import { useDeadlineTimer } from "../../hooks/useDeadlineTimer";
+import { makeAnagramPuzzle } from "./puzzle";
 
 const exercise = getExercise("anagram")!;
 const ROUND_SECONDS = 60;
 
-const WORDS = [
-  "كتاب",
-  "قلم",
-  "شمس",
-  "قمر",
-  "بحر",
-  "جبل",
-  "نهر",
-  "زهرة",
-  "طائر",
-  "سمكة",
-  "مطر",
-  "ثلج",
-  "ريح",
-  "نجم",
-  "شجرة",
-  "باب",
-  "نافذة",
-  "مدرسة",
-  "طريق",
-  "مدينة",
-  "قرية",
-  "عائلة",
-  "صديق",
-  "حلم",
-  "أمل",
-  "فرح",
-  "سلام",
-  "حب",
-  "نور",
-  "ظل",
-  "صوت",
-  "لون",
-];
-
 type Phase = "idle" | "playing" | "result";
-
-function scramble(word: string): string[] {
-  const letters = [...word];
-  for (let i = letters.length - 1; i > 0; i--) {
-    const j = Math.floor(Math.random() * (i + 1));
-    [letters[i], letters[j]] = [letters[j], letters[i]];
-  }
-  // ensure it's different
-  if (letters.join("") === word && word.length > 1) {
-    [letters[0], letters[1]] = [letters[1], letters[0]];
-  }
-  return letters;
-}
-
-interface Puzzle {
-  target: string;
-  scrambled: string[];
-  options: string[];
-}
-
-function makePuzzle(): Puzzle {
-  const target = WORDS[Math.floor(Math.random() * WORDS.length)];
-  const distractors = new Set<string>();
-  while (distractors.size < 2) {
-    const w = WORDS[Math.floor(Math.random() * WORDS.length)];
-    if (w !== target) distractors.add(w);
-  }
-  const options = [target, ...distractors];
-  for (let i = options.length - 1; i > 0; i--) {
-    const j = Math.floor(Math.random() * (i + 1));
-    [options[i], options[j]] = [options[j], options[i]];
-  }
-  return { target, scrambled: scramble(target), options };
-}
 
 export function AnagramGame() {
   const [phase, setPhase] = useState<Phase>("idle");
   const [score, setScore] = useState(0);
-  const [puzzle, setPuzzle] = useState<Puzzle>(() => makePuzzle());
+  const [puzzle, setPuzzle] = useState(() => makeAnagramPuzzle());
   const [flash, setFlash] = useState<{ idx: number; correct: boolean } | null>(null);
   const [best, setBest] = useState<number | undefined>(undefined);
   const [isNewBest, setIsNewBest] = useState(false);
 
   const finishedRef = useRef(false);
+  const answerLocked = useRef(false);
   const feedbackTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   useEffect(
     () => () => {
@@ -109,6 +42,7 @@ export function AnagramGame() {
     (finalScore: number) => {
       if (finishedRef.current) return;
       finishedRef.current = true;
+      answerLocked.current = true;
       if (feedbackTimer.current) clearTimeout(feedbackTimer.current);
       const newBest = submitScore("anagram", finalScore, "higher");
       setIsNewBest(newBest);
@@ -122,18 +56,20 @@ export function AnagramGame() {
 
   const start = useCallback(() => {
     finishedRef.current = false;
+    answerLocked.current = false;
     if (feedbackTimer.current) clearTimeout(feedbackTimer.current);
     setScore(0);
     setIsNewBest(false);
     setFlash(null);
-    setPuzzle(makePuzzle());
+    setPuzzle((previous) => makeAnagramPuzzle(previous.target));
     setPhase("playing");
     startTimer();
   }, [startTimer]);
 
   const pick = useCallback(
     (option: string, idx: number) => {
-      if (phase !== "playing" || flash) return;
+      if (phase !== "playing" || flash || answerLocked.current || finishedRef.current) return;
+      answerLocked.current = true;
       const correct = option === puzzle.target;
       if (correct) {
         setScore((s) => s + 1);
@@ -145,7 +81,8 @@ export function AnagramGame() {
       setFlash({ idx, correct });
       feedbackTimer.current = setTimeout(() => {
         setFlash(null);
-        setPuzzle(makePuzzle());
+        setPuzzle((previous) => makeAnagramPuzzle(previous.target));
+        answerLocked.current = false;
       }, 350);
     },
     [phase, flash, puzzle],
