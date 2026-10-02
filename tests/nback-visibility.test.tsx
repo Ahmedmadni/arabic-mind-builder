@@ -60,7 +60,7 @@ describe("N-Back tab visibility fairness", () => {
     toggleHidden(true);
     toggleHidden(false);
     fireEvent.click(screen.getByRole("button", { name: "متابعة نفس المحاولة" }));
-    fireEvent.click(screen.getByRole("button", { name: "مطابق للسابق" });
+    fireEvent.click(screen.getByRole("button", { name: "مطابق للسابق" }));
     expect(screen.getByTestId("score").textContent).toBe("1");
     act(() => vi.advanceTimersByTime(2200));
     expect(screen.getByTestId("score").textContent).toBe("1");
