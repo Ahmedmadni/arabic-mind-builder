@@ -1,7 +1,7 @@
 name: Build Android APK
 on:
   push:
-    branches: [main, "codex/android-apk-*"]
+    branches: [main, "codex/android-*"]
     paths:
       - ".github/workflows/android-apk.yml"
       - "android/**"
