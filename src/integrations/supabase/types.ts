@@ -118,6 +118,15 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      get_leaderboard_weekly_v2: {
+        Args: never
+        Returns: {
+          place: number
+          sessions_count: number
+          active_days: number
+          is_me: boolean
+        }[]
+      }
       get_leaderboard_weekly: {
         Args: never
         Returns: {
