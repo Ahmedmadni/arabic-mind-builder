@@ -25,7 +25,7 @@ export function todayKey(date = new Date()): string {
 export function getExerciseForDay(dayKey: string): ExerciseId {
   const [year, month, day] = dayKey.split("-").map(Number);
   const epoch = Math.floor(Date.UTC(year, month - 1, day) / 86400000);
-  const index = ((epoch % DAILY_ROTATION.length) + EXERCISES.length) % EXERCISES.length;
+  const index = ((epoch % DAILY_ROTATION.length) + DAILY_ROTATION.length) % DAILY_ROTATION.length;
   return DAILY_ROTATION[index];
 }
 
