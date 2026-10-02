@@ -18,7 +18,7 @@ const PADS = [
 ];
 
 export function SequenceGame() {
-  const { phase, activeIndex, wrongPad, round, score, best, isNewBest, start, pressPad } = useSequence();
+  const { phase, activeIndex, wrongPad, round, score, best, isNewBest, start, resume, pressPad } = useSequence();
 
   const [pulseKey, setPulseKey] = useState(0);
   const prevScore = useRef(0);
@@ -53,7 +53,14 @@ export function SequenceGame() {
           </div>
         )}
 
-        {phase !== "idle" && phase !== "result" && (
+        {phase === "paused" && (
+          <section className="mx-auto flex w-full max-w-sm flex-col items-center gap-4 rounded-3xl bg-paper-raised p-7 text-center shadow-card">
+            <p className="text-sm leading-7 text-ink-soft">توقف العرض أثناء إخفاء التطبيق. هنكرر نفس تسلسل الألوان بدون احتساب خطأ.</p>
+            <Button onClick={resume}>إعادة عرض الجولة</Button>
+          </section>
+        )}
+
+        {(phase === "showing" || phase === "input") && (
           <div className="relative mx-auto grid w-full max-w-xs grid-cols-2 gap-3">
             <SynapsePulse pulseKey={pulseKey} />
             {PADS.map((pad) => {

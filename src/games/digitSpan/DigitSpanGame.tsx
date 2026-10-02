@@ -12,7 +12,7 @@ import { useDigitSpan } from "./useDigitSpan";
 const exercise = getExercise("digit-span")!;
 
 export function DigitSpanGame() {
-  const { phase, sequence, revealIndex, userInput, currentLength, score, best, isNewBest, start, inputDigit } =
+  const { phase, sequence, revealIndex, userInput, currentLength, score, best, isNewBest, start, resume, inputDigit } =
     useDigitSpan();
 
   const [pulseKey, setPulseKey] = useState(0);
@@ -50,6 +50,13 @@ export function DigitSpanGame() {
               {revealIndex >= 0 ? sequence[revealIndex] : ""}
             </span>
           </div>
+        )}
+
+        {phase === "paused" && (
+          <section className="mx-auto flex w-full max-w-sm flex-col items-center gap-4 rounded-3xl bg-paper-raised p-7 text-center shadow-card">
+            <p className="text-sm leading-7 text-ink-soft">توقفت الجولة أثناء إخفاء التطبيق. هنكرر نفس الأرقام من البداية بدون احتساب أي خطأ.</p>
+            <Button onClick={resume}>إعادة عرض الجولة</Button>
+          </section>
         )}
 
         {phase === "input" && (
