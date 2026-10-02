@@ -10,18 +10,28 @@ import { recordCompletion } from "../../lib/recordCompletion";
 const exercise = getExercise("reaction-time")!;
 const TOTAL_ROUNDS = 5;
 const EARLY_PENALTY = 500;
+const BREAK_MS = 400;
+const EARLY_CONFIRM_MS = 250;
 
-type Phase = "idle" | "waiting" | "go" | "tooSoon" | "paused" | "result";
+type Phase = "idle" | "waiting" | "go" | "tooSoon" | "between" | "paused" | "result";
 
 export function ReactionTimeGame() {
   const [phase, setPhase] = useState<Phase>("idle");
+  const phaseRef = useRef<Phase>("idle");
+  const updatePhase = (next: Phase) => {
+    phaseRef.current = next;
+    setPhase(next);
+  };
   const [round, setRound] = useState(0);
+  const roundRef = useRef(0);
   const [times, setTimes] = useState<number[]>([]);
+  const timesRef = useRef<number[]>([]);
   const [lastTime, setLastTime] = useState<number | null>(null);
   const [best, setBest] = useState<number | undefined>(undefined);
   const [isNewBest, setIsNewBest] = useState(false);
 
   const startAt = useRef<number>(0);
+  const tooSoonAt = useRef<number>(0);
   const timeout = useRef<ReturnType<typeof setTimeout> | null>(null);
   const finishedRef = useRef(false);
 
@@ -42,82 +52,115 @@ export function ReactionTimeGame() {
   }, [phase]);
 
   useEffect(() => {
-    const pauseHiddenRound = () => {
-      if (!document.hidden || (phase !== "waiting" && phase !== "go")) return;
-      if (timeout.current) clearTimeout(timeout.current);
+    const pauseRound = () => {
+      if (!["waiting", "go", "between", "tooSoon"].includes(phaseRef.current)) return;
+      if (timeout.current !== null) clearTimeout(timeout.current);
       timeout.current = null;
-      setPhase("paused");
+      updatePhase("paused");
     };
-    document.addEventListener("visibilitychange", pauseHiddenRound);
-    return () => document.removeEventListener("visibilitychange", pauseHiddenRound);
-  }, [phase]);
-
-  const scheduleGo = useCallback(() => {
-    if (timeout.current) clearTimeout(timeout.current);
-    setPhase("waiting");
-    const delay = 900 + Math.random() * 2200;
-    timeout.current = setTimeout(() => {
-      startAt.current = performance.now();
-      setPhase("go");
-    }, delay);
+    const onVisibility = () => { if (document.hidden) pauseRound(); };
+    document.addEventListener("visibilitychange", onVisibility);
+    window.addEventListener("pagehide", pauseRound);
+    return () => {
+      document.removeEventListener("visibilitychange", onVisibility);
+      window.removeEventListener("pagehide", pauseRound);
+    };
   }, []);
 
+  const clearRoundTimeout = useCallback(() => {
+    if (timeout.current !== null) clearTimeout(timeout.current);
+    timeout.current = null;
+  }, []);
+
+  const scheduleGo = useCallback(() => {
+    clearRoundTimeout();
+    if (document.hidden || finishedRef.current) {
+      updatePhase("paused");
+      return;
+    }
+    updatePhase("waiting");
+    const delay = 900 + Math.random() * 2200;
+    timeout.current = setTimeout(() => {
+      timeout.current = null;
+      if (phaseRef.current !== "waiting" || finishedRef.current) return;
+      if (document.hidden) {
+        updatePhase("paused");
+        return;
+      }
+      startAt.current = performance.now();
+      updatePhase("go");
+    }, delay);
+  }, [clearRoundTimeout]);
+
   const start = useCallback(() => {
+    clearRoundTimeout();
     finishedRef.current = false;
-    if (timeout.current) clearTimeout(timeout.current);
+    roundRef.current = 0;
+    timesRef.current = [];
     setTimes([]);
     setLastTime(null);
     setRound(0);
     setIsNewBest(false);
     scheduleGo();
-  }, [scheduleGo]);
+  }, [clearRoundTimeout, scheduleGo]);
 
-  const finish = useCallback(
-    (finalTimes: number[]) => {
-      if (finishedRef.current) return;
-      finishedRef.current = true;
-      if (timeout.current) clearTimeout(timeout.current);
-      const avg = Math.round(finalTimes.reduce((a, b) => a + b, 0) / finalTimes.length);
-      const newBest = submitScore("reaction-time", avg, "lower");
-      setIsNewBest(newBest);
-      recordCompletion("reaction-time", avg, { isNewBest: newBest });
-      setLastTime(avg);
-      setPhase("result");
-    },
-    [submitScore],
-  );
+  const finish = useCallback((finalTimes: number[]) => {
+    if (finishedRef.current || finalTimes.length !== TOTAL_ROUNDS) return;
+    finishedRef.current = true;
+    clearRoundTimeout();
+    const avg = Math.round(finalTimes.reduce((a, b) => a + b, 0) / finalTimes.length);
+    const newBest = submitScore("reaction-time", avg, "lower");
+    setIsNewBest(newBest);
+    recordCompletion("reaction-time", avg, { isNewBest: newBest });
+    setLastTime(avg);
+    updatePhase("result");
+  }, [clearRoundTimeout, submitScore]);
 
-  const handleClick = useCallback(() => {
-    if (phase === "waiting") {
-      if (timeout.current) clearTimeout(timeout.current);
-      setPhase("tooSoon");
+  const saveTrial = useCallback((value: number) => {
+    const next = [...timesRef.current, value];
+    timesRef.current = next;
+    setTimes(next);
+    setLastTime(value);
+    const nextRound = roundRef.current + 1;
+    if (nextRound >= TOTAL_ROUNDS) {
+      finish(next);
       return;
     }
-    if (phase === "go") {
-      const elapsed = Math.round(performance.now() - startAt.current);
+    roundRef.current = nextRound;
+    setRound(nextRound);
+    // A dedicated non-interactive transition prevents the same physical
+    // double tap from counting as two rounds.
+    updatePhase("between");
+    clearRoundTimeout();
+    timeout.current = setTimeout(() => {
+      timeout.current = null;
+      if (phaseRef.current === "between") scheduleGo();
+    }, BREAK_MS);
+  }, [clearRoundTimeout, finish, scheduleGo]);
+
+  const handleClick = useCallback(() => {
+    if (document.hidden || finishedRef.current) return;
+    const active = phaseRef.current;
+    if (active === "waiting") {
+      clearRoundTimeout();
+      tooSoonAt.current = performance.now();
+      updatePhase("tooSoon");
+      return;
+    }
+    if (active === "go") {
+      const elapsed = Math.max(0, Math.round(performance.now() - startAt.current));
       play("correct");
-      const next = [...times, elapsed];
-      setTimes(next);
-      setLastTime(elapsed);
-      if (round + 1 >= TOTAL_ROUNDS) {
-        finish(next);
-      } else {
-        setRound(round + 1);
-        scheduleGo();
-      }
+      saveTrial(elapsed);
+      return;
     }
-    if (phase === "tooSoon") {
-      const penalized = [...times, EARLY_PENALTY + 300];
-      setTimes(penalized);
-      if (round + 1 >= TOTAL_ROUNDS) {
-        finish(penalized);
-      } else {
-        setRound(round + 1);
-        scheduleGo();
-      }
+    if (active === "tooSoon") {
+      // Don't interpret a double-click as an immediate confirmation.
+      if (performance.now() - tooSoonAt.current < EARLY_CONFIRM_MS) return;
+      saveTrial(EARLY_PENALTY + 300);
+      return;
     }
-    if (phase === "paused") scheduleGo();
-  }, [phase, times, round, scheduleGo, finish]);
+    if (active === "paused") scheduleGo();
+  }, [clearRoundTimeout, saveTrial, scheduleGo]);
 
   const bg =
     phase === "go"
@@ -126,7 +169,9 @@ export function ReactionTimeGame() {
         ? "bg-coral-500"
         : phase === "tooSoon"
           ? "bg-amber-500"
-          : "bg-teal-900";
+          : phase === "between"
+            ? "bg-teal-800"
+            : "bg-teal-900";
 
   const label =
     phase === "idle"
@@ -137,9 +182,11 @@ export function ReactionTimeGame() {
           ? "اضغط الآن!"
           : phase === "tooSoon"
             ? "بدري! اضغط للمتابعة"
-            : phase === "paused"
-              ? "تابع الجولة"
-              : "";
+            : phase === "between"
+              ? "استعد للجولة التالية..."
+              : phase === "paused"
+                ? "تابع الجولة"
+                : "";
 
   return (
     <div className="min-h-dvh bg-paper">
@@ -163,13 +210,15 @@ export function ReactionTimeGame() {
           </div>
         )}
 
-        {(phase === "waiting" || phase === "go" || phase === "tooSoon" || phase === "paused") && (
+        {(phase === "waiting" || phase === "go" || phase === "tooSoon" || phase === "between" || phase === "paused") && (
           <div className="flex flex-col items-center gap-4">
             <p className="text-sm font-semibold text-ink-soft">
               الجولة {round + 1} من {TOTAL_ROUNDS}
             </p>
             <button
               onClick={handleClick}
+              type="button"
+              disabled={phase === "between"}
               className={`flex aspect-square w-full max-w-xs items-center justify-center rounded-full text-2xl font-bold text-paper shadow-card-hover transition-colors ${bg}`}
             >
               {label}
