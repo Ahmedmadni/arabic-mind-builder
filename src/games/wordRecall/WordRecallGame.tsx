@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { Header } from "../../components/Header";
 import { Button } from "../../components/Button";
 import { ResultCard } from "../../components/ResultCard";
@@ -55,7 +55,7 @@ const WORD_POOL = [
 const LIST_SIZE = 8;
 const MEMORIZE_SECONDS = 20;
 
-type Phase = "idle" | "memorize" | "recall" | "result";
+type Phase = "idle" | "memorize" | "paused" | "recall" | "result";
 
 function shuffle<T>(a: T[]): T[] {
   const arr = [...a];
@@ -76,6 +76,9 @@ function normalize(s: string): string {
 
 export function WordRecallGame() {
   const [phase, setPhase] = useState<Phase>("idle");
+  const phaseRef = useRef<Phase>("idle");
+  const recordedRef = useRef(false);
+  const updatePhase = (next: Phase) => { phaseRef.current = next; setPhase(next); };
   const [words, setWords] = useState<string[]>([]);
   const [answer, setAnswer] = useState("");
   const [score, setScore] = useState(0);
@@ -86,19 +89,40 @@ export function WordRecallGame() {
   const getBest = useBestScores((s) => s.getBest);
 
   useEffect(() => setBest(getBest("word-recall")), [getBest]);
-  const { timeLeft, startTimer } = useDeadlineTimer(MEMORIZE_SECONDS, () => setPhase("recall"));
+  const { timeLeft, startTimer, resumeTimer } = useDeadlineTimer(
+    MEMORIZE_SECONDS,
+    () => { if (phaseRef.current === "memorize") updatePhase("recall"); },
+    { pauseWhenHidden: true },
+  );
+
+  useEffect(() => {
+    const pauseHidden = () => {
+      if (document.hidden && phaseRef.current === "memorize") updatePhase("paused");
+    };
+    document.addEventListener("visibilitychange", pauseHidden);
+    return () => document.removeEventListener("visibilitychange", pauseHidden);
+  }, []);
+
+  const resume = useCallback(() => {
+    if (phaseRef.current !== "paused" || document.hidden) return;
+    updatePhase("memorize");
+    resumeTimer();
+  }, [resumeTimer]);
 
   const start = useCallback(() => {
+    recordedRef.current = false;
     const chosen = shuffle(WORD_POOL).slice(0, LIST_SIZE);
     setWords(chosen);
     setAnswer("");
     setScore(0);
     setIsNewBest(false);
-    setPhase("memorize");
+    updatePhase("memorize");
     startTimer();
   }, [startTimer]);
 
   const submit = useCallback(() => {
+    if (phaseRef.current !== "recall" || recordedRef.current) return;
+    recordedRef.current = true;
     const written = new Set(
       answer
         .split(/[\s,،\n]+/)
@@ -111,7 +135,7 @@ export function WordRecallGame() {
     const newBest = submitScore("word-recall", correct, "higher");
     setIsNewBest(newBest);
     recordCompletion("word-recall", correct, { isNewBest: newBest });
-    setPhase("result");
+    updatePhase("result");
   }, [answer, words, submitScore]);
 
   return (
@@ -153,6 +177,16 @@ export function WordRecallGame() {
               ))}
             </div>
           </div>
+        )}
+
+        {phase === "paused" && (
+          <section className="flex flex-col items-center gap-4 rounded-3xl bg-paper-raised p-7 text-center shadow-card">
+            <p className="text-sm leading-7 text-ink-soft">
+              وقفنا عداد حفظ الكلمات أثناء خروجك من التطبيق. القائمة ما اتغيرتش،
+              والمتبقي {timeLeft} ثانية من وقت الحفظ.
+            </p>
+            <Button onClick={resume}>متابعة الحفظ</Button>
+          </section>
         )}
 
         {phase === "recall" && (
