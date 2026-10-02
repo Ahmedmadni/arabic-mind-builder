@@ -10,6 +10,7 @@ import { useDailyChallenge } from "../store/useDailyChallenge";
 import { useSyncQueue, useSyncStatus } from "../store/useSyncQueue";
 import { getAccountScope, isCurrentScope, type AccountScope } from "./accountStorage";
 import { useProgressAccount } from "./progressAccount";
+import type { LeaderboardResult } from "./leaderboard";
 
 function assertCurrent(scope: AccountScope) {
   if (!scope.userId || !isCurrentScope(scope)) throw new Error("Account changed");
@@ -311,15 +312,29 @@ export function syncProgress(): Promise<void> {
   return task;
 }
 
-export interface LeaderboardRow {
-  user_id: string;
-  sessions_count: number;
-  total_score: number;
-  last_session_at: string;
-}
-
-export async function fetchLeaderboard(): Promise<LeaderboardRow[]> {
-  const { data, error } = await supabase.rpc("get_leaderboard_weekly");
-  if (error) throw error;
-  return (data ?? []) as LeaderboardRow[];
+/** Discard all account IDs/timestamps before passing any rows to UI. */
+export async function fetchLeaderboard(userId: string): Promise<LeaderboardResult> {
+  if (!userId) return { rows: [], compatibilityMode: false };
+  const v2 = await supabase.rpc("get_leaderboard_weekly_v2");
+  if (!v2.error) {
+    return {
+      compatibilityMode: false,
+      rows: (v2.data ?? []).map(({ place, sessions_count, active_days, is_me }) => ({
+        place, sessions_count, active_days, is_me,
+      })),
+    };
+  }
+  // Preserve availability during deployment. No fallback on unexpected errors.
+  if (!["PGRST202", "42883"].includes(v2.error.code ?? "")) throw v2.error;
+  const legacy = await supabase.rpc("get_leaderboard_weekly");
+  if (legacy.error) throw legacy.error;
+  return {
+    compatibilityMode: true,
+    rows: (legacy.data ?? []).map((entry, i) => ({
+      place: i + 1,
+      sessions_count: entry.sessions_count,
+      active_days: 0,
+      is_me: entry.user_id === userId,
+    })),
+  };
 }

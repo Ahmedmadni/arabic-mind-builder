@@ -2,6 +2,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { Header } from "../components/Header";
 import { fetchLeaderboard } from "../lib/cloudSync";
+import { getLeaderboardLabel } from "../lib/leaderboard";
 import { useAuthSession } from "../hooks/useAuthSession";
 
 export const Route = createFileRoute("/leaderboard")({
@@ -21,7 +22,7 @@ function LeaderboardPage() {
   const { data, isLoading, isError, refetch } = useQuery({
     queryKey: ["leaderboard-weekly", user?.id],
     enabled: Boolean(user),
-    queryFn: fetchLeaderboard,
+    queryFn: () => fetchLeaderboard(user!.id),
     staleTime: 60_000,
   });
 
@@ -31,7 +32,16 @@ function LeaderboardPage() {
       <main className="page-x page-bottom-safe mx-auto flex max-w-2xl flex-col gap-4 pt-8">
         <div className="rounded-3xl border border-white/10 bg-white/[0.02] p-5 backdrop-blur-xl">
           <p className="text-sm text-ink-soft">
-            الترتيب مبني على عدد الجلسات المسجّلة خلال الـ 7 أيام الماضية.
+            ترتيب ترفيهي لمتابعة انتظام التدريب خلال آخر 7 أيام، وليس اختبارًا للذكاء أو ترتيبًا تنافسيًا موثّقًا.
+            {data?.compatibilityMode ? (
+              <span className="mt-2 block text-xs leading-6 text-amber-500" role="status">
+                وضع التوافق القديم نشط حتى تحديث قاعدة البيانات؛ الأسماء الظاهرة مستعارة، لكن الواجهة القديمة قد تتيح معرّفات الحسابات ضمن رد الشبكة.
+              </span>
+            ) : (
+              <span className="mt-2 block text-xs leading-6 text-teal-800">
+                نحتسب بحد أقصى 3 جلسات لكل يوم، ونقدّم انتظام أيام التدريب دون كشف معرّفات الحسابات.
+              </span>
+            )}
           </p>
         </div>
 
@@ -49,7 +59,7 @@ function LeaderboardPage() {
               إعادة المحاولة
             </button>
           </div>
-        ) : !data || data.length === 0 ? (
+        ) : !data || data.rows.length === 0 ? (
           <div className="rounded-2xl border border-white/10 bg-white/[0.02] p-8 text-center text-sm text-ink-soft">
             لسه مفيش نتائج هذا الأسبوع. كن أنت أول واحد!
             <div className="mt-4">
@@ -63,12 +73,12 @@ function LeaderboardPage() {
           </div>
         ) : (
           <ol className="flex flex-col gap-2">
-            {data.map((row, i) => {
-              const isMe = user?.id === row.user_id;
-              const medal = i === 0 ? "🥇" : i === 1 ? "🥈" : i === 2 ? "🥉" : `#${i + 1}`;
+            {data.rows.map((row) => {
+              const isMe = row.is_me;
+              const medal = row.place === 1 ? "🥇" : row.place === 2 ? "🥈" : row.place === 3 ? "🥉" : `#${row.place}`;
               return (
                 <li
-                  key={row.user_id}
+                  key={row.place}
                   className={`flex items-center gap-3 rounded-2xl border p-3.5 backdrop-blur-xl ${
                     isMe
                       ? "border-teal-500/50 bg-gradient-to-br from-teal-900/25 to-teal-500/10 shadow-[0_10px_30px_-15px_rgba(80,220,200,0.6)]"
@@ -80,10 +90,10 @@ function LeaderboardPage() {
                   </span>
                   <div className="min-w-0 flex-1">
                     <p className="truncate font-display text-sm font-bold text-teal-900">
-                      {isMe ? "أنت" : `متدرّب ${row.user_id.slice(0, 6)}`}
+                      {getLeaderboardLabel(row)}
                     </p>
                     <p className="text-[11px] text-ink-soft">
-                      آخر جلسة: {new Date(row.last_session_at).toLocaleDateString("ar-EG")}
+                      {data.compatibilityMode ? "جلسات الأسبوع المسجلة" : `${row.active_days} يوم نشط خلال الأسبوع`}
                     </p>
                   </div>
                   <div className="text-left">
