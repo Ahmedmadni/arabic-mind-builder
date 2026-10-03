@@ -58,19 +58,29 @@ export function TrailSwitchGame() {
   }, [stopTick]);
 
   useEffect(() => {
-    const pauseHidden = () => {
-      if (!document.hidden || phaseRef.current !== "playing") return;
+    const pauseGame = () => {
+      if (phaseRef.current !== "playing") return;
+      phaseRef.current = "paused";
       storedMs.current += performance.now() - startAt.current;
       stopTick();
       stopFeedback();
       setWrong(null);
-      updatePhase("paused");
+      setElapsed(Math.round(storedMs.current / 100) / 10);
+      setPhase("paused");
     };
-    document.addEventListener("visibilitychange", pauseHidden);
-    return () => document.removeEventListener("visibilitychange", pauseHidden);
+    const onVisibility = () => {
+      if (document.hidden) pauseGame();
+    };
+    document.addEventListener("visibilitychange", onVisibility);
+    window.addEventListener("pagehide", pauseGame);
+    return () => {
+      document.removeEventListener("visibilitychange", onVisibility);
+      window.removeEventListener("pagehide", pauseGame);
+    };
   }, [stopTick, stopFeedback]);
 
   const start = useCallback(() => {
+    if (document.hidden) return;
     stopTick();
     stopFeedback();
     setLayout(randomTrailPositions());
@@ -90,13 +100,13 @@ export function TrailSwitchGame() {
   }, [startClock, stopTick, stopFeedback]);
 
   const resume = () => {
-    if (phaseRef.current !== "paused") return;
+    if (phaseRef.current !== "paused" || document.hidden) return;
     updatePhase("playing");
     startClock();
   };
 
   const tap = (id: number) => {
-    if (phaseRef.current !== "playing" || completeRef.current) return;
+    if (phaseRef.current !== "playing" || completeRef.current || document.hidden) return;
     if (id !== nextRef.current) {
       mistakesRef.current++;
       setMistakes(mistakesRef.current);

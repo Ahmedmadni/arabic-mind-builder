@@ -9,6 +9,9 @@ on:
       - "capacitor.config.ts"
       - "package.json"
       - "package-lock.json"
+      - "src/**"
+      - "public/**"
+      - "scripts/check-brand-visibility.mjs"
   workflow_dispatch:
     inputs:
       build_type:
