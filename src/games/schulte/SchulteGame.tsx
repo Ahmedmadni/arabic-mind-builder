@@ -31,6 +31,9 @@ export function SchulteGame() {
   const [best, setBest] = useState<number | undefined>(undefined);
   const [isNewBest, setIsNewBest] = useState(false);
 
+  const phaseRef = useRef<Phase>("idle");
+  const nextRef = useRef(1);
+  const finishedRef = useRef(false);
   const startAt = useRef<number>(0);
   const accumulatedMs = useRef(0);
   const tick = useRef<ReturnType<typeof setInterval> | null>(null);
@@ -57,19 +60,31 @@ export function SchulteGame() {
   }, []);
 
   useEffect(() => {
-    const pauseHiddenGame = () => {
-      if (!document.hidden || phase !== "playing") return;
+    const pauseGame = () => {
+      if (phaseRef.current !== "playing") return;
+      phaseRef.current = "paused";
       accumulatedMs.current += performance.now() - startAt.current;
-      if (tick.current) clearInterval(tick.current);
+      if (tick.current !== null) clearInterval(tick.current);
       tick.current = null;
       setElapsed(Math.round(accumulatedMs.current / 100) / 10);
       setPhase("paused");
     };
-    document.addEventListener("visibilitychange", pauseHiddenGame);
-    return () => document.removeEventListener("visibilitychange", pauseHiddenGame);
-  }, [phase]);
+    const onVisibilityChange = () => {
+      if (document.hidden) pauseGame();
+    };
+    document.addEventListener("visibilitychange", onVisibilityChange);
+    window.addEventListener("pagehide", pauseGame);
+    return () => {
+      document.removeEventListener("visibilitychange", onVisibilityChange);
+      window.removeEventListener("pagehide", pauseGame);
+    };
+  }, []);
 
   const start = useCallback(() => {
+    if (document.hidden) return;
+    phaseRef.current = "playing";
+    nextRef.current = 1;
+    finishedRef.current = false;
     setNumbers(shuffled());
     setNext(1);
     setWrong(null);
@@ -82,25 +97,33 @@ export function SchulteGame() {
   }, [startClock]);
 
   const resume = useCallback(() => {
+    if (document.hidden || phaseRef.current !== "paused") return;
+    phaseRef.current = "playing";
     setPhase("playing");
     startClock();
   }, [startClock]);
 
   const handleTap = useCallback(
     (n: number) => {
-      if (phase !== "playing") return;
-      if (n !== next) {
+      if (phaseRef.current !== "playing" || finishedRef.current || document.hidden) return;
+      if (n !== nextRef.current) {
         setWrong(n);
         play("wrong");
         if (wrongTimer.current) clearTimeout(wrongTimer.current);
         wrongTimer.current = setTimeout(() => setWrong(null), 250);
         return;
       }
+      nextRef.current += 1;
       play("tap");
       if (n === TOTAL) {
+        // Switch synchronously before React commits so a double tap cannot
+        // record the final result twice.
+        finishedRef.current = true;
+        phaseRef.current = "result";
         const totalMs = accumulatedMs.current + performance.now() - startAt.current;
         const totalSeconds = Math.round(totalMs / 100) / 10;
-        if (tick.current) clearInterval(tick.current);
+        if (tick.current !== null) clearInterval(tick.current);
+        tick.current = null;
         const newBest = submitScore("schulte", totalSeconds, "lower");
         setIsNewBest(newBest);
         recordCompletion("schulte", totalSeconds, { isNewBest: newBest });
@@ -108,9 +131,9 @@ export function SchulteGame() {
         setPhase("result");
         return;
       }
-      setNext(n + 1);
+      setNext(nextRef.current);
     },
-    [phase, next, submitScore],
+    [submitScore],
   );
 
   const grid = useMemo(() => numbers, [numbers]);
