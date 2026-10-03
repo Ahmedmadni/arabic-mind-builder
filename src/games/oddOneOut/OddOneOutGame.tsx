@@ -43,6 +43,12 @@ export function OddOneOutGame() {
   const [isNewBest, setIsNewBest] = useState(false);
   const [pulseKey, setPulseKey] = useState(0);
 
+  // Refs are updated synchronously: React may batch touch events before rendering.
+  const phaseRef = useRef<Phase>("idle");
+  const scoreRef = useRef(0);
+  const deadlineRef = useRef(0);
+  const responseLockedRef = useRef(false);
+  const generationRef = useRef(0);
   const finishedRef = useRef(false);
   const feedbackTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   useEffect(
@@ -60,7 +66,11 @@ export function OddOneOutGame() {
     (finalScore: number) => {
       if (finishedRef.current) return;
       finishedRef.current = true;
+      phaseRef.current = "result";
+      responseLockedRef.current = true;
+      generationRef.current += 1;
       if (feedbackTimer.current) clearTimeout(feedbackTimer.current);
+      feedbackTimer.current = null;
       const newBest = submitScore("odd-one-out", finalScore, "higher");
       setIsNewBest(newBest);
       recordCompletion("odd-one-out", finalScore, { isNewBest: newBest });
@@ -69,11 +79,18 @@ export function OddOneOutGame() {
     [submitScore],
   );
 
-  const { timeLeft, startTimer } = useDeadlineTimer(ROUND_SECONDS, () => finish(score));
+  const { timeLeft, startTimer } = useDeadlineTimer(ROUND_SECONDS, () => finish(scoreRef.current));
 
   const start = useCallback(() => {
+    if (document.hidden) return;
+    generationRef.current += 1;
     finishedRef.current = false;
+    phaseRef.current = "playing";
+    responseLockedRef.current = false;
+    scoreRef.current = 0;
+    deadlineRef.current = Date.now() + ROUND_SECONDS * 1000;
     if (feedbackTimer.current) clearTimeout(feedbackTimer.current);
+    feedbackTimer.current = null;
     setScore(0);
     setIsNewBest(false);
     setFeedback(null);
@@ -84,23 +101,30 @@ export function OddOneOutGame() {
 
   const handleTap = useCallback(
     (i: number) => {
-      if (phase !== "playing" || feedback) return;
-      if (i === puzzle.oddIndex) {
-        setScore((s) => s + 1);
-        setFeedback("correct");
-        setPulseKey((k) => k + 1);
-        play("correct");
-      } else {
-        setScore((s) => Math.max(0, s - 1));
-        setFeedback("wrong");
-        play("wrong");
+      if (phaseRef.current !== "playing" || finishedRef.current || document.hidden) return;
+      // A throttled timer must never allow post-deadline points.
+      if (Date.now() >= deadlineRef.current) {
+        finish(scoreRef.current);
+        return;
       }
+      if (responseLockedRef.current) return;
+      responseLockedRef.current = true;
+      const correct = i === puzzle.oddIndex;
+      scoreRef.current = Math.max(0, scoreRef.current + (correct ? 1 : -1));
+      setScore(scoreRef.current);
+      setFeedback(correct ? "correct" : "wrong");
+      if (correct) setPulseKey((k) => k + 1);
+      play(correct ? "correct" : "wrong");
+      const generation = generationRef.current;
       feedbackTimer.current = setTimeout(() => {
-        setFeedback(null);
+        if (finishedRef.current || generation !== generationRef.current) return;
         setPuzzle(makePuzzle());
+        setFeedback(null);
+        responseLockedRef.current = false;
+        feedbackTimer.current = null;
       }, 250);
     },
-    [phase, feedback, puzzle],
+    [finish, puzzle.oddIndex],
   );
 
   return (
@@ -141,6 +165,8 @@ export function OddOneOutGame() {
               <button
                 key={i}
                 onClick={() => handleTap(i)}
+                disabled={feedback !== null}
+                aria-label={`الرمز ${i + 1}`}
                 className="flex aspect-square items-center justify-center rounded-2xl bg-teal-50 text-4xl text-teal-900 transition-colors hover:bg-teal-100"
               >
                 {sym}
