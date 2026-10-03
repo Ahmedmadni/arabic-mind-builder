@@ -11,7 +11,7 @@ import { useCardMatch } from "./useCardMatch";
 const exercise = getExercise("card-match")!;
 
 export function CardMatchGame() {
-  const { phase, cards, moves, matchedCount, totalPairs, isResolving, best, isNewBest, start, flipCard } =
+  const { phase, cards, moves, matchedCount, totalPairs, isResolving, best, isNewBest, start, resume, flipCard } =
     useCardMatch();
 
   const [pulseKey, setPulseKey] = useState(0);
@@ -29,7 +29,7 @@ export function CardMatchGame() {
       <Header backTo="/" title={exercise.title} />
 
       <main className="page-x page-bottom-safe mx-auto flex max-w-md flex-col gap-6 pt-8">
-        {phase === "playing" && (
+        {(phase === "playing" || phase === "paused") && (
           <StatsBar level={`${matchedCount}/${totalPairs}`} score={moves} scoreLabel={exercise.scoreLabel} />
         )}
 
@@ -41,6 +41,17 @@ export function CardMatchGame() {
             </p>
             <Button onClick={() => { unlockAudio(); play("start"); start(); }}>ابدأ التمرين</Button>
           </div>
+        )}
+
+        {phase === "paused" && (
+          <section className="mx-auto flex w-full max-w-sm flex-col items-center gap-5 rounded-3xl bg-paper-raised p-7 text-center shadow-card">
+            <h2 className="font-display text-lg font-bold text-teal-900">الجولة متوقفة مؤقتًا</h2>
+            <p className="text-sm leading-7 text-ink-soft">
+              أخفينا البطاقات غير المكتملة عند مغادرة التطبيق. الأزواج التي اكتشفتها محفوظة،
+              والحركات التي نفذتها محتسبة. تقدر تكمل بدون إعادة اللعبة.
+            </p>
+            <Button onClick={resume}>متابعة البطاقات</Button>
+          </section>
         )}
 
         {phase === "playing" && (

@@ -31,6 +31,9 @@ export function SpatialSpanGame() {
   const timers = useRef<ReturnType<typeof setTimeout>[]>([]);
   const sequenceRef = useRef<number[]>([]);
   const inputIndexRef = useRef(0);
+  const completedRef = useRef(0);
+  // A pending next path must survive pagehide during the transition delay.
+  const pendingSequenceRef = useRef<number[] | null>(null);
   const finishedRef = useRef(false);
   const generation = useRef(0);
   const submitScore = useBestScores((s) => s.submitScore);
@@ -53,7 +56,9 @@ export function SpatialSpanGame() {
   useEffect(() => () => clearTimers(), [clearTimers]);
 
   const show = useCallback((nextSequence: number[]) => {
+    if (document.hidden || finishedRef.current) return;
     clearTimers();
+    pendingSequenceRef.current = null;
     const run = generation.current;
     const onMs = spatialDisplayMs(useDifficulty.getState().difficulty);
     inputIndexRef.current = 0;
@@ -76,20 +81,35 @@ export function SpatialSpanGame() {
   }, [clearTimers]);
 
   useEffect(() => {
+    const pause = () => {
+      if (!["showing", "input", "transition"].includes(phaseRef.current)) return;
+      clearTimers();
+      setActive(null);
+      phaseRef.current = "paused";
+      setPhase("paused");
+    };
     const onVisibilityChange = () => {
-      if (document.hidden && (phaseRef.current === "showing" || phaseRef.current === "input" || phaseRef.current === "transition")) {
-        clearTimers();
-        setActive(null);
-        setStatus("paused");
-      }
+      if (document.hidden) pause();
     };
     document.addEventListener("visibilitychange", onVisibilityChange);
-    return () => document.removeEventListener("visibilitychange", onVisibilityChange);
+    window.addEventListener("pagehide", pause);
+    return () => {
+      document.removeEventListener("visibilitychange", onVisibilityChange);
+      window.removeEventListener("pagehide", pause);
+    };
   }, [clearTimers]);
 
+  const resume = useCallback(() => {
+    if (phaseRef.current !== "paused" || document.hidden || finishedRef.current) return;
+    show(pendingSequenceRef.current ?? sequenceRef.current);
+  }, [show]);
+
   const start = useCallback(() => {
+    if (document.hidden) return;
     clearTimers();
     finishedRef.current = false;
+    pendingSequenceRef.current = null;
+    completedRef.current = 0;
     setIsNewBest(false);
     setCompleted(0);
     show(spatialSequence(INITIAL_SPAN));
@@ -107,12 +127,12 @@ export function SpatialSpanGame() {
   }, [clearTimers, submitScore]);
 
   const tap = (index: number) => {
-    if (phaseRef.current !== "input" || finishedRef.current) return;
+    if (phaseRef.current !== "input" || finishedRef.current || document.hidden) return;
     const currentSequence = sequenceRef.current;
     const cursor = inputIndexRef.current;
     if (currentSequence[cursor] !== index) {
       play("wrong");
-      finish(completed);
+      finish(completedRef.current);
       return;
     }
     inputIndexRef.current = cursor + 1;
@@ -121,17 +141,20 @@ export function SpatialSpanGame() {
     if (cursor + 1 !== currentSequence.length) return;
 
     const span = currentSequence.length;
+    completedRef.current = span;
     setCompleted(span);
     play("correct");
     if (span >= MAX_SPAN) {
       finish(span);
       return;
     }
+    const nextSequence = appendSpatialStep(currentSequence);
+    pendingSequenceRef.current = nextSequence;
     setStatus("transition");
     clearTimers();
     const run = generation.current;
     timers.current.push(setTimeout(() => {
-      if (generation.current === run) show(appendSpatialStep(currentSequence));
+      if (generation.current === run && phaseRef.current === "transition") show(nextSequence);
     }, 650));
   };
 
@@ -158,7 +181,7 @@ export function SpatialSpanGame() {
             {phase === "paused" ? (
               <section className="flex flex-col items-center gap-4 rounded-3xl bg-paper-raised p-7 text-center">
                 <p className="text-sm text-ink-soft">هنعيد عرض نفس التسلسل من البداية بدون احتساب خطأ.</p>
-                <Button onClick={() => show(sequenceRef.current)}>متابعة الجولة</Button>
+                <Button onClick={resume}>متابعة الجولة</Button>
               </section>
             ) : (
               <div className="relative mx-auto aspect-square w-full max-w-[420px] overflow-hidden rounded-[2rem] border border-teal-500/25 bg-gradient-to-br from-teal-950 via-teal-900 to-teal-950 shadow-card" aria-label="لوحة مواقع الذاكرة">
