@@ -56,6 +56,12 @@ export function MentalRotationGame() {
   const [best, setBest] = useState<number | undefined>(undefined);
   const [isNewBest, setIsNewBest] = useState(false);
 
+  // Refs are updated synchronously: React may batch touch events before rendering.
+  const phaseRef = useRef<Phase>("idle");
+  const scoreRef = useRef(0);
+  const deadlineRef = useRef(0);
+  const responseLockedRef = useRef(false);
+  const generationRef = useRef(0);
   const finishedRef = useRef(false);
   const feedbackTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   useEffect(
@@ -74,7 +80,11 @@ export function MentalRotationGame() {
     (finalScore: number) => {
       if (finishedRef.current) return;
       finishedRef.current = true;
+      phaseRef.current = "result";
+      responseLockedRef.current = true;
+      generationRef.current += 1;
       if (feedbackTimer.current) clearTimeout(feedbackTimer.current);
+      feedbackTimer.current = null;
       const newBest = submitScore("mental-rotation", finalScore, "higher");
       setIsNewBest(newBest);
       recordCompletion("mental-rotation", finalScore, { isNewBest: newBest });
@@ -83,11 +93,18 @@ export function MentalRotationGame() {
     [submitScore],
   );
 
-  const { timeLeft, startTimer } = useDeadlineTimer(ROUND_SECONDS, () => finish(score));
+  const { timeLeft, startTimer } = useDeadlineTimer(ROUND_SECONDS, () => finish(scoreRef.current));
 
   const start = useCallback(() => {
+    if (document.hidden) return;
+    generationRef.current += 1;
     finishedRef.current = false;
+    phaseRef.current = "playing";
+    responseLockedRef.current = false;
+    scoreRef.current = 0;
+    deadlineRef.current = Date.now() + ROUND_SECONDS * 1000;
     if (feedbackTimer.current) clearTimeout(feedbackTimer.current);
+    feedbackTimer.current = null;
     setScore(0);
     setIsNewBest(false);
     setFlash(null);
@@ -98,23 +115,28 @@ export function MentalRotationGame() {
 
   const answer = useCallback(
     (same: boolean) => {
-      if (phase !== "playing" || flash) return;
-      const correct = same !== puzzle.mirrored;
-      if (correct) {
-        setScore((s) => s + 1);
-        setFlash("correct");
-        play("correct");
-      } else {
-        setScore((s) => Math.max(0, s - 1));
-        setFlash("wrong");
-        play("wrong");
+      if (phaseRef.current !== "playing" || finishedRef.current || document.hidden) return;
+      if (Date.now() >= deadlineRef.current) {
+        finish(scoreRef.current);
+        return;
       }
+      if (responseLockedRef.current) return;
+      responseLockedRef.current = true;
+      const correct = same !== puzzle.mirrored;
+      scoreRef.current = Math.max(0, scoreRef.current + (correct ? 1 : -1));
+      setScore(scoreRef.current);
+      setFlash(correct ? "correct" : "wrong");
+      play(correct ? "correct" : "wrong");
+      const generation = generationRef.current;
       feedbackTimer.current = setTimeout(() => {
-        setFlash(null);
+        if (finishedRef.current || generation !== generationRef.current) return;
         setPuzzle(makePuzzle());
+        setFlash(null);
+        responseLockedRef.current = false;
+        feedbackTimer.current = null;
       }, 300);
     },
-    [phase, flash, puzzle],
+    [finish, puzzle.mirrored],
   );
 
   return (
@@ -163,10 +185,10 @@ export function MentalRotationGame() {
               </div>
             </div>
             <div className="grid grid-cols-2 gap-3">
-              <Button onClick={() => answer(true)} variant="primary">
+              <Button onClick={() => answer(true)} variant="primary" disabled={flash !== null}>
                 نفس الشكل
               </Button>
-              <Button onClick={() => answer(false)} variant="ghost">
+              <Button onClick={() => answer(false)} variant="ghost" disabled={flash !== null}>
                 انعكاس
               </Button>
             </div>
