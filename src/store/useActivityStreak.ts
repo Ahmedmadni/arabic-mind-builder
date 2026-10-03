@@ -2,6 +2,7 @@ import { accountPersistence } from "../lib/accountStorage";
 import { create } from "zustand";
 import { persist } from "zustand/middleware";
 import { isYesterday, todayKey } from "../lib/dailyChallenge";
+import { nonNegativeInt, storedDayKey, storedRecord } from "../lib/persistValidation";
 
 interface ActivityStreakState {
   lastActiveDate: string | null;
@@ -35,6 +36,20 @@ export const useActivityStreak = create<ActivityStreakState>()(
         return { streakBefore: streak, streakAfter: nextStreak, newDay: true };
       },
     }),
-    accountPersistence<ActivityStreakState>("focus-lab-activity-streak"),
+    {
+      ...accountPersistence<ActivityStreakState>("focus-lab-activity-streak"),
+      merge: (persisted, current) => {
+        const source = storedRecord(persisted);
+        const lastActiveDate = storedDayKey(source.lastActiveDate);
+        const streak = lastActiveDate ? nonNegativeInt(source.streak) : 0;
+        return {
+          ...current,
+          lastActiveDate,
+          streak,
+          longestStreak: Math.max(streak, nonNegativeInt(source.longestStreak)),
+          totalActiveDays: nonNegativeInt(source.totalActiveDays),
+        };
+      },
+    },
   ),
 );
