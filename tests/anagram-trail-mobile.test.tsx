@@ -69,7 +69,7 @@ describe("anagram score integrity on Android-style timers", () => {
     act(() => vi.advanceTimersByTime(60000));
     fireEvent.click(screen.getByRole("button", { name: "إعادة التجربة" }));
     expect(screen.getByTestId("score").textContent).toBe("0");
-    expect(screen.getByTestId("final")).toBeFalsy();
+    expect(screen.queryByTestId("final")).toBeNull();
   });
 });
 
