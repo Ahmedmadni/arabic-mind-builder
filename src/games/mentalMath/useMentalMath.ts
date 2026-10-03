@@ -57,6 +57,12 @@ export function useMentalMath() {
   const [isNewBest, setIsNewBest] = useState(false);
 
   const finishedRef = useRef(false);
+  const phaseRef = useRef<MentalMathPhase>("idle");
+  const scoreRef = useRef(0);
+  const inputRef = useRef("");
+  const deadlineRef = useRef(0);
+  const responseLockedRef = useRef(false);
+  const generationRef = useRef(0);
 
   const submitScore = useBestScores((s) => s.submitScore);
   const getBest = useBestScores((s) => s.getBest);
@@ -74,24 +80,34 @@ export function useMentalMath() {
     };
   }, []);
 
-  const finish = useCallback(
-    (finalScore: number) => {
-      if (finishedRef.current) return;
-      finishedRef.current = true;
-      if (feedbackTimeout.current) clearTimeout(feedbackTimeout.current);
-      const newBest = submitScore("mental-math", finalScore, "higher");
-      setIsNewBest(newBest);
-      recordCompletion("mental-math", finalScore, { isNewBest: newBest });
-      setPhase("result");
-    },
-    [submitScore],
-  );
+  const finish = useCallback(() => {
+    if (finishedRef.current) return;
+    finishedRef.current = true;
+    phaseRef.current = "result";
+    responseLockedRef.current = true;
+    generationRef.current += 1;
+    if (feedbackTimeout.current !== null) clearTimeout(feedbackTimeout.current);
+    feedbackTimeout.current = null;
+    const finalScore = scoreRef.current;
+    const newBest = submitScore("mental-math", finalScore, "higher");
+    setIsNewBest(newBest);
+    recordCompletion("mental-math", finalScore, { isNewBest: newBest });
+    setPhase("result");
+  }, [submitScore]);
 
-  const { timeLeft, startTimer } = useDeadlineTimer(ROUND_SECONDS, () => finish(score));
+  const { timeLeft, startTimer } = useDeadlineTimer(ROUND_SECONDS, finish);
 
   const start = useCallback(() => {
+    if (document.hidden) return;
+    generationRef.current += 1;
     finishedRef.current = false;
-    if (feedbackTimeout.current) clearTimeout(feedbackTimeout.current);
+    phaseRef.current = "playing";
+    responseLockedRef.current = false;
+    scoreRef.current = 0;
+    inputRef.current = "";
+    deadlineRef.current = Date.now() + ROUND_SECONDS * 1000;
+    if (feedbackTimeout.current !== null) clearTimeout(feedbackTimeout.current);
+    feedbackTimeout.current = null;
     const recent = useHistory.getState().getRecent("mental-math");
     tierRef.current = getMentalMathTier(recent);
     setScore(0);
@@ -103,31 +119,53 @@ export function useMentalMath() {
     startTimer();
   }, [startTimer]);
 
-  const inputDigit = useCallback(
-    (digit: number) => {
-      if (phase !== "playing" || feedback) return;
-      setInput((prev) => (prev.length >= MAX_ANSWER_DIGITS ? prev : prev + String(digit)));
-    },
-    [phase, feedback],
-  );
+  const inputDigit = useCallback((digit: number) => {
+    if (phaseRef.current !== "playing" || responseLockedRef.current || document.hidden) return;
+    if (!Number.isInteger(digit) || digit < 0 || digit > 9) return;
+    if (Date.now() >= deadlineRef.current) {
+      finish();
+      return;
+    }
+    if (inputRef.current.length >= MAX_ANSWER_DIGITS) return;
+    inputRef.current += String(digit);
+    setInput(inputRef.current);
+  }, [finish]);
 
   const backspace = useCallback(() => {
-    if (phase !== "playing" || feedback) return;
-    setInput((prev) => prev.slice(0, -1));
-  }, [phase, feedback]);
+    if (phaseRef.current !== "playing" || responseLockedRef.current || document.hidden) return;
+    if (Date.now() >= deadlineRef.current) {
+      finish();
+      return;
+    }
+    inputRef.current = inputRef.current.slice(0, -1);
+    setInput(inputRef.current);
+  }, [finish]);
 
   const submit = useCallback(() => {
-    if (phase !== "playing" || feedback || input === "") return;
-    const correct = Number(input) === problem.answer;
+    if (phaseRef.current !== "playing" || finishedRef.current || document.hidden) return;
+    if (Date.now() >= deadlineRef.current) {
+      finish();
+      return;
+    }
+    if (responseLockedRef.current || inputRef.current === "") return;
+    responseLockedRef.current = true;
+    const correct = Number(inputRef.current) === problem.answer;
+    if (correct) {
+      scoreRef.current += 1;
+      setScore(scoreRef.current);
+    }
     setFeedback(correct ? "correct" : "wrong");
-    if (correct) setScore((s) => s + 1);
-
+    const generation = generationRef.current;
     feedbackTimeout.current = setTimeout(() => {
-      setFeedback(null);
+      if (finishedRef.current || generation !== generationRef.current) return;
+      inputRef.current = "";
       setInput("");
       setProblem(generateProblem(tierRef.current));
+      setFeedback(null);
+      responseLockedRef.current = false;
+      feedbackTimeout.current = null;
     }, 500);
-  }, [phase, feedback, input, problem]);
+  }, [finish, problem.answer]);
 
   return {
     phase,
