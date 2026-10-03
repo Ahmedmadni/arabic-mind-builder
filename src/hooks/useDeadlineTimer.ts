@@ -80,11 +80,17 @@ export function useDeadlineTimer(
       if (pauseWhenHidden && document.hidden) pauseTimer();
       else sync();
     };
+    // Android WebView may fire pagehide before document.hidden is updated.
+    const onPageHide = () => {
+      if (pauseWhenHidden) pauseTimer();
+    };
     document.addEventListener("visibilitychange", handleVisibility);
     window.addEventListener("pageshow", handleVisibility);
+    window.addEventListener("pagehide", onPageHide);
     return () => {
       document.removeEventListener("visibilitychange", handleVisibility);
       window.removeEventListener("pageshow", handleVisibility);
+      window.removeEventListener("pagehide", onPageHide);
       clearScheduledTick();
     };
   }, [clearScheduledTick, sync, pauseTimer, pauseWhenHidden]);

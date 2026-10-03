@@ -96,11 +96,18 @@ export function WordRecallGame() {
   );
 
   useEffect(() => {
-    const pauseHidden = () => {
-      if (document.hidden && phaseRef.current === "memorize") updatePhase("paused");
+    const pauseMemorize = () => {
+      if (phaseRef.current === "memorize") updatePhase("paused");
     };
-    document.addEventListener("visibilitychange", pauseHidden);
-    return () => document.removeEventListener("visibilitychange", pauseHidden);
+    const onVisibility = () => {
+      if (document.hidden) pauseMemorize();
+    };
+    document.addEventListener("visibilitychange", onVisibility);
+    window.addEventListener("pagehide", pauseMemorize);
+    return () => {
+      document.removeEventListener("visibilitychange", onVisibility);
+      window.removeEventListener("pagehide", pauseMemorize);
+    };
   }, []);
 
   const resume = useCallback(() => {
@@ -110,6 +117,7 @@ export function WordRecallGame() {
   }, [resumeTimer]);
 
   const start = useCallback(() => {
+    if (document.hidden) return;
     recordedRef.current = false;
     const chosen = shuffle(WORD_POOL).slice(0, LIST_SIZE);
     setWords(chosen);
