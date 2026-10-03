@@ -2,7 +2,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { useBestScores } from "../../store/useBestScores";
 import { recordCompletion } from "../../lib/recordCompletion";
 
-export type CardMatchPhase = "idle" | "playing" | "result";
+export type CardMatchPhase = "idle" | "playing" | "paused" | "result";
 
 const SYMBOLS = ["🧠", "⭐", "🔷", "🍀", "🎯", "🌙", "🔔", "🧩"];
 const MISMATCH_DELAY_MS = 800;
@@ -42,6 +42,7 @@ export function useCardMatch() {
   const movesRef = useRef(0);
   const matchedRef = useRef(0);
   const completedRef = useRef(false);
+  const recordedRef = useRef(false);
   const generationRef = useRef(0);
   const timeouts = useRef<ReturnType<typeof setTimeout>[]>([]);
 
@@ -59,7 +60,60 @@ export function useCardMatch() {
     setPhase(next);
   };
 
+  const finish = useCallback(() => {
+    if (
+      recordedRef.current || !completedRef.current ||
+      matchedRef.current !== SYMBOLS.length ||
+      phaseRef.current !== "playing" || document.hidden
+    ) return;
+    recordedRef.current = true;
+    const finalMoves = movesRef.current;
+    const newBest = submitScore("card-match", finalMoves, "lower");
+    setIsNewBest(newBest);
+    recordCompletion("card-match", finalMoves, { isNewBest: newBest });
+    updatePhase("result");
+  }, [submitScore]);
+
+  const pause = useCallback(() => {
+    if (phaseRef.current !== "playing") return;
+    generationRef.current += 1;
+    clearTimers();
+    // Do not reveal unmatched cards to users while the WebView is hidden.
+    // A move already committed still counts toward the score.
+    const concealed = cardsRef.current.map((card) =>
+      card.matched ? card : { ...card, flipped: false },
+    );
+    cardsRef.current = concealed;
+    setCards(concealed);
+    selectedRef.current = [];
+    resolvingRef.current = false;
+    setIsResolving(false);
+    phaseRef.current = "paused";
+    setPhase("paused");
+  }, [clearTimers]);
+
+  useEffect(() => {
+    const onVisibilityChange = () => {
+      if (document.hidden) pause();
+    };
+    document.addEventListener("visibilitychange", onVisibilityChange);
+    window.addEventListener("pagehide", pause);
+    return () => {
+      document.removeEventListener("visibilitychange", onVisibilityChange);
+      window.removeEventListener("pagehide", pause);
+    };
+  }, [pause]);
+
+  const resume = useCallback(() => {
+    if (phaseRef.current !== "paused" || document.hidden) return;
+    updatePhase("playing");
+    // If the last pair was solved just before pagehide, a cancelled result
+    // animation must not permanently strand a completed game.
+    if (completedRef.current) finish();
+  }, [finish]);
+
   const start = useCallback(() => {
+    if (document.hidden) return;
     generationRef.current += 1;
     clearTimers();
     const deck = shuffledDeck();
@@ -69,6 +123,7 @@ export function useCardMatch() {
     movesRef.current = 0;
     matchedRef.current = 0;
     completedRef.current = false;
+    recordedRef.current = false;
     setCards(deck);
     setMoves(0);
     setMatchedCount(0);
@@ -127,17 +182,17 @@ export function useCardMatch() {
       // Schedule once from the final resolved pair, not an effect that can
       // run repeatedly during StrictMode re-renders.
       completedRef.current = true;
-      const finalMoves = movesRef.current;
       timeouts.current.push(setTimeout(() => {
         if (generation !== generationRef.current || phaseRef.current !== "playing") return;
-        const newBest = submitScore("card-match", finalMoves, "lower");
-        setIsNewBest(newBest);
-        recordCompletion("card-match", finalMoves, { isNewBest: newBest });
-        updatePhase("result");
+        if (document.hidden) {
+          pause();
+          return;
+        }
+        finish();
       }, COMPLETION_DELAY_MS));
     }, match ? MATCH_DELAY_MS : MISMATCH_DELAY_MS);
     timeouts.current.push(timer);
-  }, [submitScore]);
+  }, [finish, pause]);
 
   return {
     phase,
@@ -149,6 +204,7 @@ export function useCardMatch() {
     best,
     isNewBest,
     start,
+    resume,
     flipCard,
   };
 }
