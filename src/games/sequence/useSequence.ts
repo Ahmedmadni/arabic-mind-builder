@@ -19,6 +19,10 @@ export function useSequence() {
   const [phase, setPhase] = useState<SequencePhase>("idle");
   const phaseRef = useRef<SequencePhase>("idle");
   const currentSequence = useRef<number[]>([]);
+  // React can batch multiple touch/keypad events before a render.
+  // Keep authoritative progress in refs so no input is lost or repeated.
+  const inputRef = useRef<number[]>([]);
+  const completedRef = useRef(0);
   const recorded = useRef(false);
   const setStatus = (next: SequencePhase) => { phaseRef.current = next; setPhase(next); };
   const [sequence, setSequence] = useState<number[]>([]);
@@ -43,6 +47,7 @@ export function useSequence() {
     currentSequence.current = seq;
     setStatus("showing");
     setActiveIndex(-1);
+    inputRef.current = [];
     setUserInput([]);
 
     seq.forEach((padIndex, i) => {
@@ -57,14 +62,21 @@ export function useSequence() {
   }, [clearTimers]);
 
   useEffect(() => {
-    const pauseOnHide = () => {
-      if (!document.hidden || !["showing", "input"].includes(phaseRef.current)) return;
+    const pauseGame = () => {
+      if (!["showing", "input"].includes(phaseRef.current)) return;
       clearTimers();
       setActiveIndex(-1);
       setStatus("paused");
     };
-    document.addEventListener("visibilitychange", pauseOnHide);
-    return () => document.removeEventListener("visibilitychange", pauseOnHide);
+    const onVisibility = () => {
+      if (document.hidden) pauseGame();
+    };
+    document.addEventListener("visibilitychange", onVisibility);
+    window.addEventListener("pagehide", pauseGame);
+    return () => {
+      document.removeEventListener("visibilitychange", onVisibility);
+      window.removeEventListener("pagehide", pauseGame);
+    };
   }, [clearTimers]);
 
   const resume = useCallback(() => {
@@ -73,8 +85,11 @@ export function useSequence() {
   }, [playSequence]);
 
   const start = useCallback(() => {
+    if (document.hidden) return;
     clearTimers();
     recorded.current = false;
+    inputRef.current = [];
+    completedRef.current = 0;
     setWrongPad(null);
     setBestCompleted(0);
     setIsNewBest(false);
@@ -101,32 +116,36 @@ export function useSequence() {
 
   const pressPad = useCallback(
     (padIndex: number) => {
-      if (phaseRef.current !== "input" || recorded.current) return;
-      const nextIndex = userInput.length;
-      const expected = sequence[nextIndex];
-
-      if (padIndex !== expected) {
+      if (phaseRef.current !== "input" || recorded.current || document.hidden) return;
+      if (!Number.isInteger(padIndex) || padIndex < 0 || padIndex >= PAD_COLORS) return;
+      const active = currentSequence.current;
+      const nextIndex = inputRef.current.length;
+      if (nextIndex >= active.length) return;
+      if (padIndex !== active[nextIndex]) {
         setWrongPad(padIndex);
-        finish(bestCompleted);
+        finish(completedRef.current);
         timeouts.current.push(setTimeout(() => setWrongPad(null), 400));
         return;
       }
 
-      const nextInput = [...userInput, padIndex];
+      const nextInput = [...inputRef.current, padIndex];
+      inputRef.current = nextInput;
       setUserInput(nextInput);
 
-      if (nextInput.length === sequence.length) {
+      if (nextInput.length === active.length) {
         setStatus("showing");
-        const completedLength = sequence.length;
+        const completedLength = active.length;
+        completedRef.current = completedLength;
         setBestCompleted(completedLength);
-        const nextSeq = [...sequence, randomStep()];
+        const nextSeq = [...active, randomStep()];
         currentSequence.current = nextSeq;
         setSequence(nextSeq);
+        inputRef.current = [];
         setUserInput([]);
         timeouts.current.push(setTimeout(() => playSequence(nextSeq), NEXT_ROUND_DELAY_MS));
       }
     },
-    [phase, userInput, sequence, bestCompleted, finish, playSequence],
+    [finish, playSequence],
   );
 
   return {

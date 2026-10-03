@@ -18,6 +18,10 @@ export function useDigitSpan() {
   const [phase, setPhase] = useState<DigitSpanPhase>("idle");
   const phaseRef = useRef<DigitSpanPhase>("idle");
   const currentSequence = useRef<number[]>([]);
+  // React can batch multiple touch/keypad events before a render.
+  // Keep authoritative progress in refs so no input is lost or repeated.
+  const inputRef = useRef<number[]>([]);
+  const completedRef = useRef(0);
   const recorded = useRef(false);
   const setStatus = (next: DigitSpanPhase) => { phaseRef.current = next; setPhase(next); };
   const [sequence, setSequence] = useState<number[]>([]);
@@ -42,6 +46,7 @@ export function useDigitSpan() {
     currentSequence.current = seq;
     setStatus("showing");
     setRevealIndex(-1);
+    inputRef.current = [];
     setUserInput([]);
 
     seq.forEach((_, i) => {
@@ -60,14 +65,21 @@ export function useDigitSpan() {
   }, [clearTimers]);
 
   useEffect(() => {
-    const pauseOnHide = () => {
-      if (!document.hidden || !["showing", "input"].includes(phaseRef.current)) return;
+    const pauseGame = () => {
+      if (!["showing", "input"].includes(phaseRef.current)) return;
       clearTimers();
       setRevealIndex(-1);
       setStatus("paused");
     };
-    document.addEventListener("visibilitychange", pauseOnHide);
-    return () => document.removeEventListener("visibilitychange", pauseOnHide);
+    const onVisibility = () => {
+      if (document.hidden) pauseGame();
+    };
+    document.addEventListener("visibilitychange", onVisibility);
+    window.addEventListener("pagehide", pauseGame);
+    return () => {
+      document.removeEventListener("visibilitychange", onVisibility);
+      window.removeEventListener("pagehide", pauseGame);
+    };
   }, [clearTimers]);
 
   const resume = useCallback(() => {
@@ -76,8 +88,11 @@ export function useDigitSpan() {
   }, [playSequence]);
 
   const start = useCallback(() => {
+    if (document.hidden) return;
     clearTimers();
     recorded.current = false;
+    inputRef.current = [];
+    completedRef.current = 0;
     const recent = useHistory.getState().getRecent("digit-span");
     const startLength = getDigitSpanStartLength(recent, START_LENGTH);
     setCurrentLength(startLength);
@@ -104,32 +119,36 @@ export function useDigitSpan() {
 
   const inputDigit = useCallback(
     (digit: number) => {
-      if (phaseRef.current !== "input" || recorded.current) return;
-      const nextIndex = userInput.length;
-      const expected = sequence[nextIndex];
-
-      if (digit !== expected) {
-        finish(bestCompleted);
+      if (phaseRef.current !== "input" || recorded.current || document.hidden) return;
+      if (!Number.isInteger(digit) || digit < 0 || digit > 9) return;
+      const active = currentSequence.current;
+      const nextIndex = inputRef.current.length;
+      if (nextIndex >= active.length) return;
+      if (digit !== active[nextIndex]) {
+        finish(completedRef.current);
         return;
       }
 
-      const nextInput = [...userInput, digit];
+      const nextInput = [...inputRef.current, digit];
+      inputRef.current = nextInput;
       setUserInput(nextInput);
 
-      if (nextInput.length === sequence.length) {
+      if (nextInput.length === active.length) {
         setStatus("showing");
-        const completedLength = sequence.length;
+        const completedLength = active.length;
+        completedRef.current = completedLength;
         setBestCompleted(completedLength);
-        const nextLength = currentLength + 1;
+        const nextLength = completedLength + 1;
         setCurrentLength(nextLength);
         const nextSeq = randomSequence(nextLength);
         currentSequence.current = nextSeq;
         setSequence(nextSeq);
+        inputRef.current = [];
         setUserInput([]);
         timeouts.current.push(setTimeout(() => playSequence(nextSeq), 500));
       }
     },
-    [phase, userInput, sequence, bestCompleted, currentLength, finish, playSequence],
+    [finish, playSequence],
   );
 
   return {
