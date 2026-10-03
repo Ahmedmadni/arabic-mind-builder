@@ -23,6 +23,10 @@ export function AnagramGame() {
   const [best, setBest] = useState<number | undefined>(undefined);
   const [isNewBest, setIsNewBest] = useState(false);
 
+  const phaseRef = useRef<Phase>("idle");
+  const scoreRef = useRef(0);
+  const deadlineRef = useRef(0);
+  const generationRef = useRef(0);
   const finishedRef = useRef(false);
   const answerLocked = useRef(false);
   const feedbackTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -39,11 +43,15 @@ export function AnagramGame() {
   useEffect(() => setBest(getBest("anagram")), [getBest]);
 
   const finish = useCallback(
-    (finalScore: number) => {
+    () => {
       if (finishedRef.current) return;
       finishedRef.current = true;
+      phaseRef.current = "result";
+      generationRef.current += 1;
       answerLocked.current = true;
-      if (feedbackTimer.current) clearTimeout(feedbackTimer.current);
+      if (feedbackTimer.current !== null) clearTimeout(feedbackTimer.current);
+      feedbackTimer.current = null;
+      const finalScore = scoreRef.current;
       const newBest = submitScore("anagram", finalScore, "higher");
       setIsNewBest(newBest);
       recordCompletion("anagram", finalScore, { isNewBest: newBest });
@@ -52,12 +60,18 @@ export function AnagramGame() {
     [submitScore],
   );
 
-  const { timeLeft, startTimer } = useDeadlineTimer(ROUND_SECONDS, () => finish(score));
+  const { timeLeft, startTimer } = useDeadlineTimer(ROUND_SECONDS, finish);
 
   const start = useCallback(() => {
+    if (document.hidden) return;
+    generationRef.current += 1;
+    phaseRef.current = "playing";
     finishedRef.current = false;
     answerLocked.current = false;
-    if (feedbackTimer.current) clearTimeout(feedbackTimer.current);
+    scoreRef.current = 0;
+    deadlineRef.current = Date.now() + ROUND_SECONDS * 1000;
+    if (feedbackTimer.current !== null) clearTimeout(feedbackTimer.current);
+    feedbackTimer.current = null;
     setScore(0);
     setIsNewBest(false);
     setFlash(null);
@@ -68,24 +82,29 @@ export function AnagramGame() {
 
   const pick = useCallback(
     (option: string, idx: number) => {
-      if (phase !== "playing" || flash || answerLocked.current || finishedRef.current) return;
+      if (phaseRef.current !== "playing" || finishedRef.current || document.hidden) return;
+      // Input can race an expired browser timer while Android is backgrounded.
+      if (Date.now() >= deadlineRef.current) {
+        finish();
+        return;
+      }
+      if (answerLocked.current) return;
       answerLocked.current = true;
       const correct = option === puzzle.target;
-      if (correct) {
-        setScore((s) => s + 1);
-        play("correct");
-      } else {
-        setScore((s) => Math.max(0, s - 1));
-        play("wrong");
-      }
+      scoreRef.current = Math.max(0, scoreRef.current + (correct ? 1 : -1));
+      setScore(scoreRef.current);
+      play(correct ? "correct" : "wrong");
       setFlash({ idx, correct });
+      const generation = generationRef.current;
       feedbackTimer.current = setTimeout(() => {
-        setFlash(null);
+        if (finishedRef.current || generationRef.current !== generation) return;
         setPuzzle((previous) => makeAnagramPuzzle(previous.target));
+        setFlash(null);
         answerLocked.current = false;
+        feedbackTimer.current = null;
       }, 350);
     },
-    [phase, flash, puzzle],
+    [finish, puzzle.target],
   );
 
   const scrambledDisplay = useMemo(() => puzzle.scrambled.join(" · "), [puzzle.scrambled]);
@@ -132,6 +151,7 @@ export function AnagramGame() {
                   <button
                     key={opt + i}
                     onClick={() => pick(opt, i)}
+                    disabled={flash !== null}
                     className={`rounded-2xl bg-paper-raised px-5 py-4 font-display text-xl font-bold text-teal-900 shadow-card transition-transform hover:scale-[1.01] active:scale-[0.99] ${
                       isFlash
                         ? flash!.correct

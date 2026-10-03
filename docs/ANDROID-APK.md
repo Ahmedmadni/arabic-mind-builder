@@ -1,7 +1,7 @@
 # Brainy — Android APK build and delivery
 
 ## Build status and important limitations
-The Android Capacitor 8 project is already present in `android/`. GitHub Actions workflow `Build Android APK` compiles and uploads **an installable debug-signed APK**, package/signature validation, build metadata and SHA-256 checksums after Android source changes. The artifact persists for 30 days. It also builds a signed **APK and AAB together** when a manually dispatched release has a securely configured signing key.
+The Android CI workflow also runs automatically when `src/**`, `public/**` and the visual branding validator change, ensuring that application fixes are followed by a new, auditable debug APK even though the current SSR-based Android shell still loads its site remotely. The Android Capacitor 8 project is already present in `android/`. GitHub Actions workflow `Build Android APK` compiles and uploads **an installable debug-signed APK**, package/signature validation, build metadata and SHA-256 checksums after Android source changes. The artifact persists for 30 days. It also builds a signed **APK and AAB together** when a manually dispatched release has a securely configured signing key.
 
 CI increments `versionCode` and `versionName` as `1.0.<workflow run number>`; release keys must stay consistent for app upgrades. **Debug APKs built on separate ephemeral runners normally have different debug signing keys**, so installing one debug artifact over another may fail; uninstall the old debug build (this removes local app data) or use a stable signing identity for release testing.
 
