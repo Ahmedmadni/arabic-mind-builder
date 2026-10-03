@@ -80,7 +80,7 @@ describe("safe recovery of persisted account progress", () => {
       { score: 2, timestamp },
       { id: "server-id", score: 3, timestamp: timestamp + 1 },
     ]);
-    expect(useHistory.getState().history["reaction-time"]).toEqual([]);
+    expect(useHistory.getState().history["reaction-time"]).toBeUndefined();
     expect(typeof useHistory.getState().recordSession).toBe("function");
     useHistory.getState().recordSession("mental-math", 4, "new", timestamp + 2);
     expect(useHistory.getState().getRecent("mental-math").at(-1)?.id).toBe("new");
