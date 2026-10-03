@@ -1,12 +1,25 @@
 import { accountPersistence } from "../lib/accountStorage";
 import { create } from "zustand";
 import { persist } from "zustand/middleware";
-import type { ExerciseId, ScoreDirection } from "../lib/exercises";
+import { getExercise, type ExerciseId, type ScoreDirection } from "../lib/exercises";
+import { storedRecord } from "../lib/persistValidation";
 
 interface BestScoresState {
   bestScores: Partial<Record<ExerciseId, number>>;
   submitScore: (id: ExerciseId, score: number, direction: ScoreDirection) => boolean;
   getBest: (id: ExerciseId) => number | undefined;
+}
+
+/** Keep finite scores with known exercise IDs; malformed saved values must not crash getBest. */
+export function normalizeBestScores(raw: unknown): Partial<Record<ExerciseId, number>> {
+  const result: Partial<Record<ExerciseId, number>> = {};
+  for (const [id, value] of Object.entries(storedRecord(raw))) {
+    const exercise = getExercise(id);
+    if (exercise && typeof value === "number" && Number.isFinite(value)) {
+      result[exercise.id] = value;
+    }
+  }
+  return result;
 }
 
 export const useBestScores = create<BestScoresState>()(
@@ -24,6 +37,12 @@ export const useBestScores = create<BestScoresState>()(
       },
       getBest: (id) => get().bestScores[id],
     }),
-    accountPersistence<BestScoresState>("focus-lab-best-scores"),
+    {
+      ...accountPersistence<BestScoresState>("focus-lab-best-scores"),
+      merge: (persisted, current) => ({
+        ...current,
+        bestScores: normalizeBestScores(storedRecord(persisted).bestScores),
+      }),
+    },
   ),
 );

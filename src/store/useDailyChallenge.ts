@@ -3,6 +3,7 @@ import { create } from "zustand";
 import { persist } from "zustand/middleware";
 import type { ExerciseId } from "../lib/exercises";
 import { isYesterday, todayKey } from "../lib/dailyChallenge";
+import { nonNegativeInt, storedDayKey, storedRecord } from "../lib/persistValidation";
 
 interface DailyChallengeState {
   lastCompletedDate: string | null;
@@ -28,6 +29,20 @@ export const useDailyChallenge = create<DailyChallengeState>()(
       },
       setReminderEnabled: (enabled) => set({ reminderEnabled: enabled }),
     }),
-    accountPersistence<DailyChallengeState>("focus-lab-daily-challenge"),
+    {
+      ...accountPersistence<DailyChallengeState>("focus-lab-daily-challenge"),
+      merge: (persisted, current) => {
+        const source = storedRecord(persisted);
+        const lastCompletedDate = storedDayKey(source.lastCompletedDate);
+        return {
+          ...current,
+          lastCompletedDate,
+          streak: lastCompletedDate ? nonNegativeInt(source.streak) : 0,
+          reminderEnabled: typeof source.reminderEnabled === "boolean"
+            ? source.reminderEnabled
+            : false,
+        };
+      },
+    },
   ),
 );
