@@ -1,4 +1,4 @@
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { syncProgress } from "../lib/cloudSync";
 import { useSyncQueue, useSyncStatus } from "../store/useSyncQueue";
 import { useStorageHealth } from "../lib/accountStorage";
@@ -7,24 +7,42 @@ export function ProgressSync() {
   const phase = useSyncStatus((s) => s.phase);
   const pending = useSyncQueue((s) => s.pending.length);
   const storageFailed = useStorageHealth((s) => s.failed);
+  // True during SSR to avoid a hydration mismatch; checked against the device
+  // immediately after mount and on connectivity events.
+  const [online, setOnline] = useState(true);
 
   useEffect(() => {
-    const sync = () => {
+    const syncIfUsable = () => {
+      if (document.hidden || !navigator.onLine) return;
       void syncProgress();
     };
-    sync();
-    window.addEventListener("online", sync);
-    window.addEventListener("focus", sync);
+    const onReconnect = () => {
+      setOnline(true);
+      syncIfUsable();
+    };
+    const onDisconnect = () => setOnline(false);
+    const onVisible = () => {
+      if (!document.hidden) syncIfUsable();
+    };
+    setOnline(navigator.onLine);
+    syncIfUsable();
+    window.addEventListener("online", onReconnect);
+    window.addEventListener("offline", onDisconnect);
+    window.addEventListener("focus", onVisible);
+    window.addEventListener("pageshow", onVisible);
+    document.addEventListener("visibilitychange", onVisible);
     const timer = window.setInterval(() => {
       if (
-        navigator.onLine &&
-        (useSyncStatus.getState().phase === "error" || useSyncQueue.getState().pending.length)
-      )
-        sync();
+        !document.hidden && navigator.onLine &&
+        (useSyncStatus.getState().phase === "error" || useSyncQueue.getState().pending.length > 0)
+      ) syncIfUsable();
     }, 30000);
     return () => {
-      window.removeEventListener("online", sync);
-      window.removeEventListener("focus", sync);
+      window.removeEventListener("online", onReconnect);
+      window.removeEventListener("offline", onDisconnect);
+      window.removeEventListener("focus", onVisible);
+      window.removeEventListener("pageshow", onVisible);
+      document.removeEventListener("visibilitychange", onVisible);
       window.clearInterval(timer);
     };
   }, []);
@@ -47,13 +65,19 @@ export function ProgressSync() {
       className="page-x mx-auto flex max-w-4xl flex-wrap items-center gap-3 py-3 text-xs text-ink-soft"
     >
       <span>
-        {phase === "error"
+        {!online
           ? pending > 0
-            ? "نتائجك محفوظة على هذا الجهاز. تعذّرت المزامنة وسنعيد المحاولة."
-            : "تعذّر جلب آخر تقدمك. يمكنك المتابعة بالبيانات المحفوظة على هذا الجهاز."
-          : `جارٍ مزامنة ${pending} جلسة…`}
+            ? `أنت غير متصل بالإنترنت. ${pending} جلسة في انتظار المزامنة عند عودة الاتصال.`
+            : "أنت غير متصل بالإنترنت. سنحاول جلب تقدمك عند عودة الاتصال."
+          : phase === "error"
+            ? pending > 0
+              ? "نتائجك محفوظة على هذا الجهاز. تعذّرت المزامنة وسنعيد المحاولة."
+              : "تعذّر جلب آخر تقدمك. يمكنك المتابعة بالبيانات المحفوظة على هذا الجهاز."
+            : phase === "syncing"
+              ? `جارٍ مزامنة ${pending} جلسة…`
+              : `${pending} جلسة في انتظار المزامنة.`}
       </span>
-      {phase === "error" && (
+      {online && phase === "error" && (
         <button
           type="button"
           className="rounded-lg border border-teal-500/30 px-3 py-2 text-teal-800"
