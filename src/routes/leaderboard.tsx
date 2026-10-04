@@ -2,7 +2,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { Header } from "../components/Header";
 import { fetchLeaderboard } from "../lib/cloudSync";
-import { getLeaderboardLabel } from "../lib/leaderboard";
+import { getLeaderboardLabel, formatActiveDays } from "../lib/leaderboard";
 import { useAuthSession } from "../hooks/useAuthSession";
 
 export const Route = createFileRoute("/leaderboard")({
@@ -87,7 +87,7 @@ function LeaderboardPage() {
                       {getLeaderboardLabel(row)}
                     </p>
                     <p className="text-[11px] text-ink-soft">
-                      `${row.active_days} يوم نشط خلال الأسبوع`
+                      {formatActiveDays(row.active_days)}
                     </p>
                   </div>
                   <div className="text-left">

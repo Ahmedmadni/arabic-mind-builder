@@ -51,11 +51,14 @@ export interface AchievementContext {
 
 export function evaluateAchievements(ctx: AchievementContext): AchievementId[] {
   const unlocked: AchievementId[] = [];
-  const totalSessions = Object.values(ctx.history).reduce(
-    (sum, arr) => sum + (arr?.length ?? 0),
-    0,
-  );
-  const distinctExercises = Object.keys(ctx.history).length;
+  // Recovery can leave known exercise keys with empty arrays. These are not
+  // completed games and must not trigger session/exploration achievements.
+  const played = EXERCISES.map(({ id }) => (ctx.history[id] ?? []).filter(
+    (record) => record && Number.isFinite(record.score) &&
+      Number.isFinite(record.timestamp) && record.timestamp > 0,
+  ));
+  const totalSessions = played.reduce((sum, records) => sum + records.length, 0);
+  const distinctExercises = played.filter((records) => records.length > 0).length;
 
   if (totalSessions >= 1) unlocked.push("first-step");
   if (distinctExercises >= 5) unlocked.push("explorer-5");
@@ -73,9 +76,16 @@ export function evaluateAchievements(ctx: AchievementContext): AchievementId[] {
   const todayStart = new Date();
   todayStart.setHours(0, 0, 0, 0);
   const todayStartMs = todayStart.getTime();
-  const distinctToday = new Set<string>();
-  for (const [id, records] of Object.entries(ctx.history)) {
-    if (records?.some((r) => r.timestamp >= todayStartMs)) distinctToday.add(id);
+  const tomorrow = new Date(todayStart);
+  tomorrow.setDate(tomorrow.getDate() + 1);
+  const nextDayMs = tomorrow.getTime();
+  const distinctToday = new Set<ExerciseId>();
+  for (const exercise of EXERCISES) {
+    if ((ctx.history[exercise.id] ?? []).some(
+      (record) => record && Number.isFinite(record.score) &&
+        Number.isFinite(record.timestamp) &&
+        record.timestamp >= todayStartMs && record.timestamp < nextDayMs,
+    )) distinctToday.add(exercise.id);
   }
   if (distinctToday.size >= 3) unlocked.push("focused-day-3");
 
