@@ -1,17 +1,16 @@
+import { CURRENT_BUILD_VERSION, isNewBuildAvailable } from "../lib/buildVersion";
 import { useEffect, useState } from "react";
 
 /**
- * يكتشف توفّر نسخة جديدة من التطبيق عبر مقارنة ETag/Last-Modified
- * لملف index.html كل فترة، ويعرض شريطًا يطلب إعادة التحميل لمسح الكاش القديم.
- *
- * لا يعتمد على service worker نشط (المشروع يستخدم kill-switch فقط)،
- * ويعمل بأمان حتى لو رفض السيرفر HEAD (fallback إلى GET no-store).
+ * Checks the static build fingerprint rather than a dynamically generated
+ * HTML ETag, which might change on each SSR request without new frontend code.
+ * Unavailable or invalid version responses never trigger an update banner.
  */
 export function UpdatePrompt() {
   const [updateReady, setUpdateReady] = useState(false);
 
   useEffect(() => {
-    if (typeof window === "undefined") return;
+    if (typeof window === "undefined" || !CURRENT_BUILD_VERSION) return;
     // تجاهل بيئة المعاينة داخل Lovable
     const host = window.location.hostname;
     if (
@@ -24,32 +23,21 @@ export function UpdatePrompt() {
     }
 
     let cancelled = false;
-    let currentTag: string | null = null;
-
-    const fetchTag = async (): Promise<string | null> => {
-      try {
-        const url = `/?_uv=${Date.now()}`;
-        let res = await fetch(url, { method: "HEAD", cache: "no-store" });
-        if (!res.ok) {
-          res = await fetch(url, { method: "GET", cache: "no-store" });
-        }
-        const etag = res.headers.get("etag");
-        const lastMod = res.headers.get("last-modified");
-        return etag || lastMod || null;
-      } catch {
-        return null;
-      }
-    };
 
     const check = async () => {
-      const tag = await fetchTag();
-      if (cancelled || !tag) return;
-      if (currentTag === null) {
-        currentTag = tag;
-        return;
-      }
-      if (tag !== currentTag) {
-        setUpdateReady(true);
+      if (document.hidden) return;
+      try {
+        const res = await fetch(`/brainy-build.json?_uv=${Date.now()}`, {
+          cache: "no-store",
+          headers: { Accept: "application/json" },
+        });
+        if (!res.ok) return;
+        const payload: unknown = await res.json();
+        if (!cancelled && isNewBuildAvailable(CURRENT_BUILD_VERSION, payload)) {
+          setUpdateReady(true);
+        }
+      } catch {
+        // Offline, transient server failures and non-JSON errors are not releases.
       }
     };
 
