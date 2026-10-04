@@ -79,7 +79,7 @@ describe("account sync across Android WebView lifecycle", () => {
     useSyncQueue.setState({ pending: [] });
     act(() => vi.advanceTimersByTime(30000));
     expect(mocks.syncProgress).toHaveBeenCalledTimes(2);
-    useSyncStatus.setState({ phase: "error" });
+    act(() => useSyncStatus.setState({ phase: "error" }));
     act(() => vi.advanceTimersByTime(30000));
     expect(mocks.syncProgress).toHaveBeenCalledTimes(3);
     fireEvent.click(screen.getByRole("button", { name: "إعادة المحاولة" }));
