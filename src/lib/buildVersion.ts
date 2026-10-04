@@ -1,6 +1,7 @@
-/** Supplied by Vite at build time; unit tests or isolated imports can omit it. */
-export const CURRENT_BUILD_VERSION =
-  typeof __BRAINY_BUILD_VERSION__ === "string" ? __BRAINY_BUILD_VERSION__ : "";
+import { GENERATED_BUILD_VERSION } from "./generatedBuildId";
+
+/** Generated during Vite build; the checked-in placeholder stays empty for tests. */
+export const CURRENT_BUILD_VERSION = GENERATED_BUILD_VERSION;
 
 const VALID_BUILD_VERSION = /^[a-f0-9]{16}$/;
 
