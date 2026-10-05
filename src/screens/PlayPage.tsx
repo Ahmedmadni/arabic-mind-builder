@@ -16,6 +16,8 @@ import { MentalRotationGame } from "../games/mentalRotation/MentalRotationGame";
 import { AnagramGame } from "../games/anagram/AnagramGame";
 import { SpatialSpanGame } from "../games/spatialSpan/SpatialSpanGame";
 import { TrailSwitchGame } from "../games/trailSwitch/TrailSwitchGame";
+import { PatternRecallGame } from "../games/patternRecall/PatternRecallGame";
+import { SymbolCodeGame } from "../games/symbolCode/SymbolCodeGame";
 
 const GAME_COMPONENTS = {
   "digit-span": DigitSpanGame,
@@ -33,6 +35,8 @@ const GAME_COMPONENTS = {
   anagram: AnagramGame,
   "spatial-span": SpatialSpanGame,
   "trail-switch": TrailSwitchGame,
+  "pattern-recall": PatternRecallGame,
+  "symbol-code": SymbolCodeGame,
 } as const;
 
 export function PlayPage() {
