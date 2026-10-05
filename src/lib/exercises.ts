@@ -13,7 +13,9 @@ export type ExerciseId =
   | "mental-rotation"
   | "anagram"
   | "spatial-span"
-  | "trail-switch";
+  | "trail-switch"
+  | "pattern-recall"
+  | "symbol-code";
 
 export type ScoreDirection = "higher" | "lower";
 
@@ -41,7 +43,9 @@ export interface ExerciseMeta {
     | "rotation"
     | "anagram"
     | "spatial"
-    | "trail";
+    | "trail"
+    | "pattern"
+    | "symbol";
 }
 
 export const EXERCISES: ExerciseMeta[] = [
@@ -209,6 +213,28 @@ export const EXERCISES: ExerciseMeta[] = [
     scoreDirection: "lower",
     tip: "مستوحى من مهام تبديل القواعد مثل Trail Making. قارن وقت إكمال المسار وعدد أخطائك بمحاولاتك السابقة.",
     icon: "trail",
+  },
+  {
+    id: "pattern-recall",
+    title: "ذاكرة النمط",
+    category: "الذاكرة البصرية",
+    description: "احفظ مواقع المربعات المضيئة ثم أعد اختيارها بعد اختفائها، والنمط يكبر مع كل نجاح.",
+    scoreLabel: "أكبر نمط",
+    scoreUnit: "خانة",
+    scoreDirection: "higher",
+    tip: "يعتمد التمرين على تذكّر توزيع بصري لحظي بدل ترتيب زمني. ركّز على شكل المجموعة ككل بدل حفظ كل خانة منفردة.",
+    icon: "pattern",
+  },
+  {
+    id: "symbol-code",
+    title: "شفرة الرموز",
+    category: "سرعة المعالجة والانتباه",
+    description: "طابق كل رمز بالرقم المرتبط به من جدول الشفرة بأكبر سرعة ودقة.",
+    scoreLabel: "إجابات صحيحة",
+    scoreUnit: "نقطة",
+    scoreDirection: "higher",
+    tip: "التمرين يجمع بين البحث البصري والربط بين رمز ورقم تحت ضغط الوقت. حافظ على الدقة قبل محاولة زيادة السرعة.",
+    icon: "symbol",
   },
 ];
 
