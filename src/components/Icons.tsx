@@ -196,6 +196,29 @@ export function IconRules(props: IconProps) {
   );
 }
 
+export function IconCount(props: IconProps) {
+  return (
+    <svg {...base} stroke="currentColor" {...props}>
+      <circle cx="6" cy="7" r="1.4" />
+      <circle cx="12" cy="5" r="1.4" />
+      <circle cx="18" cy="8" r="1.4" />
+      <circle cx="8" cy="14" r="1.4" />
+      <circle cx="15" cy="16" r="1.4" />
+      <path d="M4 20h16" />
+    </svg>
+  );
+}
+
+export function IconReverse(props: IconProps) {
+  return (
+    <svg {...base} stroke="currentColor" {...props}>
+      <path d="M5 7h12M8 4 5 7l3 3" />
+      <path d="M19 17H7M16 14l3 3-3 3" />
+      <path d="M10 11h4" strokeDasharray="0.1 2.4" />
+    </svg>
+  );
+}
+
 export const EXERCISE_ICONS = {
   digits: IconDigits,
   sequence: IconSequence,
@@ -215,6 +238,8 @@ export const EXERCISE_ICONS = {
   pattern: IconPattern,
   symbol: IconSymbol,
   rules: IconRules,
+  count: IconCount,
+  reverse: IconReverse,
 };
 
 
