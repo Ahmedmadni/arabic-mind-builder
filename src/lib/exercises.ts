@@ -20,7 +20,8 @@ export type ExerciseId =
   | "rapid-count"
   | "reverse-span"
   | "object-tracking"
-  | "planning-tower";
+  | "planning-tower"
+  | "rule-discovery";
 
 export type ScoreDirection = "higher" | "lower";
 
@@ -55,7 +56,8 @@ export interface ExerciseMeta {
     | "count"
     | "reverse"
     | "tracking"
-    | "tower";
+    | "tower"
+    | "logic";
 }
 
 export const EXERCISES: ExerciseMeta[] = [
@@ -300,6 +302,17 @@ export const EXERCISES: ExerciseMeta[] = [
     scoreDirection: "lower",
     tip: "حاول تخطط لعدة خطوات قبل كل حركة. النتيجة تقيس كفاءة حلك لهذا اللغز فقط، وليست مقياسًا عامًا للقدرات.",
     icon: "tower",
+  },
+  {
+    id: "rule-discovery",
+    title: "اكتشف القاعدة",
+    category: "الاستدلال المنطقي",
+    description: "اكتشف القاعدة التي تربط تسلسل الأرقام واختر العنصر التالي من بين أربع إجابات.",
+    scoreLabel: "إجابات صحيحة",
+    scoreUnit: "نقطة",
+    scoreDirection: "higher",
+    tip: "ابحث أولًا عن الفرق بين كل رقم واللي بعده، ثم جرّب المضاعفة أو نمطًا متبادلًا. النتيجة تعكس أداءك في هذا النوع من الألغاز فقط.",
+    icon: "logic",
   },
 ];
 
