@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { EXERCISES } from "../src/lib/exercises";
+import { EXERCISES, type ExerciseId } from "../src/lib/exercises";
 import {
   EXERCISE_DOMAIN,
   countByDomain,
@@ -34,7 +34,7 @@ describe("exercise library organization", () => {
   });
 
   it("filters played and unplayed exercises from history-derived ids", () => {
-    const played = new Set(["digit-span", "planning-tower"] as const);
+    const played = new Set<ExerciseId>(["digit-span", "planning-tower"]);
     const playedList = filterExercises(EXERCISES, { status: "played", playedIds: played });
     const unplayedList = filterExercises(EXERCISES, { status: "unplayed", playedIds: played });
 
@@ -50,7 +50,7 @@ describe("exercise library organization", () => {
         domain,
         status: "unplayed",
         query: "",
-        playedIds: new Set(["digit-span"]),
+        playedIds: new Set<ExerciseId>(["digit-span"]),
       });
       expect(result.every((x) => EXERCISE_DOMAIN[x.id] === domain && x.id !== "digit-span")).toBe(true);
     }
