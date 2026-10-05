@@ -18,6 +18,7 @@ import { SpatialSpanGame } from "../games/spatialSpan/SpatialSpanGame";
 import { TrailSwitchGame } from "../games/trailSwitch/TrailSwitchGame";
 import { PatternRecallGame } from "../games/patternRecall/PatternRecallGame";
 import { SymbolCodeGame } from "../games/symbolCode/SymbolCodeGame";
+import { RuleSwitchGame } from "../games/ruleSwitch/RuleSwitchGame";
 
 const GAME_COMPONENTS = {
   "digit-span": DigitSpanGame,
@@ -37,6 +38,7 @@ const GAME_COMPONENTS = {
   "trail-switch": TrailSwitchGame,
   "pattern-recall": PatternRecallGame,
   "symbol-code": SymbolCodeGame,
+  "rule-switch": RuleSwitchGame,
 } as const;
 
 export function PlayPage() {

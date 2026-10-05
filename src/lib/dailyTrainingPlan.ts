@@ -22,6 +22,7 @@ const GROUP: Record<ExerciseId, TrainingGroup> = {
   "trail-switch": "flexibility",
   "pattern-recall": "memory",
   "symbol-code": "attention",
+  "rule-switch": "flexibility",
 };
 
 export interface TrainingStep {
