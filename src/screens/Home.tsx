@@ -41,8 +41,7 @@ export function Home() {
               درّب عقلك. طوّر تركيزك.
             </h1>
             <p className="max-w-xl text-base leading-relaxed text-ink-soft">
-              {EXERCISES.length} تمرينًا قصيرًا لتدريب الذاكرة والانتباه وسرعة الاستجابة.
-              ابدأ بتمرين اليوم، وتابع تقدّمك مقارنة بنتائجك السابقة.
+              {EXERCISES.length} تمرينًا قصيرًا للذاكرة والانتباه والسرعة والمرونة والاستدلال.\n              ابدأ بتمرين اليوم، أو ابحث في المكتبة حسب المهارة اللي عايز تتدرّب عليها.
             </p>
 
             <div className="mt-2 flex flex-wrap items-center justify-center gap-3">
@@ -102,7 +101,7 @@ export function Home() {
         <section id="exercises" className="pt-2" aria-label="التمارين المعرفية">
           <div className="mb-5 flex items-center justify-between">
             <h2 className="font-display text-lg font-bold text-teal-900">التمارين</h2>
-            <span className="text-xs text-ink-soft">{EXERCISES.length} تمرينًا · اسحب أفقيًا</span>
+            <span className="text-xs text-ink-soft">مختارات متنوعة · اسحب أفقيًا</span>
           </div>
           <ExerciseRail />
         </section>
