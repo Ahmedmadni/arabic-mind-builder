@@ -23,6 +23,7 @@ import { RapidCountGame } from "../games/rapidCount/RapidCountGame";
 import { ReverseSpanGame } from "../games/reverseSpan/ReverseSpanGame";
 import { ObjectTrackingGame } from "../games/objectTracking/ObjectTrackingGame";
 import { PlanningTowerGame } from "../games/planningTower/PlanningTowerGame";
+import { RuleDiscoveryGame } from "../games/ruleDiscovery/RuleDiscoveryGame";
 
 const GAME_COMPONENTS = {
   "digit-span": DigitSpanGame,
@@ -47,6 +48,7 @@ const GAME_COMPONENTS = {
   "reverse-span": ReverseSpanGame,
   "object-tracking": ObjectTrackingGame,
   "planning-tower": PlanningTowerGame,
+  "rule-discovery": RuleDiscoveryGame,
 } as const;
 
 export function PlayPage() {
