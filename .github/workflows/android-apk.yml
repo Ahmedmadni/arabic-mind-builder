@@ -34,6 +34,7 @@ jobs:
       BRAINY_VERSION_CODE: ${{ github.run_number }}
       BRAINY_VERSION_NAME: 1.0.${{ github.run_number }}
       BRAINY_APP_URL: ${{ vars.BRAINY_APP_URL }}
+      VITE_BRAINY_AUTH_REDIRECT_URL: ${{ vars.VITE_BRAINY_AUTH_REDIRECT_URL }}
       BRAINY_RELEASE: ${{ github.event_name == 'workflow_dispatch' && inputs.build_type == 'release' }}
     steps:
       - uses: actions/checkout@v4
@@ -56,6 +57,9 @@ jobs:
         run: npm ci
       - name: Verify visible Brainy branding
         run: node scripts/check-brand-visibility.mjs
+      - name: Validate production release origins
+        if: ${{ github.event_name == 'workflow_dispatch' && inputs.build_type == 'release' }}
+        run: node scripts/validate-android-release-env.mjs
       - name: Build and verify web project
         run: npm run build
       - name: Validate Android fallback assets
