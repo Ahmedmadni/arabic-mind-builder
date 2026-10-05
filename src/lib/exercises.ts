@@ -16,7 +16,9 @@ export type ExerciseId =
   | "trail-switch"
   | "pattern-recall"
   | "symbol-code"
-  | "rule-switch";
+  | "rule-switch"
+  | "rapid-count"
+  | "reverse-span";
 
 export type ScoreDirection = "higher" | "lower";
 
@@ -47,7 +49,9 @@ export interface ExerciseMeta {
     | "trail"
     | "pattern"
     | "symbol"
-    | "rules";
+    | "rules"
+    | "count"
+    | "reverse";
 }
 
 export const EXERCISES: ExerciseMeta[] = [
@@ -248,6 +252,28 @@ export const EXERCISES: ExerciseMeta[] = [
     scoreDirection: "higher",
     tip: "التحدي هنا ليس في معرفة اللون أو الشكل، بل في تبديل قاعدة الاستجابة بدون الاستمرار تلقائيًا على القاعدة السابقة.",
     icon: "rules",
+  },
+  {
+    id: "rapid-count",
+    title: "العد السريع",
+    category: "سرعة المعالجة والإدراك العددي",
+    description: "شاهد مجموعة نقاط لوقت قصير ثم اختر عددها الصحيح قبل الانتقال للجولة التالية.",
+    scoreLabel: "إجابات صحيحة",
+    scoreUnit: "نقطة",
+    scoreDirection: "higher",
+    tip: "حاول تقدير المجموعة بصريًا بدل عد كل نقطة واحدةً واحدة، خصوصًا عندما يكون وقت العرض قصيرًا.",
+    icon: "count",
+  },
+  {
+    id: "reverse-span",
+    title: "الذاكرة العكسية",
+    category: "الذاكرة العاملة",
+    description: "احفظ سلسلة الأرقام ثم أدخلها بالعكس. كل نجاح يضيف رقمًا جديدًا إلى السلسلة.",
+    scoreLabel: "أطول سلسلة عكسية",
+    scoreUnit: "رقم",
+    scoreDirection: "higher",
+    tip: "التمرين يضيف خطوة معالجة إلى الحفظ: لا يكفي تذكر الأرقام، بل تحتاج إعادة ترتيبها ذهنيًا قبل الاستجابة.",
+    icon: "reverse",
   },
 ];
 
