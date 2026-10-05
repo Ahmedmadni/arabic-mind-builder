@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { lovable } from "@/integrations/lovable";
 import { useAuthSession } from "../hooks/useAuthSession";
+import { resolveAuthRedirect } from "@/lib/authRedirect";
 
 export const Route = createFileRoute("/auth")({
   component: AuthPage,
@@ -30,6 +31,11 @@ function AuthPage() {
     if (session) void navigate({ to: "/", replace: true });
   }, [session, navigate]);
 
+  const authRedirect = resolveAuthRedirect(
+    import.meta.env.VITE_BRAINY_AUTH_REDIRECT_URL,
+    window.location.origin,
+  );
+
   async function submit(e: React.FormEvent) {
     e.preventDefault();
     setErr(null);
@@ -40,7 +46,7 @@ function AuthPage() {
         const { error } = await supabase.auth.signUp({
           email,
           password,
-          options: { emailRedirectTo: window.location.origin },
+          options: { emailRedirectTo: authRedirect },
         });
         if (error) throw error;
         setInfo("تم إنشاء الحساب — إذا طُلب تأكيد البريد، افحص بريدك.");
@@ -61,7 +67,7 @@ function AuthPage() {
     setBusy(true);
     try {
       const res = await lovable.auth.signInWithOAuth(provider, {
-        redirect_uri: window.location.origin,
+        redirect_uri: authRedirect,
       });
       if (res.error) throw res.error instanceof Error ? res.error : new Error(String(res.error));
     } catch (e: unknown) {
