@@ -25,7 +25,8 @@ export function Progress() {
   const unlocked = useAchievements((s) => s.unlocked);
 
   const totalSessions = Object.values(history).reduce((sum, arr) => sum + (arr?.length ?? 0), 0);
-  const totalSkills = Object.keys(history).length;
+  const playedExercises = EXERCISES.filter((exercise) => (history[exercise.id]?.length ?? 0) > 0);
+  const totalSkills = playedExercises.length;
   const level = Math.max(1, Math.floor(totalSessions / 5) + 1);
   const unlockedCount = Object.keys(unlocked).length;
 
@@ -53,7 +54,7 @@ export function Progress() {
             { label: "تحدي اليوم", value: `${dailyStreak} يوم`, hint: "تمرين اليوم متتالي" },
             { label: "الشارات", value: `${unlockedCount}/${ACHIEVEMENTS.length}`, hint: "إنجازات مفتوحة" },
             { label: "التمارين", value: totalSessions, hint: "إجمالي المحاولات" },
-            { label: "المهارات", value: `${totalSkills}/${EXERCISES.length}`, hint: "مهارات نشطة" },
+            { label: "تمارين نشطة", value: `${totalSkills}/${EXERCISES.length}`, hint: "لعبتها مرة على الأقل" },
           ].map((s) => (
             <div key={s.label} className="rounded-2xl border border-white/10 bg-white/[0.03] p-4 backdrop-blur-xl">
               <p className="text-[11px] font-semibold uppercase tracking-widest text-ink-soft">{s.label}</p>
@@ -115,7 +116,35 @@ export function Progress() {
         </div>
 
         {/* Per-exercise trend */}
-        {EXERCISES.map((exercise) => {
+        <div className="flex items-end justify-between gap-4">
+          <div>
+            <h2 className="font-display text-lg font-bold text-teal-900">تقدّمك في التمارين</h2>
+            <p className="mt-1 text-xs text-ink-soft">
+              بنعرض هنا التمارين اللي لعبتها فعلًا بدل ما نزحم الصفحة بتمارين لسه ما بدأتش فيها.
+            </p>
+          </div>
+          <Link
+            to="/exercises"
+            className="shrink-0 rounded-xl border border-teal-500/25 bg-teal-500/10 px-3 py-2 text-xs font-bold text-teal-800 transition-colors hover:bg-teal-500/15"
+          >
+            كل التمارين ←
+          </Link>
+        </div>
+
+        {playedExercises.length === 0 && (
+          <section className="rounded-3xl border border-white/10 bg-white/[0.025] px-5 py-9 text-center">
+            <p className="font-display text-lg font-bold text-teal-900">ابدأ أول تمرين عشان يظهر تقدمك هنا</p>
+            <p className="mt-2 text-sm text-ink-soft">بعد أول محاولتين لأي تمرين هيبدأ منحنى التقدم يظهر تلقائيًا.</p>
+            <Link
+              to="/exercises"
+              className="mt-4 inline-flex min-h-11 items-center justify-center rounded-2xl bg-teal-500 px-5 py-3 text-sm font-bold text-teal-950"
+            >
+              استكشف التمارين
+            </Link>
+          </section>
+        )}
+
+        {playedExercises.map((exercise) => {
           const records = history[exercise.id] ?? [];
           const Icon = EXERCISE_ICONS[exercise.icon];
 
