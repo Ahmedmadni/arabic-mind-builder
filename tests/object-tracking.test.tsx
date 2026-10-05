@@ -9,7 +9,7 @@ import { useDifficulty } from "../src/store/useDifficulty";
 vi.mock("../src/lib/recordCompletion", () => ({ recordCompletion: vi.fn() }));
 vi.mock("../src/lib/neuralAudio", () => ({ play: vi.fn(), unlockAudio: vi.fn() }));
 vi.mock("../src/components/Header", () => ({ Header: () => null }));
-vi.mock("../src/components/StatsBar", () => ({ StatsBar: () => null }));
+vi.mock("../src/components/StatsBar", () => ({ StatsBar: ({ level, score }: { level: string; score: number }) => <output>round {level} points {score}</output> }));
 vi.mock("../src/components/ResultCard", () => ({
   ResultCard: ({ score }: { score: number }) => <output role="status">النتيجة {score}</output>,
 }));
@@ -85,7 +85,7 @@ describe("object tracking game lifecycle", () => {
     finishMotion();
     chooseTargets();
     act(() => vi.advanceTimersByTime(1200));
-    expect(screen.getByText(/3 \/ 5/)).toBeTruthy();
+    expect(screen.getByText("round 3 / 5 points 4")).toBeTruthy();
     expect(recordCompletion).not.toHaveBeenCalled();
   });
 });
