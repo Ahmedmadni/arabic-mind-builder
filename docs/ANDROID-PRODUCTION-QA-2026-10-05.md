@@ -49,8 +49,9 @@ For every device, test on Wi-Fi and mobile data where possible.
 
 A Play release is blocked until all of the following are true:
 1. Owned production HTTPS origin is configured as `BRAINY_APP_URL`.
-2. Release signing secrets are configured and a signed AAB is generated.
-3. Play App Signing is enabled and the upload key is backed up securely.
-4. Google and Apple OAuth return flows pass on real Android devices.
-5. The latest deployed web/client fingerprint is verified.
-6. The database grant audit passes and the legacy leaderboard RPC is revoked only after old-client usage is no longer required.
+2. `VITE_BRAINY_AUTH_REDIRECT_URL` is configured to the same owned HTTPS origin; release CI now fails closed if either origin is missing, builder-hosted, malformed, or mismatched.
+3. Release signing secrets are configured and a signed AAB is generated.
+4. Play App Signing is enabled and the upload key is backed up securely.
+5. Google and Apple OAuth return flows pass on real Android devices.
+6. The latest deployed web/client fingerprint is verified.
+7. The database grant audit passes and the legacy leaderboard RPC is revoked only after old-client usage is no longer required.
