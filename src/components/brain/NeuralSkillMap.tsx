@@ -43,10 +43,8 @@ export function NeuralSkillMap({ history, bestScores }: NeuralSkillMapProps) {
       const attempts = (history[exercise.id] ?? []).length;
       const hasBest = bestScores[exercise.id] !== undefined;
       const strength = Math.min(1, attempts / 8 + (hasBest ? 0.1 : 0));
-      const localAngle = angle +
-        ((exerciseIndex - (exercises.length - 1) / 2) * Math.PI) /
-          Math.max(6, exercises.length * 2.2);
-      const localRadius = 26 + (exerciseIndex % 2) * 12;
+      const localAngle = angle + (exerciseIndex / Math.max(1, exercises.length)) * Math.PI * 2;
+      const localRadius = exercises.length >= 6 ? 34 : 30;
       return {
         id: exercise.id,
         title: exercise.title,
