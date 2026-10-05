@@ -71,7 +71,6 @@ export function PlanningTowerGame() {
     setIsNewBest(newBest);
     recordCompletion("planning-tower", finalMoves, { isNewBest: newBest });
     setPhase("result");
-    play("complete");
   }, [clearInvalid, submitScore]);
 
   const choosePeg = (peg: PegIndex) => {
