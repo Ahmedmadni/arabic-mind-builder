@@ -12,7 +12,9 @@ vi.mock("../src/components/StatsBar", () => ({
   StatsBar: ({ score }: { score: number }) => <output>moves {score}</output>,
 }));
 vi.mock("../src/components/ResultCard", () => ({
-  ResultCard: ({ score }: { score: number }) => <output role="status">result {score}</output>,
+  ResultCard: ({ score, onRetry }: { score: number; onRetry: () => void }) => (
+    <div><output role="status">result {score}</output><button onClick={onRetry}>حاول تاني</button></div>
+  ),
 }));
 
 beforeEach(() => {
