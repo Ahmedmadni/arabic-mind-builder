@@ -18,7 +18,8 @@ export type ExerciseId =
   | "symbol-code"
   | "rule-switch"
   | "rapid-count"
-  | "reverse-span";
+  | "reverse-span"
+  | "object-tracking";
 
 export type ScoreDirection = "higher" | "lower";
 
@@ -51,7 +52,8 @@ export interface ExerciseMeta {
     | "symbol"
     | "rules"
     | "count"
-    | "reverse";
+    | "reverse"
+    | "tracking";
 }
 
 export const EXERCISES: ExerciseMeta[] = [
@@ -274,6 +276,17 @@ export const EXERCISES: ExerciseMeta[] = [
     scoreDirection: "higher",
     tip: "التمرين يضيف خطوة معالجة إلى الحفظ: لا يكفي تذكر الأرقام، بل تحتاج إعادة ترتيبها ذهنيًا قبل الاستجابة.",
     icon: "reverse",
+  },
+  {
+    id: "object-tracking",
+    title: "تتبّع الكرات",
+    category: "الانتباه البصري المستمر",
+    description: "تذكّر كرتين مضيئتين وتابعهما بين ست كرات تتحرك على اللوحة، ثم حدد موضعيهما بعد توقف الحركة.",
+    scoreLabel: "أهداف صحيحة",
+    scoreUnit: "نقطة",
+    scoreDirection: "higher",
+    tip: "التمرين يختبر تتبع أهداف بصرية تتحرك بين مشتتات متشابهة. حاول إبقاء انتباهك على الكرتين بدل الاعتماد على شكل ثابت.",
+    icon: "tracking",
   },
 ];
 
