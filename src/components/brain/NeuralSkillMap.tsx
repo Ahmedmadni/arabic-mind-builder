@@ -1,4 +1,9 @@
 import { EXERCISES } from "../../lib/exercises";
+import {
+  EXERCISE_DOMAIN,
+  EXERCISE_DOMAIN_LABELS,
+  type ExerciseDomain,
+} from "../../lib/exerciseLibrary";
 import type { SessionRecord } from "../../store/useHistory";
 
 interface NeuralSkillMapProps {
@@ -6,91 +11,168 @@ interface NeuralSkillMapProps {
   bestScores: Partial<Record<string, number>>;
 }
 
+const DOMAINS: ExerciseDomain[] = [
+  "memory",
+  "attention",
+  "speed",
+  "flexibility",
+  "reasoning",
+];
+
 /**
- * Radial constellation of the available cognitive exercises.
- * Node brightness = strength (based on attempts + best score presence).
+ * Scalable constellation grouped by broad training domains.
+ * Individual exercises stay discoverable through SVG <title> tooltips while
+ * visible text is limited to five domain labels, avoiding overlap as the
+ * exercise catalog grows.
  */
 export function NeuralSkillMap({ history, bestScores }: NeuralSkillMapProps) {
-  const size = 320;
-  const cx = size / 2;
-  const cy = size / 2;
-  const R = size * 0.38;
+  const size = 360;
+  const center = size / 2;
+  const domainRadius = 104;
+  const labelRadius = 154;
 
-  const points = EXERCISES.map((ex, i) => {
-    const angle = (i / EXERCISES.length) * Math.PI * 2 - Math.PI / 2;
-    const attempts = (history[ex.id] ?? []).length;
-    const hasBest = bestScores[ex.id] !== undefined;
-    const strength = Math.min(1, attempts / 8 + (hasBest ? 0.1 : 0));
+  const groups = DOMAINS.map((domain, domainIndex) => {
+    const angle = (domainIndex / DOMAINS.length) * Math.PI * 2 - Math.PI / 2;
+    const x = center + Math.cos(angle) * domainRadius;
+    const y = center + Math.sin(angle) * domainRadius;
+    const labelX = center + Math.cos(angle) * labelRadius;
+    const labelY = center + Math.sin(angle) * labelRadius;
+    const exercises = EXERCISES.filter((exercise) => EXERCISE_DOMAIN[exercise.id] === domain);
+
+    const nodes = exercises.map((exercise, exerciseIndex) => {
+      const attempts = (history[exercise.id] ?? []).length;
+      const hasBest = bestScores[exercise.id] !== undefined;
+      const strength = Math.min(1, attempts / 8 + (hasBest ? 0.1 : 0));
+      const localAngle = angle +
+        ((exerciseIndex - (exercises.length - 1) / 2) * Math.PI) /
+          Math.max(6, exercises.length * 2.2);
+      const localRadius = 26 + (exerciseIndex % 2) * 12;
+      return {
+        id: exercise.id,
+        title: exercise.title,
+        attempts,
+        strength,
+        x: x + Math.cos(localAngle) * localRadius,
+        y: y + Math.sin(localAngle) * localRadius,
+      };
+    });
+
+    const groupStrength = nodes.length
+      ? nodes.reduce((sum, node) => sum + node.strength, 0) / nodes.length
+      : 0;
+
     return {
-      id: ex.id,
-      title: ex.title,
-      x: cx + Math.cos(angle) * R,
-      y: cy + Math.sin(angle) * R,
-      strength,
-      attempts,
+      domain,
+      label: EXERCISE_DOMAIN_LABELS[domain],
+      x,
+      y,
+      labelX,
+      labelY,
+      nodes,
+      strength: groupStrength,
     };
   });
 
   return (
-    <svg viewBox={`0 0 ${size} ${size}`} className="w-full max-w-md" role="img" aria-label="خريطة تطور المهارات">
+    <svg
+      viewBox={"0 0 " + size + " " + size}
+      className="w-full max-w-md"
+      role="img"
+      aria-label="خريطة التقدم مقسمة إلى الذاكرة والانتباه والسرعة والمرونة والاستدلال"
+    >
       <defs>
         <radialGradient id="skill-core" cx="50%" cy="50%" r="50%">
-          <stop offset="0%" stopColor="#6bf0d6" stopOpacity="0.55" />
+          <stop offset="0%" stopColor="#6bf0d6" stopOpacity="0.48" />
           <stop offset="100%" stopColor="#6bf0d6" stopOpacity="0" />
         </radialGradient>
       </defs>
 
-      <circle cx={cx} cy={cy} r={R + 20} fill="url(#skill-core)" />
-      <circle cx={cx} cy={cy} r={R} fill="none" stroke="rgba(120,220,200,0.15)" strokeDasharray="2 4" />
-      <circle cx={cx} cy={cy} r={R * 0.6} fill="none" stroke="rgba(120,220,200,0.10)" strokeDasharray="2 4" />
+      <circle cx={center} cy={center} r={138} fill="url(#skill-core)" />
+      <circle
+        cx={center}
+        cy={center}
+        r={domainRadius}
+        fill="none"
+        stroke="rgba(120,220,200,0.12)"
+        strokeDasharray="2 5"
+      />
 
-      {/* Connections between neighbors */}
-      {points.map((p, i) => {
-        const n = points[(i + 1) % points.length];
-        const s = (p.strength + n.strength) / 2;
-        return (
+      {groups.map((group) => (
+        <g key={group.domain}>
           <line
-            key={`ln-${i}`}
-            x1={p.x} y1={p.y}
-            x2={n.x} y2={n.y}
+            x1={center}
+            y1={center}
+            x2={group.x}
+            y2={group.y}
             stroke="#6bf0d6"
-            strokeOpacity={0.12 + s * 0.35}
-            strokeWidth={0.8 + s * 1.2}
+            strokeOpacity={0.12 + group.strength * 0.28}
+            strokeWidth={0.9 + group.strength}
           />
-        );
-      })}
-
-      {/* Central brain core */}
-      <circle cx={cx} cy={cy} r={10} fill="#6bf0d6" opacity={0.9} />
-      <circle cx={cx} cy={cy} r={22} fill="none" stroke="#6bf0d6" strokeOpacity="0.3" />
-
-      {/* Skill nodes */}
-      {points.map((p) => (
-        <g key={p.id}>
           <circle
-            cx={p.x} cy={p.y}
-            r={12 + p.strength * 6}
+            cx={group.x}
+            cy={group.y}
+            r={11 + group.strength * 4}
             fill="#6bf0d6"
-            opacity={0.10 + p.strength * 0.20}
+            opacity={0.12 + group.strength * 0.2}
           />
           <circle
-            cx={p.x} cy={p.y}
-            r={4 + p.strength * 3}
-            fill={p.strength > 0 ? "#6bf0d6" : "rgba(120,220,200,0.35)"}
+            cx={group.x}
+            cy={group.y}
+            r={4.5 + group.strength * 2.5}
+            fill="#6bf0d6"
+            opacity={0.5 + group.strength * 0.45}
           />
+
+          {group.nodes.map((node) => (
+            <g key={node.id}>
+              <line
+                x1={group.x}
+                y1={group.y}
+                x2={node.x}
+                y2={node.y}
+                stroke="#6bf0d6"
+                strokeOpacity={0.08 + node.strength * 0.25}
+                strokeWidth={0.7 + node.strength * 0.8}
+              />
+              <circle
+                cx={node.x}
+                cy={node.y}
+                r={3.5 + node.strength * 3}
+                fill={node.strength > 0 ? "#6bf0d6" : "rgba(120,220,200,0.32)"}
+              >
+                <title>{node.title} · {node.attempts} محاولة</title>
+              </circle>
+            </g>
+          ))}
+
           <text
-            x={p.x}
-            y={p.y + 26}
+            x={group.labelX}
+            y={group.labelY}
             textAnchor="middle"
+            dominantBaseline="middle"
             fill="#c8dcd6"
-            fontSize="9"
+            fontSize="10"
             fontFamily="Cairo, sans-serif"
-            fontWeight="600"
+            fontWeight="700"
           >
-            {p.title}
+            {group.label}
           </text>
         </g>
       ))}
+
+      <circle cx={center} cy={center} r={11} fill="#6bf0d6" opacity={0.9} />
+      <circle cx={center} cy={center} r={25} fill="none" stroke="#6bf0d6" strokeOpacity="0.26" />
+      <text
+        x={center}
+        y={center + 42}
+        textAnchor="middle"
+        fill="#c8dcd6"
+        fontSize="9"
+        fontFamily="Cairo, sans-serif"
+        fontWeight="700"
+      >
+        Brainy
+      </text>
     </svg>
   );
 }
