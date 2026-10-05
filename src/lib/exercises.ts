@@ -15,7 +15,8 @@ export type ExerciseId =
   | "spatial-span"
   | "trail-switch"
   | "pattern-recall"
-  | "symbol-code";
+  | "symbol-code"
+  | "rule-switch";
 
 export type ScoreDirection = "higher" | "lower";
 
@@ -45,7 +46,8 @@ export interface ExerciseMeta {
     | "spatial"
     | "trail"
     | "pattern"
-    | "symbol";
+    | "symbol"
+    | "rules";
 }
 
 export const EXERCISES: ExerciseMeta[] = [
@@ -235,6 +237,17 @@ export const EXERCISES: ExerciseMeta[] = [
     scoreDirection: "higher",
     tip: "التمرين يجمع بين البحث البصري والربط بين رمز ورقم تحت ضغط الوقت. حافظ على الدقة قبل محاولة زيادة السرعة.",
     icon: "symbol",
+  },
+  {
+    id: "rule-switch",
+    title: "تبديل القاعدة",
+    category: "المرونة والانتباه",
+    description: "اتبع القاعدة الحالية: مرة حسب اللون ومرة حسب الشكل، وتكيّف بسرعة مع كل تبديل.",
+    scoreLabel: "إجابات صحيحة",
+    scoreUnit: "نقطة",
+    scoreDirection: "higher",
+    tip: "التحدي هنا ليس في معرفة اللون أو الشكل، بل في تبديل قاعدة الاستجابة بدون الاستمرار تلقائيًا على القاعدة السابقة.",
+    icon: "rules",
   },
 ];
 
