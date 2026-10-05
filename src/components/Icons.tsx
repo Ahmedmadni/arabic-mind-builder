@@ -185,6 +185,17 @@ export function IconSymbol(props: IconProps) {
   );
 }
 
+export function IconRules(props: IconProps) {
+  return (
+    <svg {...base} stroke="currentColor" {...props}>
+      <path d="M5 6h10M12 3l3 3-3 3" />
+      <path d="M19 18H9M12 15l-3 3 3 3" />
+      <circle cx="6" cy="18" r="2" />
+      <rect x="16" y="4" width="4" height="4" rx="1" />
+    </svg>
+  );
+}
+
 export const EXERCISE_ICONS = {
   digits: IconDigits,
   sequence: IconSequence,
@@ -203,6 +214,7 @@ export const EXERCISE_ICONS = {
   trail: IconTrail,
   pattern: IconPattern,
   symbol: IconSymbol,
+  rules: IconRules,
 };
 
 
