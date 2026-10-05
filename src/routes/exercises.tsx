@@ -132,7 +132,7 @@ function ExercisesPage() {
                 className={[
                   "rounded-xl border px-3 py-2 text-xs font-bold transition-colors",
                   status === option.id
-                    ? "border-amber-500/35 bg-amber-500/12 text-teal-900"
+                    ? "border-amber-500/35 bg-amber-500/10 text-teal-900"
                     : "border-white/10 bg-white/[0.025] text-ink-soft hover:bg-white/[0.06]",
                 ].join(" ")}
               >
