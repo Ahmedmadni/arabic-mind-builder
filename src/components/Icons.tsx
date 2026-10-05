@@ -219,6 +219,18 @@ export function IconReverse(props: IconProps) {
   );
 }
 
+export function IconTracking(props: IconProps) {
+  return (
+    <svg {...base} stroke="currentColor" {...props}>
+      <circle cx="5" cy="7" r="2" />
+      <circle cx="18" cy="6" r="2" />
+      <circle cx="8" cy="18" r="2" />
+      <circle cx="19" cy="17" r="2" />
+      <path d="M7.4 7.5C12 8 12 14 9 16.5M16 7.3c-3 3-5 6-3 10" strokeDasharray="2 2" />
+    </svg>
+  );
+}
+
 export const EXERCISE_ICONS = {
   digits: IconDigits,
   sequence: IconSequence,
@@ -240,6 +252,7 @@ export const EXERCISE_ICONS = {
   rules: IconRules,
   count: IconCount,
   reverse: IconReverse,
+  tracking: IconTracking,
 };
 
 
