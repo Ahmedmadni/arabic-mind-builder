@@ -23,6 +23,8 @@ const GROUP: Record<ExerciseId, TrainingGroup> = {
   "pattern-recall": "memory",
   "symbol-code": "attention",
   "rule-switch": "flexibility",
+  "rapid-count": "attention",
+  "reverse-span": "memory",
 };
 
 export interface TrainingStep {
