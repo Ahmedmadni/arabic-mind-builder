@@ -42,6 +42,12 @@ describe("multiple-object tracking rules", () => {
     expect(adjacentCells(8, 5)).toBe(true);
   });
 
+  it("keeps every generated board occupancy collision-free", () => {
+    const round = createTrackingRound("hard", () => 0.73);
+    expect(new Set(round.initialPositions).size).toBe(TRACKING_BALLS);
+    for (const frame of round.frames) expect(new Set(frame).size).toBe(TRACKING_BALLS);
+  });
+
   it("does not mutate the initial state when frames are generated", () => {
     const round = createTrackingRound("medium", () => 0.3);
     const original = [...round.initialPositions];
