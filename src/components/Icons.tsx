@@ -163,6 +163,28 @@ export function IconTrail(props: IconProps) {
   );
 }
 
+export function IconPattern(props: IconProps) {
+  return (
+    <svg {...base} stroke="currentColor" {...props}>
+      <rect x="3" y="3" width="7" height="7" rx="1.3" />
+      <rect x="14" y="3" width="7" height="7" rx="1.3" />
+      <rect x="3" y="14" width="7" height="7" rx="1.3" />
+      <rect x="14" y="14" width="7" height="7" rx="1.3" />
+      <path d="M6.5 6.5h0M17.5 17.5h0" strokeWidth="3.2" />
+    </svg>
+  );
+}
+
+export function IconSymbol(props: IconProps) {
+  return (
+    <svg {...base} stroke="currentColor" {...props}>
+      <path d="m7 4 2.5 4L7 12 4.5 8 7 4Z" />
+      <circle cx="17" cy="8" r="3" />
+      <path d="M5 18h4M15 16h4M15 20h4" />
+    </svg>
+  );
+}
+
 export const EXERCISE_ICONS = {
   digits: IconDigits,
   sequence: IconSequence,
@@ -179,6 +201,8 @@ export const EXERCISE_ICONS = {
   anagram: IconAnagram,
   spatial: IconSpatial,
   trail: IconTrail,
+  pattern: IconPattern,
+  symbol: IconSymbol,
 };
 
 
