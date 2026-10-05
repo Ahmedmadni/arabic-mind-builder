@@ -19,6 +19,8 @@ import { TrailSwitchGame } from "../games/trailSwitch/TrailSwitchGame";
 import { PatternRecallGame } from "../games/patternRecall/PatternRecallGame";
 import { SymbolCodeGame } from "../games/symbolCode/SymbolCodeGame";
 import { RuleSwitchGame } from "../games/ruleSwitch/RuleSwitchGame";
+import { RapidCountGame } from "../games/rapidCount/RapidCountGame";
+import { ReverseSpanGame } from "../games/reverseSpan/ReverseSpanGame";
 
 const GAME_COMPONENTS = {
   "digit-span": DigitSpanGame,
@@ -39,6 +41,8 @@ const GAME_COMPONENTS = {
   "pattern-recall": PatternRecallGame,
   "symbol-code": SymbolCodeGame,
   "rule-switch": RuleSwitchGame,
+  "rapid-count": RapidCountGame,
+  "reverse-span": ReverseSpanGame,
 } as const;
 
 export function PlayPage() {
