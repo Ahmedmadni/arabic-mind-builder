@@ -105,10 +105,10 @@ export function Progress() {
         <div className="rounded-3xl border border-white/10 bg-white/[0.02] p-6 backdrop-blur-xl">
           <div className="mb-2 flex items-center justify-between">
             <h2 className="font-display text-lg font-bold text-teal-900">شبكتك العصبية</h2>
-            <span className="text-xs text-ink-soft">كل نقطة = مهارة</span>
+            <span className="text-xs text-ink-soft">كل نقطة = تمرين</span>
           </div>
           <p className="text-xs text-ink-soft">
-            كل ما تلعب تمرين أكتر، النقطة الخاصة به تلمع أقوى وتتصل بالمهارات المجاورة.
+            الخريطة مقسمة إلى خمس مجموعات تدريب. كل تمرين يظهر كنقطة داخل مجموعته ويزيد سطوعه مع تكرار المحاولات.
           </p>
           <div className="mt-4 flex justify-center">
             <NeuralSkillMap history={history} bestScores={bestScores} />
