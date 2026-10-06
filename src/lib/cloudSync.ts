@@ -11,7 +11,7 @@ import { useSyncQueue, useSyncStatus } from "../store/useSyncQueue";
 import { getAccountScope, isCurrentScope, type AccountScope } from "./accountStorage";
 import { useProgressAccount } from "./progressAccount";
 import type { LeaderboardResult } from "./leaderboard";
-import { isScoreScope, type ScoreScope } from "./scoreScope";
+import { isScoreScope, normalizeScoreScopeForExercise, type ScoreScope } from "./scoreScope";
 
 function improves(direction: "higher" | "lower", current: number | undefined, candidate: number) {
   return current === undefined || (direction === "higher" ? candidate > current : candidate < current);
@@ -109,7 +109,7 @@ export async function hydrateFromCloud(scope = getAccountScope()) {
     const exercise = getExercise(row.exercise_id);
     const score = Number(row.score);
     if (!exercise || !Number.isFinite(score) || !isScoreScope(row.score_scope)) continue;
-    const scope = row.score_scope;
+    const scope = normalizeScoreScopeForExercise(exercise.id, row.score_scope);
     const local = scopedBest[exercise.id]?.[scope];
     if (improves(exercise.scoreDirection, local, score)) {
       scopedBest[exercise.id] = { ...(scopedBest[exercise.id] ?? {}), [scope]: score };
@@ -164,7 +164,7 @@ export async function hydrateFromCloud(scope = getAccountScope()) {
       id: row.id,
       score: Number(row.score),
       timestamp,
-      scoreScope: isScoreScope(row.score_scope) ? row.score_scope : "legacy",
+      scoreScope: normalizeScoreScopeForExercise(exercise.id, row.score_scope),
     });
   }
   for (const [id, records] of Object.entries(grouped)) {
