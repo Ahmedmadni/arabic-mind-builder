@@ -14,7 +14,7 @@ export interface PendingSession {
 
 /** Only restore well-formed local sessions. Syntax-valid JSON may still contain a corrupt shape.
  * Keep valid entries in their original order, dropping duplicate IDs so retries stay idempotent.
- * Pre-scope queue entries are preserved as legacy instead of being discarded.
+ * Pre-scope queue entries are preserved: fixed-rule games map to fixed, while unknown variable-rule difficulty stays legacy.
  */
 export function normalizePendingSessions(value: unknown): PendingSession[] {
   if (!Array.isArray(value)) return [];
