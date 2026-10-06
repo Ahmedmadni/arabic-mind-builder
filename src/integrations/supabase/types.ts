@@ -53,12 +53,37 @@ export type Database = {
         }
         Relationships: []
       }
+      best_scores_by_difficulty: {
+        Row: {
+          exercise_id: string
+          score: number
+          score_scope: string
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          exercise_id: string
+          score: number
+          score_scope: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          exercise_id?: string
+          score?: number
+          score_scope?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       sessions: {
         Row: {
           created_at: string
           exercise_id: string
           id: string
           score: number
+          score_scope: string
           user_id: string
         }
         Insert: {
@@ -66,6 +91,7 @@ export type Database = {
           exercise_id: string
           id?: string
           score: number
+          score_scope?: string
           user_id: string
         }
         Update: {
@@ -73,6 +99,7 @@ export type Database = {
           exercise_id?: string
           id?: string
           score?: number
+          score_scope?: string
           user_id?: string
         }
         Relationships: []
