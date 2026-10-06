@@ -11,6 +11,11 @@ import { useSyncQueue, useSyncStatus } from "../store/useSyncQueue";
 import { getAccountScope, isCurrentScope, type AccountScope } from "./accountStorage";
 import { useProgressAccount } from "./progressAccount";
 import type { LeaderboardResult } from "./leaderboard";
+import { isScoreScope, type ScoreScope } from "./scoreScope";
+
+function improves(direction: "higher" | "lower", current: number | undefined, candidate: number) {
+  return current === undefined || (direction === "higher" ? candidate > current : candidate < current);
+}
 
 function assertCurrent(scope: AccountScope) {
   if (!scope.userId || !isCurrentScope(scope)) throw new Error("Account changed");
