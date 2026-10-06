@@ -140,7 +140,7 @@ export function Header({ backTo, title, showProgressLink }: HeaderProps) {
                 style={{ boxShadow: "0 0 0 0 rgba(107,240,214,0.4)" }}
               />
             </span>
-            <div className="flex flex-col leading-tight">
+            <div className="hidden flex-col leading-tight sm:flex">
               <span className="font-display text-base font-extrabold text-teal-900">Brainy</span>
               <span className="text-[10px] font-medium tracking-widest text-ink-soft">
                 NEURAL LAB
