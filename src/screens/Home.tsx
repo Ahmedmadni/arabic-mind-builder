@@ -36,7 +36,7 @@ export function Home() {
             className="flex flex-col items-center gap-4"
           >
             <span className="rounded-full border border-white/10 bg-white/[0.04] px-3 py-1 text-[11px] font-semibold tracking-widest text-teal-800">
-              NEUROPLASTICITY · LAB
+              COGNITIVE TRAINING · LAB
             </span>
             <h1 className="font-display text-4xl font-extrabold text-teal-900 sm:text-5xl">
               درّب عقلك. طوّر تركيزك.
