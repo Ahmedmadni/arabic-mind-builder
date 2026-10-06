@@ -1,6 +1,6 @@
 import { EXERCISES, type ExerciseId } from "./exercises";
 import { getExerciseForDay } from "./dailyChallenge";
-import type { SessionRecord } from "../store/useHistory";
+import { getSessionScoreScope, type SessionRecord } from "../store/useHistory";
 import { EXERCISE_DOMAIN } from "./exerciseLibrary";
 
 /** Broad training domains shared with the exercise library. */
@@ -59,8 +59,12 @@ export function createDailyTrainingPlan(history: History, day: string): Training
     // Only relative *within-exercise* direction is used; unrelated score units
     // are never combined into a global intelligence / skill number.
     let stalled = false;
-    if (earlier.length >= 6) {
-      const six = earlier.slice(-6);
+    const latestScope = latest ? getSessionScoreScope(latest, exercise.id) : null;
+    const comparable = latestScope
+      ? earlier.filter((record) => getSessionScoreScope(record, exercise.id) === latestScope)
+      : [];
+    if (comparable.length >= 6) {
+      const six = comparable.slice(-6);
       const firstMean = six.slice(0, 3).reduce((a, r) => a + r.score, 0) / 3;
       const lastMean = six.slice(3).reduce((a, r) => a + r.score, 0) / 3;
       stalled = exercise.scoreDirection === "higher"
