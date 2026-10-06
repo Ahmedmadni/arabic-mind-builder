@@ -9,6 +9,7 @@ import { syncProgress } from "./cloudSync";
 import { getAccountScope } from "./accountStorage";
 import { useProgressAccount } from "./progressAccount";
 import { useSyncQueue } from "../store/useSyncQueue";
+import { scoreScopeForExercise } from "./scoreScope";
 
 export function recordCompletion(
   exerciseId: ExerciseId,
@@ -17,8 +18,9 @@ export function recordCompletion(
 ) {
   if (!getAccountScope().userId || !useProgressAccount.getState().ready || !Number.isFinite(score))
     return;
-  const session = { id: crypto.randomUUID(), exerciseId, score, timestamp: Date.now() };
-  useHistory.getState().recordSession(exerciseId, score, session.id, session.timestamp);
+  const scoreScope = scoreScopeForExercise(exerciseId);
+  const session = { id: crypto.randomUUID(), exerciseId, score, timestamp: Date.now(), scoreScope };
+  useHistory.getState().recordSession(exerciseId, score, session.id, session.timestamp, scoreScope);
   useDailyChallenge.getState().completeIfToday(exerciseId, getTodayExerciseId());
   useActivityStreak.getState().markActiveToday();
 
