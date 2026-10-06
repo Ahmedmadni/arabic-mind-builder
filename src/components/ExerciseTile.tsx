@@ -38,9 +38,19 @@ export function ExerciseTile({ exercise, compact = false }: Props) {
           <Icon className="size-5" />
         </span>
         <div className="min-w-0">
-          <p className="truncate text-[10px] font-semibold uppercase tracking-widest text-teal-800/80">
-            {exercise.category}
-          </p>
+          <div className="flex min-w-0 items-center gap-1.5">
+            <p className="min-w-0 flex-1 truncate text-[10px] font-semibold uppercase tracking-widest text-teal-800/80">
+              {exercise.category}
+            </p>
+            {difficulty !== "fixed" && (
+              <span
+                title={difficultyLabel(exercise.id)}
+                className="shrink-0 rounded-full border border-teal-500/20 bg-teal-500/10 px-1.5 py-0.5 text-[9px] font-bold text-teal-800"
+              >
+                {difficulty === "adaptive" ? "متكيّف" : "مستوى"}
+              </span>
+            )}
+          </div>
           <h3 className="truncate font-display text-base font-bold text-teal-900">{exercise.title}</h3>
         </div>
       </div>
