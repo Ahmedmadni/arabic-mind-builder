@@ -67,9 +67,13 @@ export function StroopGame() {
                   type="button"
                   aria-label={color.name}
                   onClick={() => answer(color.id)}
-                  className="h-16 rounded-2xl shadow-card transition-transform duration-150 ease-out active:scale-95"
+                  className="relative flex min-h-16 items-center justify-center rounded-2xl shadow-card transition-transform duration-150 ease-out active:scale-95"
                   style={{ backgroundColor: color.value }}
-                />
+                >
+                  <span className="rounded-full bg-black/55 px-3 py-1 text-sm font-extrabold text-white shadow-sm">
+                    {color.name}
+                  </span>
+                </button>
               ))}
             </div>
           </div>
