@@ -160,7 +160,12 @@ export async function hydrateFromCloud(scope = getAccountScope()) {
     const exercise = getExercise(row.exercise_id);
     const timestamp = Date.parse(row.created_at);
     if (!exercise || !Number.isFinite(Number(row.score)) || !Number.isFinite(timestamp)) continue;
-    (grouped[exercise.id] ??= []).push({\n      id: row.id,\n      score: Number(row.score),\n      timestamp,\n      scoreScope: isScoreScope(row.score_scope) ? row.score_scope : "legacy",\n    });
+    (grouped[exercise.id] ??= []).push({
+      id: row.id,
+      score: Number(row.score),
+      timestamp,
+      scoreScope: isScoreScope(row.score_scope) ? row.score_scope : "legacy",
+    });
   }
   for (const [id, records] of Object.entries(grouped)) {
     const exerciseId = id as ExerciseId;
