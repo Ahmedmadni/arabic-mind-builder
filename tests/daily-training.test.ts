@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import { EXERCISES, type ExerciseId } from "../src/lib/exercises";
 import { createDailyTrainingPlan } from "../src/lib/dailyTrainingPlan";
 import { getExerciseForDay } from "../src/lib/dailyChallenge";
+import { EXERCISE_DOMAIN } from "../src/lib/exerciseLibrary";
 import type { SessionRecord } from "../src/store/useHistory";
 
 const day = "2026-10-02";
@@ -18,6 +19,7 @@ describe("personal daily training plan", () => {
     expect(plan).toHaveLength(3);
     expect(plan[0].exerciseId).toBe(getExerciseForDay(day));
     expect(new Set(plan.map((p) => p.exerciseId)).size).toBe(3);
+    expect(new Set(plan.map((p) => EXERCISE_DOMAIN[p.exerciseId])).size).toBe(3);
     for (const p of plan) {
       expect(EXERCISES.find((e) => e.id === p.exerciseId)).toBeDefined();
       expect(p.completed).toBe(false);
