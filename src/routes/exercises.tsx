@@ -109,7 +109,7 @@ function ExercisesPage() {
                     onClick={() => setDomain(item)}
                     aria-pressed={domain === item}
                     className={[
-                      "shrink-0 rounded-full border px-3.5 py-2 text-xs font-bold transition-colors",
+                      "min-h-11 shrink-0 rounded-full border px-3.5 py-2 text-xs font-bold transition-colors",
                       domain === item
                         ? "border-teal-500/40 bg-teal-500/15 text-teal-900"
                         : "border-white/10 bg-white/[0.03] text-ink-soft hover:bg-white/[0.06]",
@@ -130,7 +130,7 @@ function ExercisesPage() {
                 onClick={() => setStatus(option.id)}
                 aria-pressed={status === option.id}
                 className={[
-                  "rounded-xl border px-3 py-2 text-xs font-bold transition-colors",
+                  "min-h-11 rounded-xl border px-3 py-2 text-xs font-bold transition-colors",
                   status === option.id
                     ? "border-amber-500/35 bg-amber-500/10 text-teal-900"
                     : "border-white/10 bg-white/[0.025] text-ink-soft hover:bg-white/[0.06]",
@@ -150,7 +150,7 @@ function ExercisesPage() {
             <button
               type="button"
               onClick={clearFilters}
-              className="rounded-xl border border-white/10 bg-white/[0.03] px-3 py-2 text-xs font-bold text-teal-800 hover:bg-white/[0.06]"
+              className="min-h-11 rounded-xl border border-white/10 bg-white/[0.03] px-3 py-2 text-xs font-bold text-teal-800 hover:bg-white/[0.06]"
             >
               مسح الفلاتر
             </button>
@@ -178,7 +178,7 @@ function ExercisesPage() {
             <button
               type="button"
               onClick={clearFilters}
-              className="mt-4 rounded-2xl bg-teal-500 px-5 py-3 text-sm font-bold text-teal-950"
+              className="mt-4 min-h-12 rounded-2xl bg-teal-500 px-5 py-3 text-sm font-bold text-teal-950"
             >
               عرض كل التمارين
             </button>

@@ -2,6 +2,45 @@ import type { ExerciseId, ExerciseMeta } from "./exercises";
 
 export type ExerciseDomain = "memory" | "attention" | "speed" | "flexibility" | "reasoning";
 export type ExerciseStatusFilter = "all" | "played" | "unplayed";
+export type DifficultyBehavior = "adaptive" | "manual" | "fixed";
+
+
+export const EXERCISE_DIFFICULTY: Record<ExerciseId, DifficultyBehavior> = {
+  "digit-span": "adaptive",
+  sequence: "adaptive",
+  "card-match": "fixed",
+  stroop: "fixed",
+  "mental-math": "adaptive",
+  "reaction-time": "fixed",
+  "word-recall": "fixed",
+  "n-back": "fixed",
+  schulte: "fixed",
+  "odd-one-out": "fixed",
+  "go-no-go": "fixed",
+  "mental-rotation": "fixed",
+  anagram: "fixed",
+  "spatial-span": "manual",
+  "trail-switch": "fixed",
+  "pattern-recall": "manual",
+  "symbol-code": "manual",
+  "rule-switch": "manual",
+  "rapid-count": "manual",
+  "reverse-span": "manual",
+  "object-tracking": "manual",
+  "planning-tower": "manual",
+  "rule-discovery": "manual",
+};
+
+export function difficultyControlledCount(): number {
+  return Object.values(EXERCISE_DIFFICULTY).filter((mode) => mode !== "fixed").length;
+}
+
+export function difficultyLabel(id: ExerciseId): string {
+  const behavior = EXERCISE_DIFFICULTY[id];
+  if (behavior === "adaptive") return "الصعوبة تتكيف مع مستواك";
+  if (behavior === "manual") return "يتأثر بمستوى الصعوبة";
+  return "قواعد صعوبة ثابتة";
+}
 
 export const EXERCISE_DOMAIN_LABELS: Record<ExerciseDomain, string> = {
   memory: "الذاكرة",

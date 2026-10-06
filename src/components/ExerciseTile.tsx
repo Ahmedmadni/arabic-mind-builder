@@ -3,6 +3,7 @@ import type { ExerciseMeta } from "../lib/exercises";
 import { EXERCISE_ICONS } from "./Icons";
 import { useBestScores } from "../store/useBestScores";
 import { unlockAudio, play } from "../lib/neuralAudio";
+import { EXERCISE_DIFFICULTY, difficultyLabel } from "../lib/exerciseLibrary";
 
 interface Props {
   exercise: ExerciseMeta;
@@ -13,6 +14,7 @@ interface Props {
 export function ExerciseTile({ exercise, compact = false }: Props) {
   const Icon = EXERCISE_ICONS[exercise.icon];
   const best = useBestScores((s) => s.getBest(exercise.id));
+  const difficulty = EXERCISE_DIFFICULTY[exercise.id];
 
   return (
     <Link
@@ -36,9 +38,19 @@ export function ExerciseTile({ exercise, compact = false }: Props) {
           <Icon className="size-5" />
         </span>
         <div className="min-w-0">
-          <p className="truncate text-[10px] font-semibold uppercase tracking-widest text-teal-800/80">
-            {exercise.category}
-          </p>
+          <div className="flex min-w-0 items-center gap-1.5">
+            <p className="min-w-0 flex-1 truncate text-[10px] font-semibold uppercase tracking-widest text-teal-800/80">
+              {exercise.category}
+            </p>
+            {difficulty !== "fixed" && (
+              <span
+                title={difficultyLabel(exercise.id)}
+                className="shrink-0 rounded-full border border-teal-500/20 bg-teal-500/10 px-1.5 py-0.5 text-[9px] font-bold text-teal-800"
+              >
+                {difficulty === "adaptive" ? "متكيّف" : "مستوى"}
+              </span>
+            )}
+          </div>
           <h3 className="truncate font-display text-base font-bold text-teal-900">{exercise.title}</h3>
         </div>
       </div>

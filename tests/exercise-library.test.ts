@@ -2,7 +2,10 @@ import { describe, expect, it } from "vitest";
 import { EXERCISES, type ExerciseId } from "../src/lib/exercises";
 import {
   EXERCISE_DOMAIN,
+  EXERCISE_DIFFICULTY,
   countByDomain,
+  difficultyControlledCount,
+  difficultyLabel,
   filterExercises,
   type ExerciseDomain,
 } from "../src/lib/exerciseLibrary";
@@ -16,6 +19,15 @@ describe("exercise library organization", () => {
       );
     }
     expect(Object.values(countByDomain(EXERCISES)).reduce((a, b) => a + b, 0)).toBe(EXERCISES.length);
+  });
+
+  it("documents difficulty behavior for the whole catalog", () => {
+    expect(Object.keys(EXERCISE_DIFFICULTY)).toHaveLength(EXERCISES.length);
+    expect(difficultyControlledCount()).toBe(12);
+    expect(EXERCISE_DIFFICULTY["digit-span"]).toBe("adaptive");
+    expect(EXERCISE_DIFFICULTY["object-tracking"]).toBe("manual");
+    expect(EXERCISE_DIFFICULTY["reaction-time"]).toBe("fixed");
+    for (const exercise of EXERCISES) expect(difficultyLabel(exercise.id).length).toBeGreaterThan(0);
   });
 
   it("filters by domain without changing catalog order", () => {

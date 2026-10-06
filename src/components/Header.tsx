@@ -29,7 +29,7 @@ function SoundToggle() {
         setMutedState(next);
         if (!next) play("tap");
       }}
-      className="flex size-9 items-center justify-center rounded-xl border border-white/10 bg-white/[0.03] text-teal-900 transition-colors hover:bg-white/[0.06]"
+      className="flex size-11 items-center justify-center rounded-xl border border-white/10 bg-white/[0.03] text-teal-900 transition-colors hover:bg-white/[0.06]"
     >
       {muted ? (
         <svg
@@ -89,7 +89,7 @@ function SignOutButton() {
             setBusy(false);
           }
         }}
-        className="flex size-9 items-center justify-center rounded-xl border border-white/10 bg-white/[0.03] text-teal-900 transition-colors hover:bg-coral-500/20 hover:text-coral-500"
+        className="flex size-11 items-center justify-center rounded-xl border border-white/10 bg-white/[0.03] text-teal-900 transition-colors hover:bg-coral-500/20 hover:text-coral-500"
         title={user.email ?? "خروج"}
       >
         <svg
@@ -126,13 +126,13 @@ export function Header({ backTo, title, showProgressLink }: HeaderProps) {
         {backTo ? (
           <Link
             to={backTo}
-            className="flex items-center gap-1.5 rounded-xl px-2.5 py-1.5 text-sm font-semibold text-teal-900 transition-colors hover:bg-white/[0.06]"
+            className="flex min-h-11 items-center gap-1.5 rounded-xl px-2.5 py-1.5 text-sm font-semibold text-teal-900 transition-colors hover:bg-white/[0.06]"
           >
             <IconArrowBack className="size-5 rtl:-scale-x-100" />
             رجوع
           </Link>
         ) : (
-          <Link to="/" className="flex items-center gap-2.5">
+          <Link to="/" className="flex min-h-11 items-center gap-2.5">
             <span className="relative flex size-9 items-center justify-center rounded-xl bg-gradient-to-br from-teal-900 to-teal-500 text-paper shadow-[0_0_20px_rgba(80,220,200,0.35)]">
               <IconBrain className="size-5" />
               <span
@@ -140,7 +140,7 @@ export function Header({ backTo, title, showProgressLink }: HeaderProps) {
                 style={{ boxShadow: "0 0 0 0 rgba(107,240,214,0.4)" }}
               />
             </span>
-            <div className="flex flex-col leading-tight">
+            <div className="hidden flex-col leading-tight sm:flex">
               <span className="font-display text-base font-extrabold text-teal-900">Brainy</span>
               <span className="text-[10px] font-medium tracking-widest text-ink-soft">
                 NEURAL LAB
@@ -159,7 +159,7 @@ export function Header({ backTo, title, showProgressLink }: HeaderProps) {
             <Link
               to="/exercises"
               aria-label="كل التمارين"
-              className="flex shrink-0 items-center gap-1.5 rounded-xl border border-white/10 bg-white/[0.03] px-2.5 py-1.5 text-sm font-semibold text-teal-900 transition-colors hover:bg-white/[0.06]"
+              className="flex min-h-11 min-w-11 shrink-0 items-center justify-center gap-1.5 rounded-xl border border-white/10 bg-white/[0.03] px-2.5 py-1.5 text-sm font-semibold text-teal-900 transition-colors hover:bg-white/[0.06]"
             >
               <svg
                 width="16"
@@ -184,7 +184,7 @@ export function Header({ backTo, title, showProgressLink }: HeaderProps) {
             <Link
               to="/progress"
               aria-label="خريطة التقدّم"
-              className="flex items-center gap-1.5 rounded-xl border border-white/10 bg-white/[0.03] px-2.5 py-1.5 text-sm font-semibold text-teal-900 transition-colors hover:bg-white/[0.06]"
+              className="flex min-h-11 min-w-11 items-center justify-center gap-1.5 rounded-xl border border-white/10 bg-white/[0.03] px-2.5 py-1.5 text-sm font-semibold text-teal-900 transition-colors hover:bg-white/[0.06]"
             >
               <IconChartLine className="size-4" />
               <span className="hidden sm:inline">تقدّمي</span>

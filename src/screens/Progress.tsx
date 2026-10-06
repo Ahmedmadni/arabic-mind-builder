@@ -125,7 +125,7 @@ export function Progress() {
           </div>
           <Link
             to="/exercises"
-            className="shrink-0 rounded-xl border border-teal-500/25 bg-teal-500/10 px-3 py-2 text-xs font-bold text-teal-800 transition-colors hover:bg-teal-500/15"
+            className="min-h-11 shrink-0 rounded-xl border border-teal-500/25 bg-teal-500/10 px-3 py-2 text-xs font-bold text-teal-800 transition-colors hover:bg-teal-500/15"
           >
             كل التمارين ←
           </Link>
@@ -162,7 +162,7 @@ export function Progress() {
                 </div>
                 <Link
                   to="/play/$id" params={{ id: exercise.id }}
-                  className="shrink-0 rounded-xl border border-white/10 bg-white/[0.03] px-3 py-1.5 text-xs font-bold text-teal-800 transition-colors hover:bg-white/[0.06]"
+                  className="min-h-11 shrink-0 rounded-xl border border-white/10 bg-white/[0.03] px-3 py-1.5 text-xs font-bold text-teal-800 transition-colors hover:bg-white/[0.06]"
                 >
                   العب ←
                 </Link>

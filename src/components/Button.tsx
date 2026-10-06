@@ -20,7 +20,7 @@ export function Button({ variant = "primary", className = "", children, ...rest 
   return (
     <button
       type="button"
-      className={`inline-flex items-center justify-center gap-2 rounded-2xl px-6 py-3 font-display text-base font-bold transition-all duration-200 ease-out active:scale-[0.97] disabled:cursor-not-allowed disabled:active:scale-100 ${variantClasses[variant]} ${className}`}
+      className={`inline-flex min-h-12 items-center justify-center gap-2 rounded-2xl px-6 py-3 font-display text-base font-bold transition-all duration-200 ease-out active:scale-[0.97] disabled:cursor-not-allowed disabled:active:scale-100 ${variantClasses[variant]} ${className}`}
       {...rest}
     >
       {children}
