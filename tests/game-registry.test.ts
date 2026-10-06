@@ -1,12 +1,12 @@
 import { describe, expect, it } from "vitest";
 import { EXERCISES } from "../src/lib/exercises";
-import { GAME_COMPONENTS } from "../src/lib/gameRegistry";
+import { GAME_COMPONENTS, GAME_LOADERS } from "../src/lib/gameRegistry";
 
 describe("lazy game registry", () => {
   it("covers every catalog exercise exactly once", () => {
-    expect(Object.keys(GAME_COMPONENTS).sort()).toEqual(
-      EXERCISES.map((exercise) => exercise.id).sort(),
-    );
+    const ids = EXERCISES.map((exercise) => exercise.id).sort();
+    expect(Object.keys(GAME_COMPONENTS).sort()).toEqual(ids);
+    expect(Object.keys(GAME_LOADERS).sort()).toEqual(ids);
   });
 
   it("stores lazy React components without eagerly invoking game modules", () => {
