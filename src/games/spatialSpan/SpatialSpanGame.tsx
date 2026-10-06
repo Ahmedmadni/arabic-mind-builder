@@ -195,7 +195,7 @@ export function SpatialSpanGame() {
                       aria-label={`الموقع ${idx + 1}`}
                       disabled={phase !== "input"}
                       onClick={() => tap(idx)}
-                      className={`absolute flex h-[17%] w-[17%] items-center justify-center rounded-2xl border-2 transition-[background,box-shadow,transform] duration-150 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-amber-500 ${lit ? "scale-110 border-amber-300 bg-amber-400 shadow-[0_0_32px_rgba(245,182,74,.8)]" : "border-teal-500/50 bg-teal-300/15 shadow-[inset_0_0_20px_rgba(107,240,214,.07)]"} ${phase === "input" ? "cursor-pointer hover:bg-teal-500/50 active:scale-95" : "cursor-default"}`}
+                      className={`absolute flex h-[17%] min-h-11 w-[17%] min-w-11 items-center justify-center rounded-2xl border-2 transition-[background,box-shadow,transform] duration-150 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-amber-500 ${lit ? "scale-110 border-amber-300 bg-amber-400 shadow-[0_0_32px_rgba(245,182,74,.8)]" : "border-teal-500/50 bg-teal-300/15 shadow-[inset_0_0_20px_rgba(107,240,214,.07)]"} ${phase === "input" ? "cursor-pointer hover:bg-teal-500/50 active:scale-95" : "cursor-default"}`}
                       style={{ left: `${x}%`, top: `${y}%`, transform: "translate(-50%, -50%)" }}
                     >
                       <span aria-hidden="true" className={`size-2 rounded-full ${lit ? "bg-teal-950" : "bg-teal-300/60"}`} />
