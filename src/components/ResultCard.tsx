@@ -14,6 +14,7 @@ import { useLocalDay } from "../hooks/useLocalDay";
 import { createDailyTrainingPlan } from "../lib/dailyTrainingPlan";
 import { getExercise } from "../lib/exercises";
 import { compareScores, formatScoreMagnitude } from "../lib/scoreComparison";
+import { preloadGame } from "../lib/gameRegistry";
 
 interface ResultCardProps {
   exercise: ExerciseMeta;
@@ -127,6 +128,8 @@ export function ResultCard({ exercise, score, best, isNewBest, onRetry }: Result
               <Link
                 to="/play/$id"
                 params={{ id: nextExercise.id }}
+                onPointerEnter={() => { void preloadGame(nextExercise.id).catch(() => undefined); }}
+                onFocus={() => { void preloadGame(nextExercise.id).catch(() => undefined); }}
                 className="mt-3 inline-flex min-h-11 w-full items-center justify-center rounded-xl bg-amber-500 px-4 py-2 text-sm font-extrabold text-teal-950 transition-colors hover:bg-amber-400"
               >
                 متابعة الخطة: {nextExercise.title} ←

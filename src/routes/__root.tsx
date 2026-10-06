@@ -40,9 +40,8 @@ function NotFoundComponent() {
   );
 }
 
-function ErrorComponent({ error, reset }: { error: Error; reset: () => void }) {
+function ErrorComponent({ error }: { error: Error; reset: () => void }) {
   console.error(error);
-  const router = useRouter();
 
   return (
     <div className="flex min-h-screen items-center justify-center px-4">
@@ -51,17 +50,15 @@ function ErrorComponent({ error, reset }: { error: Error; reset: () => void }) {
         <p className="mt-2 text-sm text-ink-soft">حاول تعمل تحديث للصفحة أو ارجع للرئيسية.</p>
         <div className="mt-6 flex flex-wrap justify-center gap-2">
           <button
-            onClick={() => {
-              router.invalidate();
-              reset();
-            }}
-            className="rounded-2xl bg-teal-900 px-4 py-2 text-sm font-bold text-paper"
+            type="button"
+            onClick={() => window.location.reload()}
+            className="min-h-11 rounded-2xl bg-teal-900 px-4 py-2 text-sm font-bold text-paper"
           >
-            حاول تاني
+            إعادة تحميل التطبيق
           </button>
           <a
             href="/"
-            className="rounded-2xl border border-white/10 px-4 py-2 text-sm font-medium text-ink hover:bg-white/5"
+            className="inline-flex min-h-11 items-center rounded-2xl border border-white/10 px-4 py-2 text-sm font-medium text-ink hover:bg-white/5"
           >
             الرئيسية
           </a>
@@ -80,18 +77,18 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       {
         name: "description",
         content:
-          "Brainy — مساحة تفاعلية حية لتدريب الذاكرة والانتباه وسرعة التفكير عبر تمارين قصيرة مستوحاة من علم الأعصاب.",
+          "Brainy — مكتبة تفاعلية تضم 23 تمرينًا قصيرًا للذاكرة والانتباه والسرعة والمرونة والاستدلال.",
       },
       { name: "theme-color", content: "#050b14" },
       { property: "og:title", content: "Brainy — درّب عقلك، طوّر تركيزك" },
       {
         property: "og:description",
-        content: "تجربة عصبية غامرة: عقل نابض، مسارات ضوئية، و15 تمرينًا لتنشيط الذاكرة والتركيز.",
+        content: "تجربة تفاعلية تضم 23 تمرينًا للذاكرة والانتباه والسرعة والمرونة والاستدلال.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
       { name: "twitter:title", content: "Brainy — درّب عقلك، طوّر تركيزك" },
-      { name: "twitter:description", content: "تجربة عصبية غامرة لتدريب الذاكرة والتركيز." },
+      { name: "twitter:description", content: "23 تمرينًا تفاعليًا للذاكرة والانتباه والسرعة والمرونة والاستدلال." },
     ],
     links: [
       { rel: "stylesheet", href: appCss },

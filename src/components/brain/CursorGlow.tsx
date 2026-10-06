@@ -9,26 +9,43 @@ export function CursorGlow() {
     if (!el) return;
     const fine = window.matchMedia("(pointer: fine)").matches;
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    if (!fine || reduced) { el.style.display = "none"; return; }
+    if (!fine || reduced) {
+      el.style.display = "none";
+      return;
+    }
 
-    let x = window.innerWidth / 2, y = window.innerHeight / 2;
-    let tx = x, ty = y;
+    let x = window.innerWidth / 2;
+    let y = window.innerHeight / 2;
+    let tx = x;
+    let ty = y;
     let raf = 0;
 
-    const onMove = (e: PointerEvent) => { tx = e.clientX; ty = e.clientY; };
-    window.addEventListener("pointermove", onMove);
-
-    const loop = () => {
-      x += (tx - x) * 0.12;
-      y += (ty - y) * 0.12;
+    const paint = () => {
+      x += (tx - x) * 0.14;
+      y += (ty - y) * 0.14;
       el.style.transform = `translate3d(${x - 180}px, ${y - 180}px, 0)`;
-      raf = requestAnimationFrame(loop);
+
+      const stillMoving = Math.abs(tx - x) > 0.35 || Math.abs(ty - y) > 0.35;
+      raf = stillMoving ? requestAnimationFrame(paint) : 0;
     };
-    raf = requestAnimationFrame(loop);
+
+    const schedule = () => {
+      if (!raf) raf = requestAnimationFrame(paint);
+    };
+
+    const onMove = (event: PointerEvent) => {
+      tx = event.clientX;
+      ty = event.clientY;
+      schedule();
+    };
+
+    // Paint once for layout, then stay idle until the pointer actually moves.
+    el.style.transform = `translate3d(${x - 180}px, ${y - 180}px, 0)`;
+    window.addEventListener("pointermove", onMove, { passive: true });
 
     return () => {
       window.removeEventListener("pointermove", onMove);
-      cancelAnimationFrame(raf);
+      if (raf) cancelAnimationFrame(raf);
     };
   }, []);
 

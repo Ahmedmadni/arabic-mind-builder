@@ -4,6 +4,7 @@ import { EXERCISE_ICONS } from "./Icons";
 import { useBestScores } from "../store/useBestScores";
 import { unlockAudio, play } from "../lib/neuralAudio";
 import { EXERCISE_DIFFICULTY, difficultyLabel } from "../lib/exerciseLibrary";
+import { preloadGame } from "../lib/gameRegistry";
 
 interface Props {
   exercise: ExerciseMeta;
@@ -19,6 +20,8 @@ export function ExerciseTile({ exercise, compact = false }: Props) {
   return (
     <Link
       to="/play/$id" params={{ id: exercise.id }}
+      onPointerEnter={() => { void preloadGame(exercise.id).catch(() => undefined); }}
+      onFocus={() => { void preloadGame(exercise.id).catch(() => undefined); }}
       onClick={() => { unlockAudio(); play("tap"); }}
       className={[
         "group relative flex h-full flex-col overflow-hidden rounded-3xl border border-white/10",

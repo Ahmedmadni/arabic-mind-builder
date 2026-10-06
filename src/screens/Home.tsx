@@ -10,6 +10,7 @@ import { DifficultyPicker } from "../components/DifficultyPicker";
 import { getExerciseForDay } from "../lib/dailyChallenge";
 import { useLocalDay } from "../hooks/useLocalDay";
 import { unlockAudio, play } from "../lib/neuralAudio";
+import { preloadGame } from "../lib/gameRegistry";
 
 export function Home() {
   const todayId = getExerciseForDay(useLocalDay());
@@ -35,18 +36,21 @@ export function Home() {
             className="flex flex-col items-center gap-4"
           >
             <span className="rounded-full border border-white/10 bg-white/[0.04] px-3 py-1 text-[11px] font-semibold tracking-widest text-teal-800">
-              NEUROPLASTICITY · LAB
+              COGNITIVE TRAINING · LAB
             </span>
             <h1 className="font-display text-4xl font-extrabold text-teal-900 sm:text-5xl">
               درّب عقلك. طوّر تركيزك.
             </h1>
             <p className="max-w-xl text-base leading-relaxed text-ink-soft">
-              {EXERCISES.length} تمرينًا قصيرًا للذاكرة والانتباه والسرعة والمرونة والاستدلال.\n              ابدأ بتمرين اليوم، أو ابحث في المكتبة حسب المهارة اللي عايز تتدرّب عليها.
+              {EXERCISES.length} تمرينًا قصيرًا للذاكرة والانتباه والسرعة والمرونة والاستدلال.{" "}
+              ابدأ بتمرين اليوم، أو ابحث في المكتبة حسب المهارة اللي عايز تتدرّب عليها.
             </p>
 
             <div className="mt-2 flex flex-wrap items-center justify-center gap-3">
               <Link
                 to="/play/$id" params={{ id: todayId }}
+                onPointerEnter={() => { void preloadGame(todayId).catch(() => undefined); }}
+                onFocus={() => { void preloadGame(todayId).catch(() => undefined); }}
                 onClick={() => { unlockAudio(); play("tap"); }}
                 className="group relative overflow-hidden rounded-2xl bg-gradient-to-br from-teal-900 to-teal-500 px-6 py-3.5 font-display text-sm font-bold text-paper shadow-[0_10px_40px_-10px_rgba(80,220,200,0.55)] transition-transform hover:scale-[1.02] active:scale-[0.98]"
               >

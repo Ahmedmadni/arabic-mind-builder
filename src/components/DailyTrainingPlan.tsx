@@ -6,6 +6,7 @@ import { createDailyTrainingPlan } from "../lib/dailyTrainingPlan";
 import { useLocalDay } from "../hooks/useLocalDay";
 import { useHistory } from "../store/useHistory";
 import { play, unlockAudio } from "../lib/neuralAudio";
+import { preloadGame } from "../lib/gameRegistry";
 
 export function DailyTrainingPlan() {
   const day = useLocalDay();
@@ -73,11 +74,13 @@ export function DailyTrainingPlan() {
               <Link
                 to="/play/$id"
                 params={{ id: exercise.id }}
+                onPointerEnter={() => { void preloadGame(exercise.id).catch(() => undefined); }}
+                onFocus={() => { void preloadGame(exercise.id).catch(() => undefined); }}
                 onClick={() => { unlockAudio(); play("tap"); }}
                 className="mt-4 flex min-h-11 items-center justify-center rounded-xl border border-teal-500/35 bg-teal-900/20 px-3 py-2 text-sm font-bold text-teal-800 transition-colors hover:bg-teal-500/15 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-500"
                 aria-label={`${step.completed ? "إعادة" : "بدء"} تمرين ${exercise.title}`}
               >
-                {step.completed ? "العب مرة أخرى" : "ابدأ التمرين"} <span aria-hidden="true" className="mr-1">←</span>
+                {step.completed ? "العب مرة أخرى" : "ابدأ التمرين"} <span aria-hidden="true" className="ms-1">←</span>
               </Link>
             </li>
           );
@@ -94,10 +97,12 @@ export function DailyTrainingPlan() {
           <Link
             to="/play/$id"
             params={{ id: next.exerciseId }}
+            onPointerEnter={() => { void preloadGame(next.exerciseId).catch(() => undefined); }}
+            onFocus={() => { void preloadGame(next.exerciseId).catch(() => undefined); }}
             className="inline-flex min-h-11 items-center justify-center rounded-xl bg-amber-500 px-5 py-2 text-sm font-extrabold text-teal-950 hover:bg-amber-400"
             onClick={() => { unlockAudio(); play("tap"); }}
           >
-            {completedCount ? "متابعة الخطة" : "ابدأ خطتي"} <span aria-hidden="true" className="mr-1">←</span>
+            {completedCount ? "متابعة الخطة" : "ابدأ خطتي"} <span aria-hidden="true" className="ms-1">←</span>
           </Link>
         ) : (
           <Link to="/progress" className="inline-flex min-h-11 items-center rounded-xl bg-teal-500 px-5 py-2 text-sm font-bold text-teal-950">
