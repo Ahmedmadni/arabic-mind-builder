@@ -2,7 +2,7 @@ import { create } from "zustand";
 import { persist } from "zustand/middleware";
 import { accountPersistence } from "../lib/accountStorage";
 import { getExercise, type ExerciseId } from "../lib/exercises";
-import { isScoreScope, type ScoreScope } from "../lib/scoreScope";
+import { isScoreScope, normalizeScoreScopeForExercise, type ScoreScope } from "../lib/scoreScope";
 
 export interface PendingSession {
   id: string;
@@ -38,7 +38,7 @@ export function normalizePendingSessions(value: unknown): PendingSession[] {
       exerciseId: item.exerciseId as ExerciseId,
       score: item.score,
       timestamp: item.timestamp,
-      scoreScope: isScoreScope(item.scoreScope) ? item.scoreScope : "legacy",
+      scoreScope: normalizeScoreScopeForExercise(item.exerciseId as ExerciseId, item.scoreScope),
     });
   }
   return pending;
