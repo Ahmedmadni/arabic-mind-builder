@@ -225,11 +225,11 @@ export function ObjectTrackingGame() {
                       <button
                         key={id}
                         type="button"
-                        aria-label={"الموقع " + (position + 1)}
+                        aria-label={"الموقع " + (position + 1) + (highlight ? "، هدف للتتبع" : "") + (picked ? "، محدد" : "") + (reveal ? "، كان هدفًا" : "")}
                         aria-pressed={phase === "select" ? picked : undefined}
                         disabled={phase !== "select"}
                         onClick={() => toggle(id)}
-                        className={"absolute flex h-[17%] w-[17%] items-center justify-center rounded-full border-2 shadow-lg transition-[left,top,background-color,border-color,box-shadow] ease-in-out focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-500 " +
+                        className={"absolute flex h-[17%] min-h-11 w-[17%] min-w-11 items-center justify-center rounded-full border-2 shadow-lg transition-[left,top,background-color,border-color,box-shadow] ease-in-out focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-500 " +
                           (highlight || reveal
                             ? "border-amber-200 bg-amber-400 shadow-[0_0_38px_rgba(245,182,74,.85)] "
                             : picked ? "border-teal-200 bg-teal-400 shadow-[0_0_30px_rgba(80,220,200,.6)] "
