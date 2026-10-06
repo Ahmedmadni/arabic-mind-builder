@@ -261,7 +261,9 @@ export function syncProgress(): Promise<void> {
       await hydrateFromCloud(scope);
       while (isCurrentScope(scope) && useSyncQueue.getState().pending.length > 0) {
         const pending = useSyncQueue.getState().pending.slice(0, 100);
-        const best = { ...useBestScores.getState().bestScores };
+        const bestState = useBestScores.getState();
+        const best = { ...bestState.bestScores };
+        const scopedBest = bestState.scopedBestScores;
         const achievements = { ...useAchievements.getState().unlocked };
         const stats = statsSnapshot(scope.userId!);
         await request(scope, () =>
@@ -273,6 +275,7 @@ export function syncProgress(): Promise<void> {
                 user_id: scope.userId!,
                 exercise_id: s.exerciseId,
                 score: s.score,
+                score_scope: s.scoreScope,
                 created_at: new Date(s.timestamp).toISOString(),
               })),
               { onConflict: "id", ignoreDuplicates: true },
@@ -280,6 +283,52 @@ export function syncProgress(): Promise<void> {
             .abortSignal(AbortSignal.timeout(15000)),
         );
 
+        const syncedScopes = new Set<string>();
+        for (const session of pending) {
+          const key = `${session.exerciseId}\u0000${session.scoreScope}`;
+          if (syncedScopes.has(key)) continue;
+          syncedScopes.add(key);
+
+          const exerciseId = session.exerciseId;
+          const scoreScope: ScoreScope = session.scoreScope;
+          const score = scopedBest[exerciseId]?.[scoreScope];
+          const exercise = getExercise(exerciseId);
+          if (score === undefined || !Number.isFinite(score) || !exercise) continue;
+
+          const row = {
+            user_id: scope.userId!,
+            exercise_id: exerciseId,
+            score_scope: scoreScope,
+            score,
+            updated_at: new Date().toISOString(),
+          };
+          await request(scope, () =>
+            supabase
+              .from("best_scores_by_difficulty")
+              .upsert(row, {
+                onConflict: "user_id,exercise_id,score_scope",
+                ignoreDuplicates: true,
+              })
+              .abortSignal(AbortSignal.timeout(15000)),
+          );
+          await request(scope, () => {
+            const update = supabase
+              .from("best_scores_by_difficulty")
+              .update({ score, updated_at: row.updated_at })
+              .eq("user_id", scope.userId!)
+              .eq("exercise_id", exerciseId)
+              .eq("score_scope", scoreScope);
+            return (
+              exercise.scoreDirection === "higher"
+                ? update.lt("score", score)
+                : update.gt("score", score)
+            ).abortSignal(AbortSignal.timeout(15000));
+          });
+        }
+
+        // Keep the legacy aggregate table updated so an old deployed client
+        // remains usable during the staged cutover. New UI never uses this
+        // cross-difficulty value as its personal best.
         for (const exerciseId of new Set(pending.map((s) => s.exerciseId))) {
           const score = best[exerciseId];
           const exercise = getExercise(exerciseId);
