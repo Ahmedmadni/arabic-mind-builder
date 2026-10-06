@@ -1,44 +1,58 @@
 import { lazy, type ComponentType, type LazyExoticComponent } from "react";
 import type { ExerciseId } from "./exercises";
 
+type GameModule = { default: ComponentType };
+type GameLoader = () => Promise<GameModule>;
 type LazyGame = LazyExoticComponent<ComponentType>;
 
-function lazyNamed<TModule, TKey extends keyof TModule>(
+function named<TModule, TKey extends keyof TModule>(
   loader: () => Promise<TModule>,
   exportName: TKey,
-): LazyGame {
-  return lazy(async () => {
+): GameLoader {
+  return async () => {
     const mod = await loader();
     return { default: mod[exportName] as ComponentType };
-  });
+  };
 }
 
 /**
- * Keep each game behind a dynamic import so opening one exercise doesn't
- * eagerly load the implementation of every other game in the catalog.
+ * One dynamic importer per exercise. Vite can turn these boundaries into
+ * separate chunks instead of shipping all game implementations together.
  */
-export const GAME_COMPONENTS: Record<ExerciseId, LazyGame> = {
-  "digit-span": lazyNamed(() => import("../games/digitSpan/DigitSpanGame"), "DigitSpanGame"),
-  sequence: lazyNamed(() => import("../games/sequence/SequenceGame"), "SequenceGame"),
-  "card-match": lazyNamed(() => import("../games/cardMatch/CardMatchGame"), "CardMatchGame"),
-  stroop: lazyNamed(() => import("../games/stroop/StroopGame"), "StroopGame"),
-  "mental-math": lazyNamed(() => import("../games/mentalMath/MentalMathGame"), "MentalMathGame"),
-  "reaction-time": lazyNamed(() => import("../games/reactionTime/ReactionTimeGame"), "ReactionTimeGame"),
-  "word-recall": lazyNamed(() => import("../games/wordRecall/WordRecallGame"), "WordRecallGame"),
-  "n-back": lazyNamed(() => import("../games/nBack/NBackGame"), "NBackGame"),
-  schulte: lazyNamed(() => import("../games/schulte/SchulteGame"), "SchulteGame"),
-  "odd-one-out": lazyNamed(() => import("../games/oddOneOut/OddOneOutGame"), "OddOneOutGame"),
-  "go-no-go": lazyNamed(() => import("../games/goNoGo/GoNoGoGame"), "GoNoGoGame"),
-  "mental-rotation": lazyNamed(() => import("../games/mentalRotation/MentalRotationGame"), "MentalRotationGame"),
-  anagram: lazyNamed(() => import("../games/anagram/AnagramGame"), "AnagramGame"),
-  "spatial-span": lazyNamed(() => import("../games/spatialSpan/SpatialSpanGame"), "SpatialSpanGame"),
-  "trail-switch": lazyNamed(() => import("../games/trailSwitch/TrailSwitchGame"), "TrailSwitchGame"),
-  "pattern-recall": lazyNamed(() => import("../games/patternRecall/PatternRecallGame"), "PatternRecallGame"),
-  "symbol-code": lazyNamed(() => import("../games/symbolCode/SymbolCodeGame"), "SymbolCodeGame"),
-  "rule-switch": lazyNamed(() => import("../games/ruleSwitch/RuleSwitchGame"), "RuleSwitchGame"),
-  "rapid-count": lazyNamed(() => import("../games/rapidCount/RapidCountGame"), "RapidCountGame"),
-  "reverse-span": lazyNamed(() => import("../games/reverseSpan/ReverseSpanGame"), "ReverseSpanGame"),
-  "object-tracking": lazyNamed(() => import("../games/objectTracking/ObjectTrackingGame"), "ObjectTrackingGame"),
-  "planning-tower": lazyNamed(() => import("../games/planningTower/PlanningTowerGame"), "PlanningTowerGame"),
-  "rule-discovery": lazyNamed(() => import("../games/ruleDiscovery/RuleDiscoveryGame"), "RuleDiscoveryGame"),
+export const GAME_LOADERS: Record<ExerciseId, GameLoader> = {
+  "digit-span": named(() => import("../games/digitSpan/DigitSpanGame"), "DigitSpanGame"),
+  sequence: named(() => import("../games/sequence/SequenceGame"), "SequenceGame"),
+  "card-match": named(() => import("../games/cardMatch/CardMatchGame"), "CardMatchGame"),
+  stroop: named(() => import("../games/stroop/StroopGame"), "StroopGame"),
+  "mental-math": named(() => import("../games/mentalMath/MentalMathGame"), "MentalMathGame"),
+  "reaction-time": named(() => import("../games/reactionTime/ReactionTimeGame"), "ReactionTimeGame"),
+  "word-recall": named(() => import("../games/wordRecall/WordRecallGame"), "WordRecallGame"),
+  "n-back": named(() => import("../games/nBack/NBackGame"), "NBackGame"),
+  schulte: named(() => import("../games/schulte/SchulteGame"), "SchulteGame"),
+  "odd-one-out": named(() => import("../games/oddOneOut/OddOneOutGame"), "OddOneOutGame"),
+  "go-no-go": named(() => import("../games/goNoGo/GoNoGoGame"), "GoNoGoGame"),
+  "mental-rotation": named(() => import("../games/mentalRotation/MentalRotationGame"), "MentalRotationGame"),
+  anagram: named(() => import("../games/anagram/AnagramGame"), "AnagramGame"),
+  "spatial-span": named(() => import("../games/spatialSpan/SpatialSpanGame"), "SpatialSpanGame"),
+  "trail-switch": named(() => import("../games/trailSwitch/TrailSwitchGame"), "TrailSwitchGame"),
+  "pattern-recall": named(() => import("../games/patternRecall/PatternRecallGame"), "PatternRecallGame"),
+  "symbol-code": named(() => import("../games/symbolCode/SymbolCodeGame"), "SymbolCodeGame"),
+  "rule-switch": named(() => import("../games/ruleSwitch/RuleSwitchGame"), "RuleSwitchGame"),
+  "rapid-count": named(() => import("../games/rapidCount/RapidCountGame"), "RapidCountGame"),
+  "reverse-span": named(() => import("../games/reverseSpan/ReverseSpanGame"), "ReverseSpanGame"),
+  "object-tracking": named(() => import("../games/objectTracking/ObjectTrackingGame"), "ObjectTrackingGame"),
+  "planning-tower": named(() => import("../games/planningTower/PlanningTowerGame"), "PlanningTowerGame"),
+  "rule-discovery": named(() => import("../games/ruleDiscovery/RuleDiscoveryGame"), "RuleDiscoveryGame"),
 };
+
+export const GAME_COMPONENTS = Object.fromEntries(
+  Object.entries(GAME_LOADERS).map(([id, loader]) => [id, lazy(loader)]),
+) as Record<ExerciseId, LazyGame>;
+
+/**
+ * Warm only the game the user is likely to open next. The browser/module
+ * runtime reuses the same dynamic-import module when React.lazy renders it.
+ */
+export function preloadGame(id: ExerciseId): Promise<void> {
+  return GAME_LOADERS[id]().then(() => undefined);
+}
