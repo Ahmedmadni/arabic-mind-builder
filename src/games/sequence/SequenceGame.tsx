@@ -11,10 +11,10 @@ import { useSequence } from "./useSequence";
 const exercise = getExercise("sequence")!;
 
 const PADS = [
-  { id: 0, base: "bg-teal-900", lit: "bg-teal-700" },
-  { id: 1, base: "bg-teal-500", lit: "bg-teal-500/70" },
-  { id: 2, base: "bg-amber-500", lit: "bg-amber-600" },
-  { id: 3, base: "bg-coral-500", lit: "bg-coral-600" },
+  { id: 0, symbol: "●", base: "bg-teal-900", lit: "bg-teal-700" },
+  { id: 1, symbol: "▲", base: "bg-teal-500", lit: "bg-teal-500/70" },
+  { id: 2, symbol: "■", base: "bg-amber-500", lit: "bg-amber-600" },
+  { id: 3, symbol: "◆", base: "bg-coral-500", lit: "bg-coral-600" },
 ];
 
 export function SequenceGame() {
@@ -46,8 +46,8 @@ export function SequenceGame() {
         {phase === "idle" && (
           <div className="mx-auto flex w-full max-w-sm flex-col items-center gap-5 rounded-3xl bg-paper-raised p-7 text-center shadow-card">
             <p className="text-sm leading-relaxed text-ink-soft">
-              راقب تسلسل الألوان وكرّره بنفس الترتيب بالضغط على المربعات. كل جولة بيتضاف لون جديد
-              للتسلسل.
+              راقب تسلسل الألوان والرموز وكرّره بنفس الترتيب بالضغط على المربعات. كل جولة بيتضاف عنصر جديد
+              للتسلسل. الرموز بتساعدك تميّز المربعات حتى لو بعض الألوان متشابهة بالنسبالك.
             </p>
             <Button onClick={() => { unlockAudio(); play("start"); start(); }}>ابدأ التمرين</Button>
           </div>
@@ -73,12 +73,19 @@ export function SequenceGame() {
                   aria-label={`لون ${pad.id + 1}`}
                   disabled={phase !== "input"}
                   onClick={() => pressPad(pad.id)}
-                  className={`aspect-square rounded-3xl shadow-card transition-all duration-150 ease-out disabled:cursor-default ${
+                  className={`relative aspect-square rounded-3xl shadow-card transition-all duration-150 ease-out disabled:cursor-default ${
                     isWrong ? "bg-coral-600" : isActive ? pad.lit : pad.base
                   } ${isActive ? "scale-95 brightness-125" : "scale-100"} ${
                     phase === "input" ? "hover:brightness-110 active:scale-95" : ""
                   }`}
-                />
+                >
+                  <span
+                    aria-hidden="true"
+                    className="pointer-events-none absolute inset-0 flex items-center justify-center text-4xl font-black text-teal-950/70"
+                  >
+                    {pad.symbol}
+                  </span>
+                </button>
               );
             })}
           </div>
