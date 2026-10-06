@@ -28,6 +28,22 @@ export function scoreScopeForExercise(
   return EXERCISE_DIFFICULTY[id] === "fixed" ? "fixed" : difficulty;
 }
 
+/**
+ * Pre-scope data from a fixed-rule game is still comparable and can safely
+ * join the fixed pool. Historical data from difficulty-sensitive games stays
+ * legacy because its original level cannot be reconstructed.
+ */
+export function normalizeScoreScopeForExercise(
+  id: ExerciseId,
+  value: unknown,
+): ScoreScope {
+  if (isScoreScope(value)) {
+    if (value === "legacy" && EXERCISE_DIFFICULTY[id] === "fixed") return "fixed";
+    return value;
+  }
+  return EXERCISE_DIFFICULTY[id] === "fixed" ? "fixed" : "legacy";
+}
+
 export function scoreScopeLabel(scope: ScoreScope): string {
   if (scope === "fixed") return "قواعد ثابتة";
   if (scope === "legacy") return "نتيجة قديمة";
