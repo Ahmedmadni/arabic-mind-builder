@@ -1,35 +1,9 @@
 import { EXERCISES, type ExerciseId } from "./exercises";
 import { getExerciseForDay } from "./dailyChallenge";
 import type { SessionRecord } from "../store/useHistory";
+import { EXERCISE_DOMAIN } from "./exerciseLibrary";
 
-/** Grouping for training variety, not a clinical classification or diagnosis. */
-type TrainingGroup = "memory" | "attention" | "flexibility";
-const GROUP: Record<ExerciseId, TrainingGroup> = {
-  "digit-span": "memory",
-  "sequence": "memory",
-  "card-match": "memory",
-  "stroop": "attention",
-  "mental-math": "attention",
-  "reaction-time": "attention",
-  "word-recall": "memory",
-  "n-back": "memory",
-  "schulte": "attention",
-  "odd-one-out": "attention",
-  "go-no-go": "attention",
-  "mental-rotation": "flexibility",
-  "anagram": "flexibility",
-  "spatial-span": "memory",
-  "trail-switch": "flexibility",
-  "pattern-recall": "memory",
-  "symbol-code": "attention",
-  "rule-switch": "flexibility",
-  "rapid-count": "attention",
-  "reverse-span": "memory",
-  "object-tracking": "attention",
-  "planning-tower": "flexibility",
-  "rule-discovery": "flexibility",
-};
-
+/** Broad training domains shared with the exercise library. */
 export interface TrainingStep {
   exerciseId: ExerciseId;
   reason: string;
@@ -112,7 +86,7 @@ export function createDailyTrainingPlan(history: History, day: string): Training
 
     return {
       exerciseId: exercise.id,
-      group: GROUP[exercise.id],
+      group: EXERCISE_DOMAIN[exercise.id],
       priority,
       reason,
       completed: all.some((r) => r.timestamp >= dayStart && r.timestamp < dayEnd),
