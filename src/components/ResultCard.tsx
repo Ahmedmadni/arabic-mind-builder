@@ -13,6 +13,7 @@ import { useHistory } from "../store/useHistory";
 import { useLocalDay } from "../hooks/useLocalDay";
 import { createDailyTrainingPlan } from "../lib/dailyTrainingPlan";
 import { getExercise } from "../lib/exercises";
+import { compareScores, formatScoreMagnitude } from "../lib/scoreComparison";
 
 interface ResultCardProps {
   exercise: ExerciseMeta;
@@ -30,6 +31,14 @@ export function ResultCard({ exercise, score, best, isNewBest, onRetry }: Result
   const day = useLocalDay();
   const history = useHistory((s) => s.history);
   const trainingPlan = useMemo(() => createDailyTrainingPlan(history, day), [day, history]);
+  const exerciseRecords = history[exercise.id] ?? [];
+  const latestRecord = exerciseRecords[exerciseRecords.length - 1];
+  const previousRecord = latestRecord?.score === score
+    ? exerciseRecords[exerciseRecords.length - 2]
+    : latestRecord;
+  const comparison = previousRecord
+    ? compareScores(score, previousRecord.score, exercise.scoreDirection)
+    : null;
   const onDailyPlan = trainingPlan.some((step) => step.exerciseId === exercise.id);
   const nextStep = trainingPlan.find((step) => !step.completed);
   const nextExercise = nextStep ? getExercise(nextStep.exerciseId) : undefined;
@@ -77,6 +86,24 @@ export function ResultCard({ exercise, score, best, isNewBest, onRetry }: Result
             أفضل نتيجة ليك:{" "}
             <span className="font-numeric font-semibold text-teal-800">{displayedBest}</span>{" "}
             {exercise.scoreUnit}
+          </p>
+        )}
+
+        {comparison && (
+          <p
+            className={`rounded-full border px-3 py-1.5 text-xs font-bold ${
+              comparison.trend === "improved"
+                ? "border-teal-500/30 bg-teal-500/10 text-teal-800"
+                : comparison.trend === "declined"
+                  ? "border-coral-500/25 bg-coral-500/10 text-coral-500"
+                  : "border-white/10 bg-white/[0.03] text-ink-soft"
+            }`}
+          >
+            {comparison.trend === "improved"
+              ? `تحسّن عن المحاولة السابقة بـ ${formatScoreMagnitude(comparison.magnitude)} ${exercise.scoreUnit}`
+              : comparison.trend === "declined"
+                ? `تراجع عن المحاولة السابقة بفارق ${formatScoreMagnitude(comparison.magnitude)} ${exercise.scoreUnit}`
+                : "نفس نتيجة المحاولة السابقة"}
           </p>
         )}
 
