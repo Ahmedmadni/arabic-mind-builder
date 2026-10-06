@@ -12,6 +12,9 @@ import { useDifficulty } from "../../store/useDifficulty";
 import { isNBackMatch, nBackLevel, pickNBackLetter } from "./logic";
 
 const exercise = getExercise("n-back")!;
+const TOTAL_TRIALS = 20;
+const STEP_MS = 2200;
+type Phase = "idle" | "playing" | "paused" | "result";
 
 export function NBackGame() {
   const configuredN = nBackLevel(useDifficulty((s) => s.difficulty));
