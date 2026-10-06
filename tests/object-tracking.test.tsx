@@ -18,7 +18,7 @@ beforeEach(() => {
   vi.useFakeTimers();
   vi.spyOn(Math, "random").mockReturnValue(0.12);
   Object.defineProperty(document, "hidden", { configurable: true, value: false });
-  useBestScores.setState({ bestScores: {} });
+  useBestScores.setState({ bestScores: {}, scopedBestScores: {} });
   useDifficulty.setState({ difficulty: "easy" });
   vi.mocked(recordCompletion).mockClear();
 });
