@@ -2,16 +2,19 @@ import { create } from "zustand";
 import { persist } from "zustand/middleware";
 import { accountPersistence } from "../lib/accountStorage";
 import { getExercise, type ExerciseId } from "../lib/exercises";
+import { isScoreScope, type ScoreScope } from "../lib/scoreScope";
 
 export interface PendingSession {
   id: string;
   exerciseId: ExerciseId;
   score: number;
   timestamp: number;
+  scoreScope: ScoreScope;
 }
 
 /** Only restore well-formed local sessions. Syntax-valid JSON may still contain a corrupt shape.
  * Keep valid entries in their original order, dropping duplicate IDs so retries stay idempotent.
+ * Pre-scope queue entries are preserved as legacy instead of being discarded.
  */
 export function normalizePendingSessions(value: unknown): PendingSession[] {
   if (!Array.isArray(value)) return [];
@@ -26,7 +29,8 @@ export function normalizePendingSessions(value: unknown): PendingSession[] {
       typeof item.exerciseId !== "string" || !getExercise(item.exerciseId) ||
       typeof item.score !== "number" || !Number.isFinite(item.score) ||
       typeof item.timestamp !== "number" || !Number.isSafeInteger(item.timestamp) ||
-      item.timestamp <= 0 || item.timestamp > 8_640_000_000_000_000
+      item.timestamp <= 0 || item.timestamp > 8_640_000_000_000_000 ||
+      (item.scoreScope !== undefined && !isScoreScope(item.scoreScope))
     ) continue;
     seen.add(item.id);
     pending.push({
@@ -34,6 +38,7 @@ export function normalizePendingSessions(value: unknown): PendingSession[] {
       exerciseId: item.exerciseId as ExerciseId,
       score: item.score,
       timestamp: item.timestamp,
+      scoreScope: isScoreScope(item.scoreScope) ? item.scoreScope : "legacy",
     });
   }
   return pending;
