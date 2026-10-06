@@ -148,7 +148,7 @@ export function PlanningTowerGame() {
             <div className="flex items-center justify-between gap-3 rounded-2xl border border-white/10 bg-white/[0.03] px-4 py-3 text-xs text-ink-soft">
               <span>
                 الحد الأدنى لهذا المستوى:
-                <strong className="font-numeric mr-1 text-teal-900">{optimal}</strong>
+                <strong className="font-numeric ms-1 text-teal-900">{optimal}</strong>
               </span>
               <button
                 type="button"
