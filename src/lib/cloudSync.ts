@@ -11,6 +11,11 @@ import { useSyncQueue, useSyncStatus } from "../store/useSyncQueue";
 import { getAccountScope, isCurrentScope, type AccountScope } from "./accountStorage";
 import { useProgressAccount } from "./progressAccount";
 import type { LeaderboardResult } from "./leaderboard";
+import { isScoreScope, normalizeScoreScopeForExercise, type ScoreScope } from "./scoreScope";
+
+function improves(direction: "higher" | "lower", current: number | undefined, candidate: number) {
+  return current === undefined || (direction === "higher" ? candidate > current : candidate < current);
+}
 
 function assertCurrent(scope: AccountScope) {
   if (!scope.userId || !isCurrentScope(scope)) throw new Error("Account changed");
@@ -43,11 +48,18 @@ export function mergeDatedStreak(
 export async function hydrateFromCloud(scope = getAccountScope()) {
   assertCurrent(scope);
   const userId = scope.userId!;
-  const [bestRows, achievementRows, stats, sessions] = await Promise.all([
+  const [bestRows, scopedBestRows, achievementRows, stats, sessions] = await Promise.all([
     request(scope, () =>
       supabase
         .from("best_scores")
         .select("exercise_id, score")
+        .eq("user_id", userId)
+        .abortSignal(AbortSignal.timeout(15000)),
+    ),
+    request(scope, () =>
+      supabase
+        .from("best_scores_by_difficulty")
+        .select("exercise_id, score_scope, score")
         .eq("user_id", userId)
         .abortSignal(AbortSignal.timeout(15000)),
     ),
@@ -69,7 +81,7 @@ export async function hydrateFromCloud(scope = getAccountScope()) {
     request(scope, () =>
       supabase
         .from("sessions")
-        .select("id, exercise_id, score, created_at")
+        .select("id, exercise_id, score, score_scope, created_at")
         .eq("user_id", userId)
         .order("created_at", { ascending: false })
         .limit(500)
@@ -78,19 +90,44 @@ export async function hydrateFromCloud(scope = getAccountScope()) {
   ]);
   assertCurrent(scope);
 
-  const best = { ...useBestScores.getState().bestScores };
+  const bestState = useBestScores.getState();
+  const best = { ...bestState.bestScores };
+  const scopedBest = Object.fromEntries(
+    Object.entries(bestState.scopedBestScores).map(([id, scopes]) => [id, { ...(scopes ?? {}) }]),
+  ) as typeof bestState.scopedBestScores;
+
+  // Legacy flat scores remain readable during the staged cutover. Fixed-rule
+  // games can safely map them into "fixed"; difficulty-sensitive games keep
+  // them in "legacy" because the originating level is unknowable.
   for (const row of bestRows ?? []) {
     const exercise = getExercise(row.exercise_id);
     const score = Number(row.score);
     if (!exercise || !Number.isFinite(score)) continue;
-    const local = best[exercise.id];
-    if (
-      local === undefined ||
-      (exercise.scoreDirection === "higher" ? score > local : score < local)
-    )
-      best[exercise.id] = score;
+    if (improves(exercise.scoreDirection, best[exercise.id], score)) best[exercise.id] = score;
+
+    const historicalScope = normalizeScoreScopeForExercise(exercise.id, "legacy");
+    const localScoped = scopedBest[exercise.id]?.[historicalScope];
+    if (improves(exercise.scoreDirection, localScoped, score)) {
+      scopedBest[exercise.id] = {
+        ...(scopedBest[exercise.id] ?? {}),
+        [historicalScope]: score,
+      };
+    }
   }
-  useBestScores.setState({ bestScores: best });
+
+  // New clients render and compare only scores from the same score scope.
+  for (const row of scopedBestRows ?? []) {
+    const exercise = getExercise(row.exercise_id);
+    const score = Number(row.score);
+    if (!exercise || !Number.isFinite(score) || !isScoreScope(row.score_scope)) continue;
+    const scope = normalizeScoreScopeForExercise(exercise.id, row.score_scope);
+    const local = scopedBest[exercise.id]?.[scope];
+    if (improves(exercise.scoreDirection, local, score)) {
+      scopedBest[exercise.id] = { ...(scopedBest[exercise.id] ?? {}), [scope]: score };
+    }
+    if (improves(exercise.scoreDirection, best[exercise.id], score)) best[exercise.id] = score;
+  }
+  useBestScores.setState({ bestScores: best, scopedBestScores: scopedBest });
 
   const unlocked = { ...useAchievements.getState().unlocked };
   for (const row of achievementRows ?? []) {
@@ -134,7 +171,12 @@ export async function hydrateFromCloud(scope = getAccountScope()) {
     const exercise = getExercise(row.exercise_id);
     const timestamp = Date.parse(row.created_at);
     if (!exercise || !Number.isFinite(Number(row.score)) || !Number.isFinite(timestamp)) continue;
-    (grouped[exercise.id] ??= []).push({ id: row.id, score: Number(row.score), timestamp });
+    (grouped[exercise.id] ??= []).push({
+      id: row.id,
+      score: Number(row.score),
+      timestamp,
+      scoreScope: normalizeScoreScopeForExercise(exercise.id, row.score_scope),
+    });
   }
   for (const [id, records] of Object.entries(grouped)) {
     const exerciseId = id as ExerciseId;
@@ -235,7 +277,9 @@ export function syncProgress(): Promise<void> {
       await hydrateFromCloud(scope);
       while (isCurrentScope(scope) && useSyncQueue.getState().pending.length > 0) {
         const pending = useSyncQueue.getState().pending.slice(0, 100);
-        const best = { ...useBestScores.getState().bestScores };
+        const bestState = useBestScores.getState();
+        const best = { ...bestState.bestScores };
+        const scopedBest = bestState.scopedBestScores;
         const achievements = { ...useAchievements.getState().unlocked };
         const stats = statsSnapshot(scope.userId!);
         await request(scope, () =>
@@ -247,6 +291,7 @@ export function syncProgress(): Promise<void> {
                 user_id: scope.userId!,
                 exercise_id: s.exerciseId,
                 score: s.score,
+                score_scope: s.scoreScope,
                 created_at: new Date(s.timestamp).toISOString(),
               })),
               { onConflict: "id", ignoreDuplicates: true },
@@ -254,6 +299,52 @@ export function syncProgress(): Promise<void> {
             .abortSignal(AbortSignal.timeout(15000)),
         );
 
+        const syncedScopes = new Set<string>();
+        for (const session of pending) {
+          const key = `${session.exerciseId}\u0000${session.scoreScope}`;
+          if (syncedScopes.has(key)) continue;
+          syncedScopes.add(key);
+
+          const exerciseId = session.exerciseId;
+          const scoreScope: ScoreScope = session.scoreScope;
+          const score = scopedBest[exerciseId]?.[scoreScope];
+          const exercise = getExercise(exerciseId);
+          if (score === undefined || !Number.isFinite(score) || !exercise) continue;
+
+          const row = {
+            user_id: scope.userId!,
+            exercise_id: exerciseId,
+            score_scope: scoreScope,
+            score,
+            updated_at: new Date().toISOString(),
+          };
+          await request(scope, () =>
+            supabase
+              .from("best_scores_by_difficulty")
+              .upsert(row, {
+                onConflict: "user_id,exercise_id,score_scope",
+                ignoreDuplicates: true,
+              })
+              .abortSignal(AbortSignal.timeout(15000)),
+          );
+          await request(scope, () => {
+            const update = supabase
+              .from("best_scores_by_difficulty")
+              .update({ score, updated_at: row.updated_at })
+              .eq("user_id", scope.userId!)
+              .eq("exercise_id", exerciseId)
+              .eq("score_scope", scoreScope);
+            return (
+              exercise.scoreDirection === "higher"
+                ? update.lt("score", score)
+                : update.gt("score", score)
+            ).abortSignal(AbortSignal.timeout(15000));
+          });
+        }
+
+        // Keep the legacy aggregate table updated so an old deployed client
+        // remains usable during the staged cutover. New UI never uses this
+        // cross-difficulty value as its personal best.
         for (const exerciseId of new Set(pending.map((s) => s.exerciseId))) {
           const score = best[exerciseId];
           const exercise = getExercise(exerciseId);

@@ -15,7 +15,7 @@ vi.mock("../src/components/SynapsePulse", () => ({ SynapsePulse: () => null }));
 beforeEach(() => {
   vi.useFakeTimers();
   useDifficulty.setState({ difficulty: "medium" });
-  useBestScores.setState({ bestScores: {} });
+  useBestScores.setState({ bestScores: {}, scopedBestScores: {} });
   Object.defineProperty(document, "hidden", { configurable: true, value: false });
 });
 afterEach(() => {

@@ -18,7 +18,7 @@ vi.mock("../src/components/ResultCard", () => ({
 }));
 
 beforeEach(() => {
-  useBestScores.setState({ bestScores: {} });
+  useBestScores.setState({ bestScores: {}, scopedBestScores: {} });
   useDifficulty.setState({ difficulty: "easy" });
   vi.mocked(recordCompletion).mockClear();
 });

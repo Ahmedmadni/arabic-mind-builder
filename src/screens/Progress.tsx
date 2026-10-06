@@ -3,7 +3,7 @@ import { Header } from "../components/Header";
 import { TrendChart } from "../components/TrendChart";
 import { EXERCISE_ICONS } from "../components/Icons";
 import { EXERCISES } from "../lib/exercises";
-import { useHistory } from "../store/useHistory";
+import { getSessionScoreScope, useHistory } from "../store/useHistory";
 import { useBestScores } from "../store/useBestScores";
 import { useDailyChallenge } from "../store/useDailyChallenge";
 import { useActivityStreak } from "../store/useActivityStreak";
@@ -12,12 +12,16 @@ import { ACHIEVEMENTS } from "../lib/achievements";
 import { NeuralSkillMap } from "../components/brain/NeuralSkillMap";
 import { getVisibleStreak } from "../lib/dailyChallenge";
 import { useLocalDay } from "../hooks/useLocalDay";
+import { scoreScopeForExercise, scoreScopeLabel } from "../lib/scoreScope";
+import { preloadGame } from "../lib/gameRegistry";
+import { useDifficulty } from "../store/useDifficulty";
 
 export function Progress() {
   const day = useLocalDay();
   const lastCompletedDate = useDailyChallenge((s) => s.lastCompletedDate);
   const lastActiveDate = useActivityStreak((s) => s.lastActiveDate);
   const history = useHistory((s) => s.history);
+  const selectedDifficulty = useDifficulty((s) => s.difficulty);
   const bestScores = useBestScores((s) => s.bestScores);
   const dailyStreak = getVisibleStreak(lastCompletedDate, useDailyChallenge((s) => s.streak), day);
   const activityStreak = getVisibleStreak(lastActiveDate, useActivityStreak((s) => s.streak), day);
@@ -145,7 +149,11 @@ export function Progress() {
         )}
 
         {playedExercises.map((exercise) => {
-          const records = history[exercise.id] ?? [];
+          const allRecords = history[exercise.id] ?? [];
+          const scoreScope = scoreScopeForExercise(exercise.id, selectedDifficulty);
+          const records = allRecords.filter(
+            (record) => getSessionScoreScope(record, exercise.id) === scoreScope,
+          );
           const Icon = EXERCISE_ICONS[exercise.icon];
 
           return (
@@ -157,11 +165,16 @@ export function Progress() {
                   </span>
                   <div className="min-w-0">
                     <h3 className="font-display text-base font-bold text-teal-900">{exercise.title}</h3>
-                    <p className="text-xs text-ink-soft">{records.length} محاولة مسجّلة</p>
+                    <p className="text-xs text-ink-soft">
+                      {records.length} محاولة {scoreScope === "fixed" ? "مسجّلة" : `على مستوى ${scoreScopeLabel(scoreScope)}`}
+                      {allRecords.length > records.length ? ` · ${allRecords.length} إجمالي` : ""}
+                    </p>
                   </div>
                 </div>
                 <Link
                   to="/play/$id" params={{ id: exercise.id }}
+                  onPointerEnter={() => { void preloadGame(exercise.id).catch(() => undefined); }}
+                  onFocus={() => { void preloadGame(exercise.id).catch(() => undefined); }}
                   className="min-h-11 shrink-0 rounded-xl border border-white/10 bg-white/[0.03] px-3 py-1.5 text-xs font-bold text-teal-800 transition-colors hover:bg-white/[0.06]"
                 >
                   العب ←
@@ -173,7 +186,9 @@ export function Progress() {
                   <TrendChart data={records} direction={exercise.scoreDirection} />
                 ) : (
                   <p className="rounded-2xl border border-white/5 bg-white/[0.02] px-4 py-5 text-center text-sm text-ink-soft">
-                    العب مرتين على الأقل عشان يبدأ يظهر منحنى التقدّم.
+                    {records.length === 0 && allRecords.length > 0 && scoreScope !== "fixed"
+                      ? `لسه مفيش محاولة على مستوى ${scoreScopeLabel(scoreScope)}. سجل محاولتين على المستوى ده عشان يظهر منحنى مستقل.`
+                      : "العب مرتين على الأقل عشان يبدأ يظهر منحنى التقدّم."}
                   </p>
                 )}
               </div>

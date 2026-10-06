@@ -19,7 +19,7 @@ vi.mock("../src/components/ResultCard", () => ({
 
 beforeEach(() => {
   vi.spyOn(Math, "random").mockReturnValue(0.1);
-  useBestScores.setState({ bestScores: {} });
+  useBestScores.setState({ bestScores: {}, scopedBestScores: {} });
   useDifficulty.setState({ difficulty: "easy" });
   vi.mocked(recordCompletion).mockClear();
 });
