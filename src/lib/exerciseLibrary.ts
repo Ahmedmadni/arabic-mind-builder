@@ -13,7 +13,7 @@ export const EXERCISE_DIFFICULTY: Record<ExerciseId, DifficultyBehavior> = {
   "mental-math": "adaptive",
   "reaction-time": "fixed",
   "word-recall": "fixed",
-  "n-back": "fixed",
+  "n-back": "manual",
   schulte: "fixed",
   "odd-one-out": "fixed",
   "go-no-go": "fixed",

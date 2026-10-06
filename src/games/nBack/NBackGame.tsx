@@ -8,23 +8,17 @@ import { getExercise } from "../../lib/exercises";
 import { play, unlockAudio } from "../../lib/neuralAudio";
 import { useBestScores } from "../../store/useBestScores";
 import { recordCompletion } from "../../lib/recordCompletion";
+import { useDifficulty } from "../../store/useDifficulty";
+import { isNBackMatch, nBackLevel, pickNBackLetter } from "./logic";
 
 const exercise = getExercise("n-back")!;
-
-const LETTERS = ["ا", "ب", "ت", "ج", "ح", "د", "ر", "س", "ط", "ف", "ك", "م"];
 const TOTAL_TRIALS = 20;
 const STEP_MS = 2200;
-
 type Phase = "idle" | "playing" | "paused" | "result";
 
-function pickLetter(prev: string | null, matchNext: boolean): string {
-  if (prev && matchNext) return prev;
-  let l = LETTERS[Math.floor(Math.random() * LETTERS.length)];
-  if (prev && l === prev) l = LETTERS[(LETTERS.indexOf(l) + 1) % LETTERS.length];
-  return l;
-}
-
 export function NBackGame() {
+  const configuredN = nBackLevel(useDifficulty((s) => s.difficulty));
+  const [nLevel, setNLevel] = useState<1 | 2 | 3>(configuredN);
   const [phase, setPhase] = useState<Phase>("idle");
   const phaseRef = useRef<Phase>("idle");
   const finishedRef = useRef(false);
@@ -42,7 +36,8 @@ export function NBackGame() {
   const [isNewBest, setIsNewBest] = useState(false);
   const [pulseKey, setPulseKey] = useState(0);
 
-  const prevRef = useRef<string | null>(null);
+  const historyRef = useRef<string[]>([]);
+  const nRef = useRef<1 | 2 | 3>(configuredN);
   const isMatchRef = useRef<boolean>(false);
   const respondedRef = useRef<boolean>(false);
   const scoreRef = useRef(0);
@@ -90,7 +85,11 @@ export function NBackGame() {
       timer.current = null;
       // Pagehide/visibilitychange may fire between scheduling and callback.
       if (phaseRef.current !== "playing" || finishedRef.current || document.hidden) return;
-      prevRef.current = letter;
+      if (isMatchRef.current && !respondedRef.current) {
+        scoreRef.current = Math.max(0, scoreRef.current - 1);
+        setScore(scoreRef.current);
+      }
+      historyRef.current = [...historyRef.current, letter];
       advanceRef.current(index + 1);
     }, STEP_MS);
   }, []);
@@ -98,17 +97,14 @@ export function NBackGame() {
   const nextTrial = useCallback(
     (index: number) => {
       if (phaseRef.current !== "playing" || finishedRef.current) return;
-      if (prevRef.current && isMatchRef.current && !respondedRef.current) {
-        scoreRef.current = Math.max(0, scoreRef.current - 1);
-        setScore(scoreRef.current);
-      }
       if (index >= TOTAL_TRIALS) {
         finish(scoreRef.current);
         return;
       }
-      const shouldMatch = index > 0 && Math.random() < 0.35;
-      const letter = pickLetter(prevRef.current, shouldMatch);
-      isMatchRef.current = shouldMatch;
+      const canMatch = historyRef.current.length >= nRef.current;
+      const shouldMatch = canMatch && Math.random() < 0.35;
+      const letter = pickNBackLetter(historyRef.current, nRef.current, shouldMatch);
+      isMatchRef.current = isNBackMatch(historyRef.current, letter, nRef.current);
       respondedRef.current = false;
       setCurrent(letter);
       setTrial(index + 1);
@@ -153,10 +149,13 @@ export function NBackGame() {
   }, [scheduleCurrentTrial]);
 
   const start = useCallback(() => {
+    if (document.hidden) return;
     if (timer.current !== null) clearTimeout(timer.current);
     finishedRef.current = false;
     currentTrialRef.current = null;
-    prevRef.current = null;
+    historyRef.current = [];
+    nRef.current = nBackLevel(useDifficulty.getState().difficulty);
+    setNLevel(nRef.current);
     isMatchRef.current = false;
     respondedRef.current = false;
     scoreRef.current = 0;
@@ -186,14 +185,19 @@ export function NBackGame() {
 
       <main className="page-x page-bottom-safe mx-auto flex max-w-md flex-col gap-6 pt-8">
         {phase === "playing" && (
-          <StatsBar level={`${trial}/${TOTAL_TRIALS}`} score={score} scoreLabel="نقاط" />
+          <StatsBar level={`${trial}/${TOTAL_TRIALS} · ${nLevel}-Back`} score={score} scoreLabel="نقاط" />
         )}
 
         {phase === "idle" && (
           <div className="mx-auto flex w-full max-w-sm flex-col items-center gap-5 rounded-3xl bg-paper-raised p-7 text-center shadow-card">
             <p className="text-sm leading-relaxed text-ink-soft">
-              هيظهر لك حرف كل حوالي ثانيتين. اضغط «مطابق» فقط لو الحرف الحالي هو نفس الحرف اللي قبله
-              مباشرة. مجموع 20 محاولة.
+              هيظهر لك حرف كل حوالي ثانيتين. اضغط «مطابق» فقط لو الحرف الحالي يطابق
+              {configuredN === 1
+                ? " الحرف السابق مباشرة"
+                : configuredN === 2
+                  ? " الحرف اللي ظهر قبل خطوتين"
+                  : " الحرف اللي ظهر قبل 3 خطوات"}.
+              مجموع 20 محاولة.
             </p>
             <Button
               onClick={() => {
@@ -222,7 +226,7 @@ export function NBackGame() {
               <span className="font-display text-8xl font-black text-teal-900">{current}</span>
             </div>
             <Button variant="secondary" onClick={press}>
-              مطابق للسابق
+              {nLevel === 1 ? "مطابق للسابق" : nLevel === 2 ? "مطابق قبل خطوتين" : "مطابق قبل 3 خطوات"}
             </Button>
           </div>
         )}
