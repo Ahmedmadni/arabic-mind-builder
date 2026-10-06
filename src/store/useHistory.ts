@@ -13,7 +13,7 @@ export interface SessionRecord {
   id?: string;
   score: number;
   timestamp: number;
-  /** Missing only on very old in-memory objects; persisted legacy rows normalize to "legacy". */
+  /** Missing only on old in-memory objects; normalization maps fixed-rule history to "fixed" and unknown variable-rule history to "legacy". */
   scoreScope?: ScoreScope;
 }
 
