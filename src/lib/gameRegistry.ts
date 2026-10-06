@@ -3,13 +3,13 @@ import type { ExerciseId } from "./exercises";
 
 type LazyGame = LazyExoticComponent<ComponentType>;
 
-function lazyNamed<T extends Record<string, ComponentType>>(
-  loader: () => Promise<T>,
-  exportName: keyof T,
+function lazyNamed<TModule, TKey extends keyof TModule>(
+  loader: () => Promise<TModule>,
+  exportName: TKey,
 ): LazyGame {
   return lazy(async () => {
     const mod = await loader();
-    return { default: mod[exportName] };
+    return { default: mod[exportName] as ComponentType };
   });
 }
 
