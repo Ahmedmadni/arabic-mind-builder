@@ -24,6 +24,23 @@ BEGIN
 END
 $$;
 
+-- Historical sessions for fixed-rule exercises remain fully comparable.
+UPDATE public.sessions
+SET score_scope = 'fixed'
+WHERE score_scope = 'legacy'
+  AND exercise_id IN (
+  'card-match',
+  'stroop',
+  'reaction-time',
+  'word-recall',
+  'schulte',
+  'odd-one-out',
+  'go-no-go',
+  'mental-rotation',
+  'anagram',
+  'trail-switch'
+);
+
 CREATE INDEX IF NOT EXISTS sessions_user_exercise_scope_created_idx
   ON public.sessions (user_id, exercise_id, score_scope, created_at DESC);
 
@@ -62,7 +79,26 @@ REVOKE TRUNCATE, TRIGGER, REFERENCES
 -- Preserve existing bests without guessing which historical difficulty made them.
 INSERT INTO public.best_scores_by_difficulty
   (user_id, exercise_id, score_scope, score, updated_at)
-SELECT user_id, exercise_id, 'legacy', score, updated_at
+SELECT
+  user_id,
+  exercise_id,
+  CASE
+    WHEN exercise_id IN (
+  'card-match',
+  'stroop',
+  'reaction-time',
+  'word-recall',
+  'schulte',
+  'odd-one-out',
+  'go-no-go',
+  'mental-rotation',
+  'anagram',
+  'trail-switch'
+) THEN 'fixed'
+    ELSE 'legacy'
+  END,
+  score,
+  updated_at
 FROM public.best_scores
 ON CONFLICT (user_id, exercise_id, score_scope) DO NOTHING;
 
