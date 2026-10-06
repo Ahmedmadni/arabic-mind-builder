@@ -96,12 +96,23 @@ export async function hydrateFromCloud(scope = getAccountScope()) {
     Object.entries(bestState.scopedBestScores).map(([id, scopes]) => [id, { ...(scopes ?? {}) }]),
   ) as typeof bestState.scopedBestScores;
 
-  // Legacy flat scores are kept for old-client compatibility only.
+  // Legacy flat scores remain readable during the staged cutover. Fixed-rule
+  // games can safely map them into "fixed"; difficulty-sensitive games keep
+  // them in "legacy" because the originating level is unknowable.
   for (const row of bestRows ?? []) {
     const exercise = getExercise(row.exercise_id);
     const score = Number(row.score);
     if (!exercise || !Number.isFinite(score)) continue;
     if (improves(exercise.scoreDirection, best[exercise.id], score)) best[exercise.id] = score;
+
+    const historicalScope = normalizeScoreScopeForExercise(exercise.id, "legacy");
+    const localScoped = scopedBest[exercise.id]?.[historicalScope];
+    if (improves(exercise.scoreDirection, localScoped, score)) {
+      scopedBest[exercise.id] = {
+        ...(scopedBest[exercise.id] ?? {}),
+        [historicalScope]: score,
+      };
+    }
   }
 
   // New clients render and compare only scores from the same score scope.
