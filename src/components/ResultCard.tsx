@@ -9,12 +9,11 @@ import { useEffect, useMemo } from "react";
 import { useBrainState } from "./brain/BrainStateContext";
 import { play } from "../lib/neuralAudio";
 import { useBestScores } from "../store/useBestScores";
-import { useHistory } from "../store/useHistory";
+import { getSessionScoreScope, useHistory } from "../store/useHistory";
 import { useLocalDay } from "../hooks/useLocalDay";
 import { createDailyTrainingPlan } from "../lib/dailyTrainingPlan";
 import { getExercise } from "../lib/exercises";
 import { compareScores, formatScoreMagnitude } from "../lib/scoreComparison";
-import { getSessionScoreScope } from "../store/useHistory";
 import { scoreScopeForExercise, scoreScopeLabel } from "../lib/scoreScope";
 import { preloadGame } from "../lib/gameRegistry";
 
@@ -37,7 +36,7 @@ export function ResultCard({ exercise, score, best, isNewBest, onRetry }: Result
   const history = useHistory((s) => s.history);
   const trainingPlan = useMemo(() => createDailyTrainingPlan(history, day), [day, history]);
   const exerciseRecords = (history[exercise.id] ?? []).filter(
-    (record) => getSessionScoreScope(record) === scoreScope,
+    (record) => getSessionScoreScope(record, exercise.id) === scoreScope,
   );
   const latestRecord = exerciseRecords[exerciseRecords.length - 1];
   const previousRecord = latestRecord?.score === score
