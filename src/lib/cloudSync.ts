@@ -48,11 +48,18 @@ export function mergeDatedStreak(
 export async function hydrateFromCloud(scope = getAccountScope()) {
   assertCurrent(scope);
   const userId = scope.userId!;
-  const [bestRows, achievementRows, stats, sessions] = await Promise.all([
+  const [bestRows, scopedBestRows, achievementRows, stats, sessions] = await Promise.all([
     request(scope, () =>
       supabase
         .from("best_scores")
         .select("exercise_id, score")
+        .eq("user_id", userId)
+        .abortSignal(AbortSignal.timeout(15000)),
+    ),
+    request(scope, () =>
+      supabase
+        .from("best_scores_by_difficulty")
+        .select("exercise_id, score_scope, score")
         .eq("user_id", userId)
         .abortSignal(AbortSignal.timeout(15000)),
     ),
@@ -74,7 +81,7 @@ export async function hydrateFromCloud(scope = getAccountScope()) {
     request(scope, () =>
       supabase
         .from("sessions")
-        .select("id, exercise_id, score, created_at")
+        .select("id, exercise_id, score, score_scope, created_at")
         .eq("user_id", userId)
         .order("created_at", { ascending: false })
         .limit(500)
@@ -83,19 +90,33 @@ export async function hydrateFromCloud(scope = getAccountScope()) {
   ]);
   assertCurrent(scope);
 
-  const best = { ...useBestScores.getState().bestScores };
+  const bestState = useBestScores.getState();
+  const best = { ...bestState.bestScores };
+  const scopedBest = Object.fromEntries(
+    Object.entries(bestState.scopedBestScores).map(([id, scopes]) => [id, { ...(scopes ?? {}) }]),
+  ) as typeof bestState.scopedBestScores;
+
+  // Legacy flat scores are kept for old-client compatibility only.
   for (const row of bestRows ?? []) {
     const exercise = getExercise(row.exercise_id);
     const score = Number(row.score);
     if (!exercise || !Number.isFinite(score)) continue;
-    const local = best[exercise.id];
-    if (
-      local === undefined ||
-      (exercise.scoreDirection === "higher" ? score > local : score < local)
-    )
-      best[exercise.id] = score;
+    if (improves(exercise.scoreDirection, best[exercise.id], score)) best[exercise.id] = score;
   }
-  useBestScores.setState({ bestScores: best });
+
+  // New clients render and compare only scores from the same score scope.
+  for (const row of scopedBestRows ?? []) {
+    const exercise = getExercise(row.exercise_id);
+    const score = Number(row.score);
+    if (!exercise || !Number.isFinite(score) || !isScoreScope(row.score_scope)) continue;
+    const scope = row.score_scope;
+    const local = scopedBest[exercise.id]?.[scope];
+    if (improves(exercise.scoreDirection, local, score)) {
+      scopedBest[exercise.id] = { ...(scopedBest[exercise.id] ?? {}), [scope]: score };
+    }
+    if (improves(exercise.scoreDirection, best[exercise.id], score)) best[exercise.id] = score;
+  }
+  useBestScores.setState({ bestScores: best, scopedBestScores: scopedBest });
 
   const unlocked = { ...useAchievements.getState().unlocked };
   for (const row of achievementRows ?? []) {
@@ -139,7 +160,7 @@ export async function hydrateFromCloud(scope = getAccountScope()) {
     const exercise = getExercise(row.exercise_id);
     const timestamp = Date.parse(row.created_at);
     if (!exercise || !Number.isFinite(Number(row.score)) || !Number.isFinite(timestamp)) continue;
-    (grouped[exercise.id] ??= []).push({ id: row.id, score: Number(row.score), timestamp });
+    (grouped[exercise.id] ??= []).push({\n      id: row.id,\n      score: Number(row.score),\n      timestamp,\n      scoreScope: isScoreScope(row.score_scope) ? row.score_scope : "legacy",\n    });
   }
   for (const [id, records] of Object.entries(grouped)) {
     const exerciseId = id as ExerciseId;
