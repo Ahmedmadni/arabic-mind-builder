@@ -141,7 +141,7 @@ export const EXERCISES: ExerciseMeta[] = [
   {
     id: "n-back",
     title: "N-Back",
-    category: "الذاكرة العاملة العميقة",
+    category: "الذاكرة العاملة والتحديث",
     description: "شوف الحروف واحد بواحد، واضغط «مطابق» لو الحرف الحالي زي اللي قبله.",
     scoreLabel: "إجابات صحيحة",
     scoreUnit: "نقطة",
@@ -185,7 +185,7 @@ export const EXERCISES: ExerciseMeta[] = [
   {
     id: "mental-rotation",
     title: "الدوران الذهني",
-    category: "الذكاء المكاني",
+    category: "الإدراك المكاني",
     description: "شكلين — قرّر لو هما نفس الشكل مدوَّر ولا انعكاس مرآة.",
     scoreLabel: "إجابات صحيحة",
     scoreUnit: "نقطة",
