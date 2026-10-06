@@ -14,6 +14,8 @@ import { useLocalDay } from "../hooks/useLocalDay";
 import { createDailyTrainingPlan } from "../lib/dailyTrainingPlan";
 import { getExercise } from "../lib/exercises";
 import { compareScores, formatScoreMagnitude } from "../lib/scoreComparison";
+import { getSessionScoreScope } from "../store/useHistory";
+import { scoreScopeForExercise, scoreScopeLabel } from "../lib/scoreScope";
 import { preloadGame } from "../lib/gameRegistry";
 
 interface ResultCardProps {
@@ -25,14 +27,18 @@ interface ResultCardProps {
 }
 
 export function ResultCard({ exercise, score, best, isNewBest, onRetry }: ResultCardProps) {
-  const storedBest = useBestScores((s) => s.bestScores[exercise.id]);
+  const scoreScope = scoreScopeForExercise(exercise.id);
+  const storedBest = useBestScores((s) => s.getBest(exercise.id, scoreScope));
+  const legacyBest = useBestScores((s) => s.scopedBestScores[exercise.id]?.legacy);
   const displayedBest = storedBest ?? best;
   const message = getEncouragement(isNewBest);
   const { setState } = useBrainState();
   const day = useLocalDay();
   const history = useHistory((s) => s.history);
   const trainingPlan = useMemo(() => createDailyTrainingPlan(history, day), [day, history]);
-  const exerciseRecords = history[exercise.id] ?? [];
+  const exerciseRecords = (history[exercise.id] ?? []).filter(
+    (record) => getSessionScoreScope(record) === scoreScope,
+  );
   const latestRecord = exerciseRecords[exerciseRecords.length - 1];
   const previousRecord = latestRecord?.score === score
     ? exerciseRecords[exerciseRecords.length - 2]
@@ -84,9 +90,16 @@ export function ResultCard({ exercise, score, best, isNewBest, onRetry }: Result
 
         {displayedBest !== undefined && (
           <p className="text-sm text-ink-soft">
-            أفضل نتيجة ليك:{" "}
+            {scoreScope === "fixed" ? "أفضل نتيجة ليك" : `أفضل نتيجة — ${scoreScopeLabel(scoreScope)}`}:{" "}
             <span className="font-numeric font-semibold text-teal-800">{displayedBest}</span>{" "}
             {exercise.scoreUnit}
+          </p>
+        )}
+
+        {displayedBest === undefined && legacyBest !== undefined && (
+          <p className="rounded-2xl border border-white/10 bg-white/[0.03] px-3 py-2 text-xs leading-6 text-ink-soft">
+            عندك نتيجة قديمة <span className="font-numeric font-bold text-teal-800">{legacyBest}</span>{" "}
+            {exercise.scoreUnit} من قبل فصل مستويات الصعوبة. أول محاولة جديدة هتبدأ سجلًا مستقلًا لهذا المستوى.
           </p>
         )}
 
