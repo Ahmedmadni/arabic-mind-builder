@@ -16,6 +16,7 @@ import { getExercise } from "../lib/exercises";
 import { compareScores, formatScoreMagnitude } from "../lib/scoreComparison";
 import { scoreScopeForExercise, scoreScopeLabel } from "../lib/scoreScope";
 import { preloadGame } from "../lib/gameRegistry";
+import { useDifficulty } from "../store/useDifficulty";
 
 interface ResultCardProps {
   exercise: ExerciseMeta;
@@ -26,7 +27,8 @@ interface ResultCardProps {
 }
 
 export function ResultCard({ exercise, score, best, isNewBest, onRetry }: ResultCardProps) {
-  const scoreScope = scoreScopeForExercise(exercise.id);
+  const selectedDifficulty = useDifficulty((s) => s.difficulty);
+  const scoreScope = scoreScopeForExercise(exercise.id, selectedDifficulty);
   const storedBest = useBestScores((s) => s.getBest(exercise.id, scoreScope));
   const legacyBest = useBestScores((s) => s.scopedBestScores[exercise.id]?.legacy);
   const displayedBest = storedBest ?? best;
