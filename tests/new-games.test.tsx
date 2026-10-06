@@ -22,7 +22,7 @@ beforeEach(() => {
   vi.useFakeTimers();
   vi.spyOn(Math, "random").mockReturnValue(0.1);
   Object.defineProperty(document, "hidden", { configurable: true, value: false });
-  useBestScores.setState({ bestScores: {} });
+  useBestScores.setState({ bestScores: {}, scopedBestScores: {} });
   useDifficulty.setState({ difficulty: "medium" });
 });
 afterEach(() => {
