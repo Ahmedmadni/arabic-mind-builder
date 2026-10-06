@@ -8,7 +8,9 @@ describe("score comparison", () => {
   });
 
   it("treats a smaller score as improvement for lower-is-better games", () => {
-    expect(compareScores(12.4, 15.1, "lower")).toEqual({ trend: "improved", magnitude: 2.6999999999999993 });
+    const improved = compareScores(12.4, 15.1, "lower");
+    expect(improved?.trend).toBe("improved");
+    expect(improved?.magnitude).toBeCloseTo(2.7);
     expect(compareScores(18, 15, "lower")).toEqual({ trend: "declined", magnitude: 3 });
   });
 
