@@ -80,18 +80,18 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       {
         name: "description",
         content:
-          "Brainy — مساحة تفاعلية حية لتدريب الذاكرة والانتباه وسرعة التفكير عبر تمارين قصيرة مستوحاة من علم الأعصاب.",
+          "Brainy — مكتبة تفاعلية تضم 23 تمرينًا قصيرًا للذاكرة والانتباه والسرعة والمرونة والاستدلال.",
       },
       { name: "theme-color", content: "#050b14" },
       { property: "og:title", content: "Brainy — درّب عقلك، طوّر تركيزك" },
       {
         property: "og:description",
-        content: "تجربة عصبية غامرة: عقل نابض، مسارات ضوئية، و15 تمرينًا لتنشيط الذاكرة والتركيز.",
+        content: "تجربة تفاعلية تضم 23 تمرينًا للذاكرة والانتباه والسرعة والمرونة والاستدلال.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
       { name: "twitter:title", content: "Brainy — درّب عقلك، طوّر تركيزك" },
-      { name: "twitter:description", content: "تجربة عصبية غامرة لتدريب الذاكرة والتركيز." },
+      { name: "twitter:description", content: "23 تمرينًا تفاعليًا للذاكرة والانتباه والسرعة والمرونة والاستدلال." },
     ],
     links: [
       { rel: "stylesheet", href: appCss },
