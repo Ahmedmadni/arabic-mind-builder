@@ -10,6 +10,7 @@ import { DifficultyPicker } from "../components/DifficultyPicker";
 import { getExerciseForDay } from "../lib/dailyChallenge";
 import { useLocalDay } from "../hooks/useLocalDay";
 import { unlockAudio, play } from "../lib/neuralAudio";
+import { preloadGame } from "../lib/gameRegistry";
 
 export function Home() {
   const todayId = getExerciseForDay(useLocalDay());
@@ -48,6 +49,8 @@ export function Home() {
             <div className="mt-2 flex flex-wrap items-center justify-center gap-3">
               <Link
                 to="/play/$id" params={{ id: todayId }}
+                onPointerEnter={() => { void preloadGame(todayId).catch(() => undefined); }}
+                onFocus={() => { void preloadGame(todayId).catch(() => undefined); }}
                 onClick={() => { unlockAudio(); play("tap"); }}
                 className="group relative overflow-hidden rounded-2xl bg-gradient-to-br from-teal-900 to-teal-500 px-6 py-3.5 font-display text-sm font-bold text-paper shadow-[0_10px_40px_-10px_rgba(80,220,200,0.55)] transition-transform hover:scale-[1.02] active:scale-[0.98]"
               >
