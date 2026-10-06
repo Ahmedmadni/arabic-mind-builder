@@ -14,12 +14,14 @@ import { getVisibleStreak } from "../lib/dailyChallenge";
 import { useLocalDay } from "../hooks/useLocalDay";
 import { scoreScopeForExercise, scoreScopeLabel } from "../lib/scoreScope";
 import { preloadGame } from "../lib/gameRegistry";
+import { useDifficulty } from "../store/useDifficulty";
 
 export function Progress() {
   const day = useLocalDay();
   const lastCompletedDate = useDailyChallenge((s) => s.lastCompletedDate);
   const lastActiveDate = useActivityStreak((s) => s.lastActiveDate);
   const history = useHistory((s) => s.history);
+  const selectedDifficulty = useDifficulty((s) => s.difficulty);
   const bestScores = useBestScores((s) => s.bestScores);
   const dailyStreak = getVisibleStreak(lastCompletedDate, useDailyChallenge((s) => s.streak), day);
   const activityStreak = getVisibleStreak(lastActiveDate, useActivityStreak((s) => s.streak), day);
@@ -148,7 +150,7 @@ export function Progress() {
 
         {playedExercises.map((exercise) => {
           const allRecords = history[exercise.id] ?? [];
-          const scoreScope = scoreScopeForExercise(exercise.id);
+          const scoreScope = scoreScopeForExercise(exercise.id, selectedDifficulty);
           const records = allRecords.filter(
             (record) => getSessionScoreScope(record, exercise.id) === scoreScope,
           );
