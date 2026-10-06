@@ -183,7 +183,7 @@ export function Progress() {
 
               <div className="mt-4">
                 {records.length >= 2 ? (
-                  <TrendChart data={records} direction={exercise.scoreDirection} />
+                  <TrendChart data={records} direction={exercise.scoreDirection} unit={exercise.scoreUnit} />
                 ) : (
                   <p className="rounded-2xl border border-white/5 bg-white/[0.02] px-4 py-5 text-center text-sm text-ink-soft">
                     {records.length === 0 && allRecords.length > 0 && scoreScope !== "fixed"
