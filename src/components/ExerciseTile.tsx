@@ -5,6 +5,8 @@ import { useBestScores } from "../store/useBestScores";
 import { unlockAudio, play } from "../lib/neuralAudio";
 import { EXERCISE_DIFFICULTY, difficultyLabel } from "../lib/exerciseLibrary";
 import { preloadGame } from "../lib/gameRegistry";
+import { useDifficulty } from "../store/useDifficulty";
+import { scoreScopeForExercise } from "../lib/scoreScope";
 
 interface Props {
   exercise: ExerciseMeta;
@@ -14,7 +16,9 @@ interface Props {
 
 export function ExerciseTile({ exercise, compact = false }: Props) {
   const Icon = EXERCISE_ICONS[exercise.icon];
-  const best = useBestScores((s) => s.getBest(exercise.id));
+  const selectedDifficulty = useDifficulty((s) => s.difficulty);
+  const scoreScope = scoreScopeForExercise(exercise.id, selectedDifficulty);
+  const best = useBestScores((s) => s.getBest(exercise.id, scoreScope));
   const legacyBest = useBestScores((s) => s.scopedBestScores[exercise.id]?.legacy);
   const difficulty = EXERCISE_DIFFICULTY[exercise.id];
 
