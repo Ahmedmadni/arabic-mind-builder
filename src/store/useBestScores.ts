@@ -5,6 +5,7 @@ import { getExercise, type ExerciseId, type ScoreDirection } from "../lib/exerci
 import { storedRecord } from "../lib/persistValidation";
 import {
   isScoreScope,
+  normalizeScoreScopeForExercise,
   scoreScopeForExercise,
   type ScoreScope,
 } from "../lib/scoreScope";
@@ -50,7 +51,10 @@ export function normalizeScopedBestScores(raw: unknown): ScopedBestScores {
     const clean: Partial<Record<ScoreScope, number>> = {};
     for (const [scope, value] of Object.entries(scopes as Record<string, unknown>)) {
       if (isScoreScope(scope) && typeof value === "number" && Number.isFinite(value)) {
-        clean[scope] = value;
+        const normalizedScope = normalizeScoreScopeForExercise(exercise.id, scope);
+        if (improves(exercise.scoreDirection, clean[normalizedScope], value)) {
+          clean[normalizedScope] = value;
+        }
       }
     }
     if (Object.keys(clean).length > 0) result[exercise.id] = clean;
@@ -115,10 +119,15 @@ export const useBestScores = create<BestScoresState>()(
         // difficulty generated them.
         for (const [id, score] of Object.entries(aggregate)) {
           const exerciseId = id as ExerciseId;
-          scoped[exerciseId] = {
-            ...(scoped[exerciseId] ?? {}),
-            ...(scoped[exerciseId]?.legacy === undefined ? { legacy: score } : {}),
-          };
+          const historicalScope = normalizeScoreScopeForExercise(exerciseId, "legacy");
+          const exercise = getExercise(exerciseId)!;
+          const current = scoped[exerciseId]?.[historicalScope];
+          if (improves(exercise.scoreDirection, current, score)) {
+            scoped[exerciseId] = {
+              ...(scoped[exerciseId] ?? {}),
+              [historicalScope]: score,
+            };
+          }
         }
 
         return {
