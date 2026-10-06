@@ -23,10 +23,11 @@ describe("exercise library organization", () => {
 
   it("documents difficulty behavior for the whole catalog", () => {
     expect(Object.keys(EXERCISE_DIFFICULTY)).toHaveLength(EXERCISES.length);
-    expect(difficultyControlledCount()).toBe(12);
+    expect(difficultyControlledCount()).toBe(13);
     expect(EXERCISE_DIFFICULTY["digit-span"]).toBe("adaptive");
     expect(EXERCISE_DIFFICULTY["object-tracking"]).toBe("manual");
     expect(EXERCISE_DIFFICULTY["reaction-time"]).toBe("fixed");
+    expect(EXERCISE_DIFFICULTY["n-back"]).toBe("manual");
     for (const exercise of EXERCISES) expect(difficultyLabel(exercise.id).length).toBeGreaterThan(0);
   });
 
