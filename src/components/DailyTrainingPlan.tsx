@@ -6,6 +6,7 @@ import { createDailyTrainingPlan } from "../lib/dailyTrainingPlan";
 import { useLocalDay } from "../hooks/useLocalDay";
 import { useHistory } from "../store/useHistory";
 import { play, unlockAudio } from "../lib/neuralAudio";
+import { preloadGame } from "../lib/gameRegistry";
 
 export function DailyTrainingPlan() {
   const day = useLocalDay();
