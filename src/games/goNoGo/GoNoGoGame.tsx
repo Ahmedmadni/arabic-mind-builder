@@ -150,9 +150,9 @@ export function GoNoGoGame() {
         {phase === "idle" && (
           <div className="mx-auto flex w-full max-w-sm flex-col items-center gap-5 rounded-3xl bg-paper-raised p-7 text-center shadow-card">
             <p className="text-sm leading-relaxed text-ink-soft">
-              اضغط بسرعة لو ظهرت دائرة <span className="font-bold text-teal-800">خضراء</span> —
-              ومتضغطش لو ظهرت دائرة <span className="font-bold text-coral-500">حمراء</span>. عندك{" "}
-              {ROUND_SECONDS} ثانية.
+              اضغط بسرعة لو ظهرت إشارة <span className="font-bold text-teal-800">✓ الخضراء</span> —
+              ومتضغطش لو ظهرت إشارة <span className="font-bold text-coral-500">× الحمراء</span>.
+              اللون والرمز بيقدموا نفس الإشارة، وعندك {ROUND_SECONDS} ثانية.
             </p>
             <Button
               onClick={() => {
@@ -192,11 +192,16 @@ export function GoNoGoGame() {
           >
             <span
               key={stim.id}
-              className={`size-40 rounded-full transition-transform ${
-                stim.kind === "go" ? "bg-teal-500" : "bg-coral-500"
+              aria-hidden="true"
+              className={`flex size-40 items-center justify-center text-6xl font-black text-teal-950 transition-transform ${
+                stim.kind === "go"
+                  ? "rounded-full bg-teal-500"
+                  : "rounded-[2.25rem] bg-coral-500"
               }`}
               style={{ boxShadow: `0 0 60px ${stim.kind === "go" ? "#50dcc8aa" : "#ff5a6eaa"}` }}
-            />
+            >
+              {stim.kind === "go" ? "✓" : "×"}
+            </span>
           </button>
         )}
 
