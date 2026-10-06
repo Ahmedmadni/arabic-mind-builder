@@ -15,6 +15,7 @@ interface Props {
 export function ExerciseTile({ exercise, compact = false }: Props) {
   const Icon = EXERCISE_ICONS[exercise.icon];
   const best = useBestScores((s) => s.getBest(exercise.id));
+  const legacyBest = useBestScores((s) => s.scopedBestScores[exercise.id]?.legacy);
   const difficulty = EXERCISE_DIFFICULTY[exercise.id];
 
   return (
@@ -66,6 +67,13 @@ export function ExerciseTile({ exercise, compact = false }: Props) {
         {best !== undefined ? (
           <span className="font-numeric rounded-full border border-amber-500/30 bg-amber-500/10 px-2.5 py-1 text-[11px] font-bold text-amber-500">
             أفضل {best} {exercise.scoreUnit}
+          </span>
+        ) : legacyBest !== undefined ? (
+          <span
+            title="عندك نتيجة محفوظة من قبل فصل مستويات الصعوبة"
+            className="rounded-full border border-white/10 bg-white/[0.03] px-2.5 py-1 text-[11px] font-semibold text-ink-soft"
+          >
+            سجل قديم محفوظ
           </span>
         ) : (
           <span className="rounded-full border border-white/10 bg-white/[0.03] px-2.5 py-1 text-[11px] font-semibold text-ink-soft">
