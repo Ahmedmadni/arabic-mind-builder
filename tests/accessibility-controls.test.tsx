@@ -27,7 +27,7 @@ afterEach(() => {
 describe("mobile and visual accessibility controls", () => {
   it("explains difficulty scope and keeps three explicit radio choices", () => {
     render(<DifficultyPicker />);
-    expect(screen.getByText(/يؤثر الاختيار على 12 من 23 تمرينًا/)).toBeTruthy();
+    expect(screen.getByText(/يؤثر الاختيار على 13 من 23 تمرينًا/)).toBeTruthy();
     const radios = screen.getAllByRole("radio");
     expect(radios).toHaveLength(3);
     expect(radios.every((radio) => radio.className.includes("min-h-12"))).toBe(true);
