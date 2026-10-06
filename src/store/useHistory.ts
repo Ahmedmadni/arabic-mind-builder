@@ -2,14 +2,25 @@ import { accountPersistence } from "../lib/accountStorage";
 import { create } from "zustand";
 import { persist } from "zustand/middleware";
 import { getExercise, type ExerciseId } from "../lib/exercises";
+import {
+  isScoreScope,
+  scoreScopeForExercise,
+  type ScoreScope,
+} from "../lib/scoreScope";
 
 export interface SessionRecord {
   id?: string;
   score: number;
   timestamp: number;
+  /** Missing only on very old in-memory objects; persisted legacy rows normalize to "legacy". */
+  scoreScope?: ScoreScope;
 }
 
 export const MAX_RECORDS_PER_EXERCISE = 50;
+
+export function getSessionScoreScope(record: SessionRecord): ScoreScope {
+  return isScoreScope(record.scoreScope) ? record.scoreScope : "legacy";
+}
 
 /** Repair valid JSON with wrong history fields without resetting other account stores. */
 export function normalizeHistory(raw: unknown): Partial<Record<ExerciseId, SessionRecord[]>> {
@@ -27,12 +38,14 @@ export function normalizeHistory(raw: unknown): Partial<Record<ExerciseId, Sessi
         typeof record.timestamp !== "number" || !Number.isSafeInteger(record.timestamp) ||
         record.timestamp <= 0 || record.timestamp > 8_640_000_000_000_000 ||
         (record.id !== undefined &&
-          (typeof record.id !== "string" || record.id.length === 0 || record.id.length > 128))
+          (typeof record.id !== "string" || record.id.length === 0 || record.id.length > 128)) ||
+        (record.scoreScope !== undefined && !isScoreScope(record.scoreScope))
       ) continue;
       records.push({
         ...(typeof record.id === "string" ? { id: record.id } : {}),
         score: record.score,
         timestamp: record.timestamp,
+        scoreScope: isScoreScope(record.scoreScope) ? record.scoreScope : "legacy",
       });
     }
     history[exercise.id] = records.slice(-MAX_RECORDS_PER_EXERCISE);
@@ -42,25 +55,41 @@ export function normalizeHistory(raw: unknown): Partial<Record<ExerciseId, Sessi
 
 interface HistoryState {
   history: Partial<Record<ExerciseId, SessionRecord[]>>;
-  recordSession: (id: ExerciseId, score: number, sessionId?: string, timestamp?: number) => void;
-  getRecent: (id: ExerciseId, count?: number) => SessionRecord[];
+  recordSession: (
+    id: ExerciseId,
+    score: number,
+    sessionId?: string,
+    timestamp?: number,
+    scoreScope?: ScoreScope,
+  ) => void;
+  getRecent: (id: ExerciseId, count?: number, scoreScope?: ScoreScope) => SessionRecord[];
 }
 
 export const useHistory = create<HistoryState>()(
   persist(
     (set, get) => ({
       history: {},
-      recordSession: (id, score, sessionId = crypto.randomUUID(), timestamp = Date.now()) => {
+      recordSession: (
+        id,
+        score,
+        sessionId = crypto.randomUUID(),
+        timestamp = Date.now(),
+        explicitScope,
+      ) => {
+        const scoreScope = explicitScope ?? scoreScopeForExercise(id);
         set((state) => {
           const existing = state.history[id] ?? [];
-          const next = [...existing, { id: sessionId, score, timestamp }].slice(
+          const next = [...existing, { id: sessionId, score, timestamp, scoreScope }].slice(
             -MAX_RECORDS_PER_EXERCISE,
           );
           return { history: { ...state.history, [id]: next } };
         });
       },
-      getRecent: (id, count = 5) => {
-        const records = get().history[id] ?? [];
+      getRecent: (id, count = 5, explicitScope) => {
+        const scope = explicitScope ?? scoreScopeForExercise(id);
+        const records = (get().history[id] ?? []).filter(
+          (record) => getSessionScoreScope(record) === scope,
+        );
         return records.slice(-count);
       },
     }),
