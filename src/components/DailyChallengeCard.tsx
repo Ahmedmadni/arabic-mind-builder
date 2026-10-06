@@ -6,6 +6,7 @@ import { useLocalDay } from "../hooks/useLocalDay";
 import { useDailyChallenge } from "../store/useDailyChallenge";
 import { EXERCISE_ICONS, IconBell, IconFlame } from "./Icons";
 import { unlockAudio, play } from "../lib/neuralAudio";
+import { preloadGame } from "../lib/gameRegistry";
 
 export function DailyChallengeCard() {
   const day = useLocalDay();
@@ -61,7 +62,7 @@ export function DailyChallengeCard() {
             onClick={handleReminderToggle}
             aria-pressed={reminderEnabled}
             aria-label="إظهار تذكير داخل التطبيق"
-            className={`flex items-center gap-1 rounded-full px-2.5 py-1 text-xs font-bold transition-colors ${
+            className={`flex min-h-11 items-center gap-1 rounded-full px-3 py-2 text-xs font-bold transition-colors ${
               reminderEnabled ? "bg-amber-500 text-teal-950" : "border border-white/15 bg-white/[0.05] text-teal-900 hover:bg-white/[0.1]"
             }`}
           >
@@ -85,8 +86,10 @@ export function DailyChallengeCard() {
       <div className="relative mt-5 flex items-center gap-3">
         <Link
           to="/play/$id" params={{ id: exercise.id }}
+          onPointerEnter={() => { void preloadGame(exercise.id).catch(() => undefined); }}
+          onFocus={() => { void preloadGame(exercise.id).catch(() => undefined); }}
           onClick={() => { unlockAudio(); play("tap"); }}
-          className="rounded-2xl bg-amber-500 px-5 py-2.5 font-display text-sm font-bold text-teal-950 shadow-[0_10px_30px_-10px_rgba(245,182,74,0.5)] transition-transform hover:scale-[1.02]"
+          className="min-h-12 rounded-2xl bg-amber-500 px-5 py-2.5 font-display text-sm font-bold text-teal-950 shadow-[0_10px_30px_-10px_rgba(245,182,74,0.5)] transition-transform hover:scale-[1.02]"
         >
           {isDoneToday ? "العب تاني" : "ابدأ تحدّي اليوم"}
         </Link>
