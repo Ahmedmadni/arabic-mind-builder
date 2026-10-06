@@ -41,7 +41,8 @@ export function Home() {
               درّب عقلك. طوّر تركيزك.
             </h1>
             <p className="max-w-xl text-base leading-relaxed text-ink-soft">
-              {EXERCISES.length} تمرينًا قصيرًا للذاكرة والانتباه والسرعة والمرونة والاستدلال.\n              ابدأ بتمرين اليوم، أو ابحث في المكتبة حسب المهارة اللي عايز تتدرّب عليها.
+              {EXERCISES.length} تمرينًا قصيرًا للذاكرة والانتباه والسرعة والمرونة والاستدلال.{" "}
+              ابدأ بتمرين اليوم، أو ابحث في المكتبة حسب المهارة اللي عايز تتدرّب عليها.
             </p>
 
             <div className="mt-2 flex flex-wrap items-center justify-center gap-3">
