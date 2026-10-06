@@ -3,6 +3,7 @@ import type { ExerciseMeta } from "../lib/exercises";
 import { EXERCISE_ICONS } from "./Icons";
 import { useBestScores } from "../store/useBestScores";
 import { unlockAudio, play } from "../lib/neuralAudio";
+import { EXERCISE_DIFFICULTY, difficultyLabel } from "../lib/exerciseLibrary";
 
 interface Props {
   exercise: ExerciseMeta;
@@ -13,6 +14,7 @@ interface Props {
 export function ExerciseTile({ exercise, compact = false }: Props) {
   const Icon = EXERCISE_ICONS[exercise.icon];
   const best = useBestScores((s) => s.getBest(exercise.id));
+  const difficulty = EXERCISE_DIFFICULTY[exercise.id];
 
   return (
     <Link
