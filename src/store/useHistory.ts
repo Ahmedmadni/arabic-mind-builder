@@ -4,6 +4,7 @@ import { persist } from "zustand/middleware";
 import { getExercise, type ExerciseId } from "../lib/exercises";
 import {
   isScoreScope,
+  normalizeScoreScopeForExercise,
   scoreScopeForExercise,
   type ScoreScope,
 } from "../lib/scoreScope";
@@ -18,7 +19,11 @@ export interface SessionRecord {
 
 export const MAX_RECORDS_PER_EXERCISE = 50;
 
-export function getSessionScoreScope(record: SessionRecord): ScoreScope {
+export function getSessionScoreScope(
+  record: SessionRecord,
+  exerciseId?: ExerciseId,
+): ScoreScope {
+  if (exerciseId) return normalizeScoreScopeForExercise(exerciseId, record.scoreScope);
   return isScoreScope(record.scoreScope) ? record.scoreScope : "legacy";
 }
 
@@ -45,7 +50,7 @@ export function normalizeHistory(raw: unknown): Partial<Record<ExerciseId, Sessi
         ...(typeof record.id === "string" ? { id: record.id } : {}),
         score: record.score,
         timestamp: record.timestamp,
-        scoreScope: isScoreScope(record.scoreScope) ? record.scoreScope : "legacy",
+        scoreScope: normalizeScoreScopeForExercise(exercise.id, record.scoreScope),
       });
     }
     history[exercise.id] = records.slice(-MAX_RECORDS_PER_EXERCISE);
@@ -88,7 +93,7 @@ export const useHistory = create<HistoryState>()(
       getRecent: (id, count = 5, explicitScope) => {
         const scope = explicitScope ?? scoreScopeForExercise(id);
         const records = (get().history[id] ?? []).filter(
-          (record) => getSessionScoreScope(record) === scope,
+          (record) => getSessionScoreScope(record, id) === scope,
         );
         return records.slice(-count);
       },
