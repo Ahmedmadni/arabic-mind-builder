@@ -4,7 +4,6 @@ import { TrendChart } from "../components/TrendChart";
 import { EXERCISE_ICONS } from "../components/Icons";
 import { EXERCISES } from "../lib/exercises";
 import { getSessionScoreScope, useHistory } from "../store/useHistory";
-import { useBestScores } from "../store/useBestScores";
 import { useDailyChallenge } from "../store/useDailyChallenge";
 import { useActivityStreak } from "../store/useActivityStreak";
 import { useAchievements } from "../store/useAchievements";
@@ -23,7 +22,6 @@ export function Progress() {
   const lastActiveDate = useActivityStreak((s) => s.lastActiveDate);
   const history = useHistory((s) => s.history);
   const selectedDifficulty = useDifficulty((s) => s.difficulty);
-  const bestScores = useBestScores((s) => s.bestScores);
   const dailyStreak = getVisibleStreak(lastCompletedDate, useDailyChallenge((s) => s.streak), day);
   const activityStreak = getVisibleStreak(lastActiveDate, useActivityStreak((s) => s.streak), day);
   const longestStreak = useActivityStreak((s) => s.longestStreak);
@@ -116,7 +114,7 @@ export function Progress() {
             الخريطة مقسمة إلى خمس مجموعات تدريب. كل تمرين يظهر كنقطة داخل مجموعته ويزيد سطوعه مع تكرار المحاولات.
           </p>
           <div className="mt-4 flex justify-center">
-            <NeuralSkillMap history={history} bestScores={bestScores} />
+            <NeuralSkillMap history={history} />
           </div>
         </div>
 

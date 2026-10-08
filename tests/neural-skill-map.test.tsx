@@ -8,7 +8,7 @@ afterEach(cleanup);
 
 describe("neural skill map", () => {
   it("renders every exercise as a tooltip node without crowding the map with exercise labels", () => {
-    const { container } = render(<NeuralSkillMap history={{}} bestScores={{}} />);
+    const { container } = render(<NeuralSkillMap history={{}} />);
     const titles = Array.from(container.querySelectorAll("circle > title")).map((node) => node.textContent ?? "");
 
     expect(titles).toHaveLength(EXERCISES.length);
@@ -18,21 +18,28 @@ describe("neural skill map", () => {
   });
 
   it("shows exactly the five broad domain labels", () => {
-    const { container } = render(<NeuralSkillMap history={{}} bestScores={{}} />);
+    const { container } = render(<NeuralSkillMap history={{}} />);
     const labels = Array.from(container.querySelectorAll("text")).map((node) => node.textContent);
 
     for (const label of Object.values(EXERCISE_DOMAIN_LABELS)) expect(labels).toContain(label);
     expect(labels).toContain("Brainy");
   });
 
-  it("raises node activity when history and a best score exist", () => {
+  it("raises node activity from attempt history alone", () => {
     const exercise = EXERCISES[0];
-    const { container } = render(
-      <NeuralSkillMap
-        history={{ [exercise.id]: [{ score: 4, timestamp: 1 }, { score: 5, timestamp: 2 }] }}
-        bestScores={{ [exercise.id]: 5 }}
-      />,
+    const history = {
+      [exercise.id]: Array.from({ length: 8 }, (_, index) => ({
+        score: index + 1,
+        timestamp: index + 1,
+      })),
+    };
+    const { container } = render(<NeuralSkillMap history={history} />);
+    expect(container.textContent).toContain(exercise.title + " · 8 محاولة");
+
+    const title = Array.from(container.querySelectorAll("circle > title")).find(
+      (node) => node.textContent === exercise.title + " · 8 محاولة",
     );
-    expect(container.textContent).toContain(exercise.title + " · 2 محاولة");
+    const circle = title?.parentElement;
+    expect(Number(circle?.getAttribute("r"))).toBeGreaterThan(3.5);
   });
 });
