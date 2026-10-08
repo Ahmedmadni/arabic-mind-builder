@@ -15,6 +15,7 @@ import { useLocalDay } from "../hooks/useLocalDay";
 import { scoreScopeForExercise, scoreScopeLabel } from "../lib/scoreScope";
 import { preloadGame } from "../lib/gameRegistry";
 import { useDifficulty } from "../store/useDifficulty";
+import { DifficultyPicker } from "../components/DifficultyPicker";
 
 export function Progress() {
   const day = useLocalDay();
@@ -118,6 +119,24 @@ export function Progress() {
             <NeuralSkillMap history={history} bestScores={bestScores} />
           </div>
         </div>
+
+        <section
+          aria-labelledby="progress-difficulty-title"
+          className="rounded-3xl border border-white/10 bg-white/[0.025] p-5 backdrop-blur-xl"
+        >
+          <div className="mx-auto flex max-w-md flex-col items-center gap-3 text-center">
+            <div>
+              <h2 id="progress-difficulty-title" className="font-display text-base font-bold text-teal-900">
+                مستوى المقارنة في منحنيات التقدم
+              </h2>
+              <p className="mt-1 text-xs leading-6 text-ink-soft">
+                الألعاب التي تتغير قواعدها حسب الصعوبة تعرض محاولات المستوى المختار فقط، حتى تظل المقارنة عادلة.
+                الألعاب ذات القواعد الثابتة تحتفظ بمنحنى واحد.
+              </p>
+            </div>
+            <DifficultyPicker />
+          </div>
+        </section>
 
         {/* Per-exercise trend */}
         <div className="flex items-end justify-between gap-4">
