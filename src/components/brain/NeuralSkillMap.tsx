@@ -8,7 +8,6 @@ import type { SessionRecord } from "../../store/useHistory";
 
 interface NeuralSkillMapProps {
   history: Partial<Record<string, SessionRecord[]>>;
-  bestScores: Partial<Record<string, number>>;
 }
 
 const DOMAINS: ExerciseDomain[] = [
@@ -25,7 +24,7 @@ const DOMAINS: ExerciseDomain[] = [
  * visible text is limited to five domain labels, avoiding overlap as the
  * exercise catalog grows.
  */
-export function NeuralSkillMap({ history, bestScores }: NeuralSkillMapProps) {
+export function NeuralSkillMap({ history }: NeuralSkillMapProps) {
   const size = 360;
   const center = size / 2;
   const domainRadius = 104;
@@ -41,8 +40,7 @@ export function NeuralSkillMap({ history, bestScores }: NeuralSkillMapProps) {
 
     const nodes = exercises.map((exercise, exerciseIndex) => {
       const attempts = (history[exercise.id] ?? []).length;
-      const hasBest = bestScores[exercise.id] !== undefined;
-      const strength = Math.min(1, attempts / 8 + (hasBest ? 0.1 : 0));
+      const strength = Math.min(1, attempts / 8);
       const localAngle = angle + (exerciseIndex / Math.max(1, exercises.length)) * Math.PI * 2;
       const localRadius = exercises.length >= 6 ? 34 : 30;
       return {
