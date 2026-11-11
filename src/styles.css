@@ -2,6 +2,41 @@
 @source "../src";
 @import "tw-animate-css";
 
+/* IBM Plex Sans Arabic is served from this project, including offline Android assets.
+ * Typeface © IBM Corp.; licensed under SIL OFL 1.1 (public/fonts/OFL.txt).
+ */
+@font-face {
+  font-family: "IBM Plex Sans Arabic";
+  src: url("/fonts/IBMPlexSansArabic-Regular.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "IBM Plex Sans Arabic";
+  src: url("/fonts/IBMPlexSansArabic-Medium.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "IBM Plex Sans Arabic";
+  src: url("/fonts/IBMPlexSansArabic-SemiBold.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "IBM Plex Sans Arabic";
+  src: url("/fonts/IBMPlexSansArabic-Bold.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+}
+
 @custom-variant dark (&:is(.dark *));
 
 /*
@@ -126,9 +161,9 @@
 }
 
 @theme {
-  --font-display: "Cairo", "IBM Plex Sans Arabic", sans-serif;
-  --font-body: "IBM Plex Sans Arabic", "Cairo", sans-serif;
-  --font-numeric: "Space Grotesk", "IBM Plex Sans Arabic", sans-serif;
+  --font-display: "IBM Plex Sans Arabic", system-ui, sans-serif;
+  --font-body: "IBM Plex Sans Arabic", system-ui, sans-serif;
+  --font-numeric: "IBM Plex Sans Arabic", system-ui, sans-serif;
 
   /* Legacy names retained; new values re-paint the whole app for the neural theme. */
   --color-paper: #050b14;               /* page background (deep void) */
