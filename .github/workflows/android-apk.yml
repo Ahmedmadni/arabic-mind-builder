@@ -10,6 +10,11 @@ on:
       - "package.json"
       - "package-lock.json"
       - "src/**"
+      - "tests/**"
+      - "vite.config.ts"
+      - "vitest.config.ts"
+      - "tsconfig.json"
+      - "scripts/validate-android-release-env.mjs"
       - "public/**"
       - "scripts/check-brand-visibility.mjs"
   workflow_dispatch:
@@ -60,6 +65,12 @@ jobs:
       - name: Validate production release origins
         if: ${{ github.event_name == 'workflow_dispatch' && inputs.build_type == 'release' }}
         run: node scripts/validate-android-release-env.mjs
+      - name: Lint application
+        run: npm run lint
+      - name: Typecheck application
+        run: npm run typecheck
+      - name: Run complete test suite
+        run: npm test
       - name: Build and verify web project
         run: npm run build
       - name: Validate Android fallback assets
