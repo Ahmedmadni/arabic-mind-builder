@@ -84,7 +84,7 @@ export function NeuralSkillMap({ history, bestScores }: NeuralSkillMapProps) {
             textAnchor="middle"
             fill="#c8dcd6"
             fontSize="9"
-            fontFamily="Cairo, sans-serif"
+            fontFamily="IBM Plex Sans Arabic, sans-serif"
             fontWeight="600"
           >
             {p.title}

@@ -17,6 +17,7 @@ on:
       - "scripts/validate-android-release-env.mjs"
       - "public/**"
       - "scripts/check-brand-visibility.mjs"
+      - "scripts/check-local-fonts.mjs"
   workflow_dispatch:
     inputs:
       build_type:
@@ -62,6 +63,8 @@ jobs:
         run: npm ci
       - name: Verify visible Brainy branding
         run: node scripts/check-brand-visibility.mjs
+      - name: Verify self-hosted IBM Plex Arabic assets
+        run: node scripts/check-local-fonts.mjs
       - name: Validate production release origins
         if: ${{ github.event_name == 'workflow_dispatch' && inputs.build_type == 'release' }}
         run: node scripts/validate-android-release-env.mjs
@@ -77,6 +80,8 @@ jobs:
         run: test -s www/index.html && test -s www/offline.html
       - name: Sync Capacitor Android plugins
         run: npx cap sync android
+      - name: Verify IBM Plex fonts copied into Android app
+        run: node scripts/check-local-fonts.mjs --android
       - name: Check native files
         run: |
           test -s android/app/src/main/assets/capacitor.config.json
@@ -125,6 +130,19 @@ jobs:
           mkdir -p output
           cp "$file" "output/Brainy-Android-${BUILD_TYPE}.apk"
           unzip -t "output/Brainy-Android-${BUILD_TYPE}.apk" | tail -n 2
+
+      - name: Verify IBM Plex WOFF2 fonts inside the assembled APK
+        shell: bash
+        env:
+          BUILD_TYPE: ${{ github.event_name == 'workflow_dispatch' && inputs.build_type || 'debug' }}
+        run: |
+          set -euo pipefail
+          apk="output/Brainy-Android-${BUILD_TYPE}.apk"
+          archive_listing="$(unzip -Z1 "$apk")"
+          for weight in Regular Medium SemiBold Bold; do
+            grep -Fx "assets/public/fonts/IBMPlexSansArabic-${weight}.woff2" <<< "$archive_listing"
+          done
+          grep -Fx "assets/public/fonts/OFL.txt" <<< "$archive_listing"
 
       - name: Verify signed APK and package identity
         shell: bash
