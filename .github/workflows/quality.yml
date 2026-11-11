@@ -19,7 +19,7 @@ jobs:
           cache: npm
       - run: npm ci
       - run: node scripts/check-brand-visibility.mjs
-      - run: npm run lint -- --rule 'prettier/prettier: off'
+      - run: "npm run lint -- --rule 'prettier/prettier: off'"
       - run: npm run typecheck
       - run: npm test
       - run: npm run build
