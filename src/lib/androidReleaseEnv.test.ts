@@ -1,8 +1,10 @@
 import { spawnSync } from "node:child_process";
-import { fileURLToPath } from "node:url";
+import { resolve } from "node:path";
 import { describe, expect, it } from "vitest";
 
-const script = fileURLToPath(new URL("../../scripts/validate-android-release-env.mjs", import.meta.url));
+// Vitest transforms import.meta.url to a browser-style URL in jsdom.
+// Resolve the CLI script from the repository working directory instead.
+const script = resolve(process.cwd(), "scripts/validate-android-release-env.mjs");
 
 function run(env: Record<string, string | undefined>) {
   const result = spawnSync(process.execPath, [script], {
