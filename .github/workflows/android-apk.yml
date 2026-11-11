@@ -66,7 +66,7 @@ jobs:
         if: ${{ github.event_name == 'workflow_dispatch' && inputs.build_type == 'release' }}
         run: node scripts/validate-android-release-env.mjs
       - name: Lint application (legacy formatting is audited separately)
-        run: npm run lint -- --rule 'prettier/prettier: off'
+        run: "npm run lint -- --rule 'prettier/prettier: off'"
       - name: Typecheck application
         run: npm run typecheck
       - name: Run complete test suite
