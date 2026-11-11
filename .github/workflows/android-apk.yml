@@ -131,6 +131,19 @@ jobs:
           cp "$file" "output/Brainy-Android-${BUILD_TYPE}.apk"
           unzip -t "output/Brainy-Android-${BUILD_TYPE}.apk" | tail -n 2
 
+      - name: Verify IBM Plex WOFF2 fonts inside the assembled APK
+        shell: bash
+        env:
+          BUILD_TYPE: ${{ github.event_name == 'workflow_dispatch' && inputs.build_type || 'debug' }}
+        run: |
+          set -euo pipefail
+          apk="output/Brainy-Android-${BUILD_TYPE}.apk"
+          archive_listing="$(unzip -Z1 "$apk")"
+          for weight in Regular Medium SemiBold Bold; do
+            grep -Fx "assets/public/fonts/IBMPlexSansArabic-${weight}.woff2" <<< "$archive_listing"
+          done
+          grep -Fx "assets/public/fonts/OFL.txt" <<< "$archive_listing"
+
       - name: Verify signed APK and package identity
         shell: bash
         env:
