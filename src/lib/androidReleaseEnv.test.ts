@@ -1,10 +1,13 @@
 import { spawnSync } from "node:child_process";
+import { resolve } from "node:path";
 import { describe, expect, it } from "vitest";
 
-const script = new URL("../../scripts/validate-android-release-env.mjs", import.meta.url);
+// Vitest transforms import.meta.url to a browser-style URL in jsdom.
+// Resolve the CLI script from the repository working directory instead.
+const script = resolve(process.cwd(), "scripts/validate-android-release-env.mjs");
 
 function run(env: Record<string, string | undefined>) {
-  const result = spawnSync(process.execPath, [script.pathname], {
+  const result = spawnSync(process.execPath, [script], {
     encoding: "utf8",
     env: { ...process.env, ...env },
   });
@@ -17,7 +20,7 @@ describe("Android release env validator", () => {
       BRAINY_APP_URL: "https://brainy.example",
       VITE_BRAINY_AUTH_REDIRECT_URL: "https://brainy.example",
     });
-    expect(result.status).toBe(0);
+    expect(result.status, result.output).toBe(0);
   });
 
   it("rejects missing auth callback", () => {
