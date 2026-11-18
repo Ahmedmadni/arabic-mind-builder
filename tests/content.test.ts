@@ -2,8 +2,8 @@ import { describe, expect, it } from "vitest";
 import { EXERCISES } from "../src/lib/exercises";
 
 describe("exercise content integrity", () => {
-  it("has complete and unique metadata for the 20 available games", () => {
-    expect(EXERCISES).toHaveLength(20);
+  it("has complete and unique metadata for the 21 available games", () => {
+    expect(EXERCISES).toHaveLength(21);
     expect(new Set(EXERCISES.map((x) => x.id)).size).toBe(EXERCISES.length);
     for (const game of EXERCISES) {
       expect(game.title.trim().length).toBeGreaterThan(2);
