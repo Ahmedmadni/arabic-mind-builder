@@ -231,6 +231,16 @@ export function IconTracking(props: IconProps) {
   );
 }
 
+export function IconTower(props: IconProps) {
+  return (
+    <svg {...base} stroke="currentColor" {...props}>
+      <path d="M4 20h16M7 20V6M12 20V4M17 20V8" />
+      <path d="M5.5 15h3M10 11h4M14.5 16h5" />
+      <path d="M9 7h6" strokeDasharray="2 2" />
+    </svg>
+  );
+}
+
 export const EXERCISE_ICONS = {
   digits: IconDigits,
   sequence: IconSequence,
@@ -253,6 +263,7 @@ export const EXERCISE_ICONS = {
   count: IconCount,
   reverse: IconReverse,
   tracking: IconTracking,
+  tower: IconTower,
 };
 
 
