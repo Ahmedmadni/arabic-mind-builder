@@ -26,6 +26,7 @@ const GROUP: Record<ExerciseId, TrainingGroup> = {
   "rapid-count": "attention",
   "reverse-span": "memory",
   "object-tracking": "attention",
+  "planning-tower": "flexibility",
 };
 
 export interface TrainingStep {

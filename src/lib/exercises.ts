@@ -19,7 +19,8 @@ export type ExerciseId =
   | "rule-switch"
   | "rapid-count"
   | "reverse-span"
-  | "object-tracking";
+  | "object-tracking"
+  | "planning-tower";
 
 export type ScoreDirection = "higher" | "lower";
 
@@ -53,7 +54,8 @@ export interface ExerciseMeta {
     | "rules"
     | "count"
     | "reverse"
-    | "tracking";
+    | "tracking"
+    | "tower";
 }
 
 export const EXERCISES: ExerciseMeta[] = [
@@ -287,6 +289,17 @@ export const EXERCISES: ExerciseMeta[] = [
     scoreDirection: "higher",
     tip: "التمرين يختبر تتبع أهداف بصرية تتحرك بين مشتتات متشابهة. حاول إبقاء انتباهك على الكرتين بدل الاعتماد على شكل ثابت.",
     icon: "tracking",
+  },
+  {
+    id: "planning-tower",
+    title: "برج التخطيط",
+    category: "التخطيط وحل المشكلات",
+    description: "انقل الأقراص إلى العمود الأخير مع الالتزام بقاعدة عدم وضع قرص أكبر فوق قرص أصغر، وبأقل عدد حركات.",
+    scoreLabel: "عدد الحركات",
+    scoreUnit: "حركة",
+    scoreDirection: "lower",
+    tip: "حاول تخطط لعدة خطوات قبل كل حركة. النتيجة تقيس كفاءة حلك لهذا اللغز فقط، وليست مقياسًا عامًا للقدرات.",
+    icon: "tower",
   },
 ];
 
