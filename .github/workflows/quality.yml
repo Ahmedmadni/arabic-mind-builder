@@ -20,6 +20,7 @@ jobs:
       - run: npm ci
       - run: node scripts/check-brand-visibility.mjs
       - run: node scripts/check-local-fonts.mjs
+      - run: node scripts/check-splash-design.mjs
       - run: "npm run lint -- --rule 'prettier/prettier: off'"
       - run: npm run typecheck
       - run: npm test

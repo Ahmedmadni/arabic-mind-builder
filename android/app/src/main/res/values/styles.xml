@@ -17,6 +17,13 @@
 
 
     <style name="AppTheme.NoActionBarLaunch" parent="Theme.SplashScreen">
-        <item name="android:background">@drawable/splash</item>
+        <!-- Match the native launch frame to the premium HTML splash. -->
+        <item name="windowSplashScreenBackground">@color/brainySplashBackground</item>
+        <item name="windowSplashScreenAnimatedIcon">@mipmap/ic_launcher</item>
+        <item name="postSplashScreenTheme">@style/AppTheme.NoActionBar</item>
+        <item name="android:background">@color/brainySplashBackground</item>
+        <item name="android:statusBarColor">@color/brainySplashBackground</item>
+        <item name="android:navigationBarColor">@color/brainySplashBackground</item>
+        <item name="android:windowLightStatusBar">false</item>
     </style>
 </resources>
