@@ -21,6 +21,7 @@ import { SymbolCodeGame } from "../games/symbolCode/SymbolCodeGame";
 import { RuleSwitchGame } from "../games/ruleSwitch/RuleSwitchGame";
 import { RapidCountGame } from "../games/rapidCount/RapidCountGame";
 import { ReverseSpanGame } from "../games/reverseSpan/ReverseSpanGame";
+import { ObjectTrackingGame } from "../games/objectTracking/ObjectTrackingGame";
 
 const GAME_COMPONENTS = {
   "digit-span": DigitSpanGame,
@@ -43,6 +44,7 @@ const GAME_COMPONENTS = {
   "rule-switch": RuleSwitchGame,
   "rapid-count": RapidCountGame,
   "reverse-span": ReverseSpanGame,
+  "object-tracking": ObjectTrackingGame,
 } as const;
 
 export function PlayPage() {
