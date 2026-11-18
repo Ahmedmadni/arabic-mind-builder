@@ -16,7 +16,7 @@ describe("Brainy premium splash", () => {
     expect(screen.getByText("استعد لتمرين تركيزك وذاكرتك")).toBeTruthy();
     const bar = screen.getByRole("progressbar");
     expect(bar.getAttribute("aria-valuenow")).toBeNull();
-    expect(screen.getByRole("img", { hidden: true })).toBeFalsy();
+    expect(screen.queryByRole("img")).toBeNull();
   });
 
   it("keeps the first frame visible for minimum dwell and fades out on readiness", () => {
