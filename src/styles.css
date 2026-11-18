@@ -356,3 +356,46 @@
     scroll-behavior: auto !important;
   }
 }
+
+
+/* Brainy premium startup screen; uses only the bundled IBM Plex Arabic fonts. */
+.brainy-splash{position:fixed;inset:0;z-index:1000;isolation:isolate;display:grid;place-items:center;overflow:hidden;width:100%;min-height:100dvh;box-sizing:border-box;padding:max(24px,env(safe-area-inset-top)) max(20px,env(safe-area-inset-right)) max(24px,env(safe-area-inset-bottom)) max(20px,env(safe-area-inset-left));background:radial-gradient(ellipse 75% 40% at 50% 36%,rgba(24,112,181,.19),transparent 80%),radial-gradient(ellipse 70% 40% at 3% 0%,rgba(63,53,151,.18),transparent 80%),linear-gradient(155deg,#040b1d 0%,#07152f 49%,#090e28 100%);color:#f0fbff;font-family:"IBM Plex Sans Arabic",system-ui,sans-serif;text-align:center}
+.brainy-splash--leaving{pointer-events:none;animation:brainy-splash-out 380ms ease-in-out both}
+.brainy-splash__grid{position:absolute;inset:-20%;z-index:-1;opacity:.2;background-image:linear-gradient(rgba(103,190,230,.13) 1px,transparent 1px),linear-gradient(90deg,rgba(103,190,230,.13) 1px,transparent 1px);background-size:48px 48px;mask-image:radial-gradient(ellipse at 50% 45%,#000 3%,transparent 65%)}
+.brainy-splash__aurora{position:absolute;z-index:-1;width:290px;aspect-ratio:1;border-radius:50%;pointer-events:none;filter:blur(70px)}
+.brainy-splash__aurora--top{top:17%;left:calc(50% - 145px);background:rgba(2,197,225,.13)}
+.brainy-splash__aurora--bottom{bottom:-90px;right:-120px;background:rgba(88,61,205,.17)}
+.brainy-splash__neurons{position:absolute;height:100%;width:min(100%,500px);pointer-events:none;opacity:.24;stroke:#3fbad2;stroke-width:1}
+.brainy-splash__neurons circle{fill:#4de2ee;stroke:none}
+.brainy-splash__content{position:relative;width:min(100%,380px);display:flex;flex-direction:column;align-items:center;gap:clamp(20px,3.2vh,34px);animation:brainy-splash-in 520ms cubic-bezier(.2,.8,.2,1) both}
+.brainy-splash__emblem{position:relative;width:clamp(162px,24vh,208px);height:clamp(162px,24vh,208px);display:grid;place-items:center}
+.brainy-splash__halo{position:absolute;inset:-16%;background:radial-gradient(circle,rgba(39,230,241,.18),rgba(29,163,240,.08) 44%,transparent 71%);filter:blur(10px);animation:brainy-splash-breathe 3s ease-in-out infinite}
+.brainy-splash__orbit{position:absolute;inset:1%;border:1px solid rgba(101,224,247,.28);border-radius:50%;box-shadow:0 0 22px rgba(0,207,236,.09)}
+.brainy-splash__orbit--one{border-top-color:rgba(64,239,252,.9);border-right-color:rgba(64,239,252,.05);animation:brainy-splash-spin 13s linear infinite}
+.brainy-splash__orbit--two{inset:11%;border-color:rgba(98,183,245,.22);border-bottom-color:rgba(98,220,252,.66);animation:brainy-splash-spin 18s linear reverse infinite}
+.brainy-splash__logo-shell{position:relative;display:grid;place-items:center;width:70%;aspect-ratio:1;border-radius:50%;overflow:hidden;background:radial-gradient(circle,#071e3c 15%,#06102c 74%);box-shadow:0 0 36px rgba(29,230,245,.19),0 10px 30px rgba(0,0,0,.27)}
+.brainy-splash__logo{width:115%;height:115%;object-fit:cover;display:block;border-radius:50%;mask-image:radial-gradient(circle at center,#000 53%,transparent 72%)}
+.brainy-splash__spark{position:absolute;width:7px;height:7px;background:#76eff8;border-radius:50%;box-shadow:0 0 16px #33cde8}
+.brainy-splash__spark--one{top:17%;right:12%}
+.brainy-splash__spark--two{bottom:19%;left:10%;width:5px;height:5px;opacity:.55}
+.brainy-splash__brand{display:grid;gap:6px;justify-items:center}
+.brainy-splash__eyebrow{font-family:system-ui,sans-serif;font-size:9px;letter-spacing:.24em;font-weight:700;color:#6eacc8}
+.brainy-splash__title{margin:0;font-size:clamp(32px,6vw,42px);line-height:1.35;color:#f1fbff;font-weight:700;letter-spacing:0;font-family:"IBM Plex Sans Arabic",sans-serif}
+.brainy-splash__subtitle{margin:0;color:#b8cedc;line-height:1.7;font-size:15px}
+.brainy-splash__loader{width:min(100%,310px);display:grid;justify-items:center;gap:13px}
+.brainy-splash__track{position:relative;height:5px;width:100%;overflow:hidden;border-radius:99px;background:rgba(147,211,238,.15);border:1px solid rgba(158,220,239,.14)}
+.brainy-splash__track-fill{position:absolute;inset-block:0;width:38%;right:-40%;border-radius:inherit;background:linear-gradient(90deg,#4b89fd,#1ce6ec 70%,#9ff6fa);box-shadow:0 0 15px rgba(46,242,251,.65);animation:brainy-splash-progress 1.5s cubic-bezier(.45,0,.28,1) infinite}
+.brainy-splash__loading-text{margin:0;color:#c4d7e1;font-size:12px;line-height:1.9}
+.brainy-splash__loading-dots{display:flex;align-items:center;gap:7px}
+.brainy-splash__loading-dots i{width:5px;height:5px;border-radius:50%;background:#59e4ed;opacity:.4;animation:brainy-splash-dot 1.1s ease-in-out infinite}
+.brainy-splash__loading-dots i:nth-child(2){animation-delay:.16s}
+.brainy-splash__loading-dots i:nth-child(3){animation-delay:.32s}
+.brainy-splash__pill{margin:0;border:1px solid rgba(179,230,255,.17);border-radius:999px;background:rgba(188,220,255,.07);box-shadow:inset 0 1px 0 rgba(255,255,255,.06),0 15px 35px rgba(0,0,0,.1);color:#e0ebf2;font-size:12px;line-height:1.8;padding:11px 21px;backdrop-filter:blur(12px)}
+@keyframes brainy-splash-in{from{opacity:0;transform:translateY(9px)}to{opacity:1;transform:none}}
+@keyframes brainy-splash-out{to{opacity:0;transform:scale(1.018)}}
+@keyframes brainy-splash-breathe{50%{opacity:.66;transform:scale(1.08)}}
+@keyframes brainy-splash-spin{to{transform:rotate(360deg)}}
+@keyframes brainy-splash-dot{50%{opacity:1;transform:scale(1.25)}}
+@keyframes brainy-splash-progress{0%{right:-42%}100%{right:105%}}
+@media(max-height:580px){.brainy-splash__content{gap:13px}.brainy-splash__emblem{width:130px;height:130px}.brainy-splash__title{font-size:30px}.brainy-splash__pill{padding-block:7px}}
+@media(prefers-reduced-motion:reduce){.brainy-splash *,.brainy-splash::before,.brainy-splash::after{animation-duration:.001ms!important;animation-iteration-count:1!important}.brainy-splash--leaving{opacity:0}.brainy-splash__track-fill{right:28%}}
