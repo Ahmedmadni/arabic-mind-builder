@@ -19,6 +19,7 @@ import { AuthProvider } from "../components/AuthProvider";
 import { ProgressSync } from "../components/ProgressSync";
 import { useProgressAccount } from "../lib/progressAccount";
 import { SiteFooter } from "../components/SiteFooter";
+import { StartupSplashGate, BrainySplashScreen } from "../components/BrainySplashScreen";
 
 function NotFoundComponent() {
   return (
@@ -160,35 +161,32 @@ function AuthGate({ children }: { children: ReactNode }) {
     }
   }, [loading, error, session, isAuthRoute, router]);
 
-  if (error)
-    return (
-      <div
-        role="alert"
-        className="page-x mx-auto flex min-h-dvh max-w-md flex-col items-center justify-center gap-4 text-center"
-      >
+
+  const ready = !loading && progress.ready && progress.userId === (user?.id ?? null);
+  let content: ReactNode;
+
+  if (error) {
+    content = (
+      <div role="alert" className="page-x mx-auto flex min-h-dvh max-w-md flex-col items-center justify-center gap-4 text-center">
         <p>تعذّر التحقق من تسجيل الدخول. تحقق من اتصالك وحاول مرة أخرى.</p>
-        <button
-          type="button"
-          onClick={retry}
-          className="rounded-xl bg-teal-900 px-5 py-3 font-bold text-paper"
-        >
+        <button type="button" onClick={retry} className="rounded-xl bg-teal-900 px-5 py-3 font-bold text-paper">
           إعادة المحاولة
         </button>
       </div>
     );
-
-  if (loading || !progress.ready || progress.userId !== (user?.id ?? null)) {
-    return (
-      <div className="flex min-h-dvh items-center justify-center">
-        <div className="size-10 animate-spin rounded-full border-2 border-teal-500 border-t-transparent" />
+  } else if (!ready) {
+    // Show a lightweight branded loader only if hydration is triggered again after startup.
+    content = <BrainySplashScreen />;
+  } else if (!session && !isAuthRoute) {
+    content = null;
+  } else {
+    content = (
+      <div key={user?.id ?? "signed-out"}>
+        {user && <ProgressSync />}
+        {children}
       </div>
     );
   }
-  if (!session && !isAuthRoute) return null;
-  return (
-    <div key={user?.id ?? "signed-out"}>
-      {user && <ProgressSync />}
-      {children}
-    </div>
-  );
+
+  return <StartupSplashGate ready={error || ready}>{content}</StartupSplashGate>;
 }

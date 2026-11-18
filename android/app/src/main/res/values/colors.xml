@@ -3,4 +3,5 @@
     <color name="colorPrimary">#050b14</color>
     <color name="colorPrimaryDark">#03080f</color>
     <color name="colorAccent">#2fd4bf</color>
+    <color name="brainySplashBackground">#07142F</color>
 </resources>

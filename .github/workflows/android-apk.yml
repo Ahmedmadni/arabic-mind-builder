@@ -18,6 +18,7 @@ on:
       - "public/**"
       - "scripts/check-brand-visibility.mjs"
       - "scripts/check-local-fonts.mjs"
+      - "scripts/check-splash-design.mjs"
   workflow_dispatch:
     inputs:
       build_type:
@@ -63,6 +64,8 @@ jobs:
         run: npm ci
       - name: Verify visible Brainy branding
         run: node scripts/check-brand-visibility.mjs
+      - name: Verify premium startup screen
+        run: node scripts/check-splash-design.mjs
       - name: Verify self-hosted IBM Plex Arabic assets
         run: node scripts/check-local-fonts.mjs
       - name: Validate production release origins
@@ -82,6 +85,8 @@ jobs:
         run: npx cap sync android
       - name: Verify IBM Plex fonts copied into Android app
         run: node scripts/check-local-fonts.mjs --android
+      - name: Verify premium splash assets copied into Android app
+        run: node scripts/check-splash-design.mjs --android
       - name: Check native files
         run: |
           test -s android/app/src/main/assets/capacitor.config.json
