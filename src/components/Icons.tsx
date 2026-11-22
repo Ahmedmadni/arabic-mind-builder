@@ -241,6 +241,18 @@ export function IconTower(props: IconProps) {
   );
 }
 
+export function IconLogic(props: IconProps) {
+  return (
+    <svg {...base} stroke="currentColor" {...props}>
+      <circle cx="5" cy="12" r="2" />
+      <circle cx="12" cy="7" r="2" />
+      <circle cx="19" cy="12" r="2" />
+      <circle cx="12" cy="18" r="2" />
+      <path d="m7 11 3.2-2.7M13.8 8.3 17 11M17 13l-3.2 3.2M10.2 16.2 7 13" />
+    </svg>
+  );
+}
+
 export const EXERCISE_ICONS = {
   digits: IconDigits,
   sequence: IconSequence,
@@ -264,6 +276,7 @@ export const EXERCISE_ICONS = {
   reverse: IconReverse,
   tracking: IconTracking,
   tower: IconTower,
+  logic: IconLogic,
 };
 
 
