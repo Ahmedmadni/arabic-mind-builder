@@ -48,7 +48,7 @@ function arithmetic(random: () => number): Omit<ReasoningRound, "choices"> {
 
 function alternating(random: () => number): Omit<ReasoningRound, "choices"> {
   const start = int(2, 10, random);
-  let a = int(1, 5, random);
+  const a = int(1, 5, random);
   let b = int(2, 7, random);
   if (a === b) b = b === 7 ? 6 : b + 1;
   const values = [start];
