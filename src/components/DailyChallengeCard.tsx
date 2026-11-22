@@ -72,8 +72,8 @@ export function DailyChallengeCard() {
       </div>
 
       <div className="relative mt-5 flex items-center gap-4">
-        <span className="flex size-14 shrink-0 items-center justify-center rounded-2xl bg-white/[0.06] text-teal-900 ring-1 ring-teal-500/30">
-          <Icon className="size-7" />
+        <span className="flex size-16 shrink-0 items-center justify-center rounded-2xl bg-white/[0.06] text-teal-900 ring-1 ring-teal-500/30">
+          <Icon className="size-9" strokeWidth={1.7} />
         </span>
         <div className="min-w-0">
           <p className="text-[11px] font-semibold uppercase tracking-widest text-teal-800/80">{exercise.category}</p>

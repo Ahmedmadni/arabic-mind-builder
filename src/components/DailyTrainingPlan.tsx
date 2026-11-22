@@ -60,8 +60,8 @@ export function DailyTrainingPlan() {
           return (
             <li key={step.exerciseId} className={`flex min-w-0 flex-col rounded-2xl border p-4 ${step.completed ? "border-teal-500/35 bg-teal-500/10" : "border-white/10 bg-white/[0.035]"}`}>
               <div className="mb-3 flex items-center justify-between gap-2">
-                <span className="flex size-10 items-center justify-center rounded-xl border border-teal-500/20 bg-teal-500/10 text-teal-800">
-                  <Icon className="size-5" />
+                <span className="flex size-12 items-center justify-center rounded-xl border border-teal-500/20 bg-teal-500/10 text-teal-800">
+                  <Icon className="size-7" strokeWidth={1.7} />
                 </span>
                 <span className={`rounded-full px-2.5 py-1 text-[11px] font-bold ${step.completed ? "bg-teal-500/20 text-teal-800" : "bg-white/10 text-ink-soft"}`}>
                   {step.completed ? "✓ مكتمل" : `التمرين ${index + 1}`}

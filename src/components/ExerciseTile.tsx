@@ -31,9 +31,12 @@ export function ExerciseTile({ exercise, compact = false }: Props) {
         style={{ background: "radial-gradient(circle at 30% 15%, rgba(80,220,200,0.16), transparent 55%)" }}
       />
 
-      <div className="relative grid grid-cols-[auto_minmax(0,1fr)] items-center gap-3">
-        <span className="flex size-11 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-teal-900/40 to-teal-500/15 text-teal-900 ring-1 ring-teal-500/25 transition-transform duration-300 group-hover:scale-105">
-          <Icon className="size-5" />
+      <div className="relative grid grid-cols-[auto_minmax(0,1fr)] items-center gap-3.5">
+        <span className={[
+          "flex shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-teal-900/40 to-teal-500/15 text-teal-900 ring-1 ring-teal-500/25 transition-transform duration-300 group-hover:scale-105",
+          compact ? "size-14" : "size-14 sm:size-16",
+        ].join(" ")}>
+          <Icon className={compact ? "size-8" : "size-8 sm:size-9"} strokeWidth={1.7} />
         </span>
         <div className="min-w-0">
           <p className="truncate text-[10px] font-semibold uppercase tracking-widest text-teal-800/80">
@@ -43,7 +46,7 @@ export function ExerciseTile({ exercise, compact = false }: Props) {
         </div>
       </div>
 
-      <p className={["relative text-sm leading-relaxed text-ink-soft", compact ? "line-clamp-2" : "line-clamp-3"].join(" ")}>
+      <p className="relative text-sm leading-6 text-ink-soft">
         {exercise.description}
       </p>
 
