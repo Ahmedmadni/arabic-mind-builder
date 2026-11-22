@@ -88,7 +88,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { property: "og:title", content: "Brainy — درّب عقلك، طوّر تركيزك" },
       {
         property: "og:description",
-        content: "تجربة عصبية غامرة: عقل نابض، مسارات ضوئية، و22 تمرينًا لتنشيط الذاكرة والتركيز.",
+        content: "تجربة عصبية غامرة: عقل نابض، مسارات ضوئية، و23 تمرينًا لتنشيط الذاكرة والتركيز.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
