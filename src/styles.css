@@ -399,3 +399,56 @@
 @keyframes brainy-splash-progress{0%{right:-42%}100%{right:105%}}
 @media(max-height:580px){.brainy-splash__content{gap:13px}.brainy-splash__emblem{width:130px;height:130px}.brainy-splash__title{font-size:30px}.brainy-splash__pill{padding-block:7px}}
 @media(prefers-reduced-motion:reduce){.brainy-splash *,.brainy-splash::before,.brainy-splash::after{animation-duration:.001ms!important;animation-iteration-count:1!important}.brainy-splash--leaving{opacity:0}.brainy-splash__track-fill{right:28%}}
+
+
+/*
+ * Tablet/desktop landscape treatment: keep phone styling unchanged, provide
+ * a comfortable centered play surface, and never clip scrolling game boards.
+ * Only activates at landscape widths >= 800px.
+ */
+@media (min-width: 800px) and (orientation: landscape) {
+  :root {
+    --page-gutter: clamp(1.25rem, 2.5vw, 2rem);
+  }
+  .brainy-game-viewport {
+    width: 100%;
+    min-width: 0;
+    overflow-x: clip;
+  }
+  .brainy-game-viewport main.page-x {
+    box-sizing: border-box;
+    width: min(100%, 760px);
+    max-width: 760px;
+    min-width: 0;
+    padding-top: clamp(12px, 2vh, 24px);
+    padding-bottom: max(24px, env(safe-area-inset-bottom));
+    gap: clamp(12px, 2vh, 22px);
+  }
+  .brainy-game-viewport main.page-x > * {
+    min-width: 0;
+  }
+  .brainy-splash__content {
+    display: grid;
+    width: min(100%, 780px);
+    grid-template-columns: minmax(160px, 220px) minmax(0, 1fr);
+    grid-template-rows: auto auto auto;
+    gap: 12px clamp(26px, 4vw, 54px);
+    align-items: center;
+    justify-items: center;
+  }
+  .brainy-splash__emblem {
+    grid-column: 1;
+    grid-row: 1 / 4;
+    width: clamp(148px, 31vh, 210px);
+    height: clamp(148px, 31vh, 210px);
+  }
+  .brainy-splash__brand { grid-column: 2; grid-row: 1; }
+  .brainy-splash__loader { grid-column: 2; grid-row: 2; }
+  .brainy-splash__pill { grid-column: 2; grid-row: 3; }
+}
+@media (min-width: 800px) and (orientation: landscape) and (max-height: 520px) {
+  .brainy-splash__content { gap: 8px 22px; }
+  .brainy-splash__emblem { width: 132px; height: 132px; }
+  .brainy-splash__title { font-size: 29px; }
+  .brainy-splash__pill { padding: 7px 16px; }
+}

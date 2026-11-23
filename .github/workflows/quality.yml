@@ -21,6 +21,7 @@ jobs:
       - run: node scripts/check-brand-visibility.mjs
       - run: node scripts/check-local-fonts.mjs
       - run: node scripts/check-splash-design.mjs
+      - run: node scripts/check-tablet-layout.mjs
       - run: "npm run lint -- --rule 'prettier/prettier: off'"
       - run: npm run typecheck
       - run: npm test

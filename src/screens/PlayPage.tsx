@@ -58,5 +58,5 @@ export function PlayPage() {
   if (!exercise) return <Navigate to="/" replace />;
 
   const GameComponent = GAME_COMPONENTS[exercise.id];
-  return <GameComponent />;
+  return <div className="brainy-game-viewport"><GameComponent /></div>;
 }

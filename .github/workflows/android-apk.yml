@@ -19,6 +19,7 @@ on:
       - "scripts/check-brand-visibility.mjs"
       - "scripts/check-local-fonts.mjs"
       - "scripts/check-splash-design.mjs"
+      - "scripts/check-tablet-layout.mjs"
   workflow_dispatch:
     inputs:
       build_type:
@@ -66,6 +67,8 @@ jobs:
         run: node scripts/check-brand-visibility.mjs
       - name: Verify premium startup screen
         run: node scripts/check-splash-design.mjs
+      - name: Verify phone and tablet orientation policies
+        run: node scripts/check-tablet-layout.mjs
       - name: Verify self-hosted IBM Plex Arabic assets
         run: node scripts/check-local-fonts.mjs
       - name: Validate production release origins
