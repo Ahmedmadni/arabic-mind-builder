@@ -47,7 +47,7 @@ function SalawatBar() {
 
 export function SiteFooter() {
   return (
-    <footer className="mt-10 border-t border-white/5 bg-[rgba(5,11,20,0.6)] backdrop-blur-xl">
+    <footer className="mt-10 border-t border-white/5 bg-[rgba(2,7,25,0.75)] backdrop-blur-xl">
       <SalawatBar />
       <div className="page-x mx-auto flex max-w-4xl flex-col items-center justify-center gap-1 py-4 pb-[calc(1rem+env(safe-area-inset-bottom))]">
         <a

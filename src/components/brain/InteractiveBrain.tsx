@@ -10,12 +10,12 @@ interface InteractiveBrainProps {
 }
 
 const STATE_ACCENT: Record<BrainState, string> = {
-  idle: "#50dcc8",
-  focus: "#6ec8ff",
-  training: "#ffb56b",
-  success: "#6ff0b3",
-  error: "#ff5a6e",
-  completed: "#ffaf78",
+  idle: "#33efff",
+  focus: "#0875e7",
+  training: "#9574ff",
+  success: "#39f6b5",
+  error: "#ff6f56",
+  completed: "#b8a6ff",
 };
 
 const STATE_SPEED: Record<BrainState, number> = {

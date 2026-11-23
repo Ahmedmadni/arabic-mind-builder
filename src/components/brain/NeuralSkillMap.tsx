@@ -35,14 +35,14 @@ export function NeuralSkillMap({ history, bestScores }: NeuralSkillMapProps) {
     <svg viewBox={`0 0 ${size} ${size}`} className="w-full max-w-md" role="img" aria-label="خريطة تطور المهارات">
       <defs>
         <radialGradient id="skill-core" cx="50%" cy="50%" r="50%">
-          <stop offset="0%" stopColor="#6bf0d6" stopOpacity="0.55" />
-          <stop offset="100%" stopColor="#6bf0d6" stopOpacity="0" />
+          <stop offset="0%" stopColor="#33efff" stopOpacity="0.55" />
+          <stop offset="100%" stopColor="#33efff" stopOpacity="0" />
         </radialGradient>
       </defs>
 
       <circle cx={cx} cy={cy} r={R + 20} fill="url(#skill-core)" />
-      <circle cx={cx} cy={cy} r={R} fill="none" stroke="rgba(120,220,200,0.15)" strokeDasharray="2 4" />
-      <circle cx={cx} cy={cy} r={R * 0.6} fill="none" stroke="rgba(120,220,200,0.10)" strokeDasharray="2 4" />
+      <circle cx={cx} cy={cy} r={R} fill="none" stroke="rgba(51,239,255,0.15)" strokeDasharray="2 4" />
+      <circle cx={cx} cy={cy} r={R * 0.6} fill="none" stroke="rgba(51,239,255,0.10)" strokeDasharray="2 4" />
 
       {/* Connections between neighbors */}
       {points.map((p, i) => {
@@ -53,7 +53,7 @@ export function NeuralSkillMap({ history, bestScores }: NeuralSkillMapProps) {
             key={`ln-${i}`}
             x1={p.x} y1={p.y}
             x2={n.x} y2={n.y}
-            stroke="#6bf0d6"
+            stroke="#33efff"
             strokeOpacity={0.12 + s * 0.35}
             strokeWidth={0.8 + s * 1.2}
           />
@@ -61,8 +61,8 @@ export function NeuralSkillMap({ history, bestScores }: NeuralSkillMapProps) {
       })}
 
       {/* Central brain core */}
-      <circle cx={cx} cy={cy} r={10} fill="#6bf0d6" opacity={0.9} />
-      <circle cx={cx} cy={cy} r={22} fill="none" stroke="#6bf0d6" strokeOpacity="0.3" />
+      <circle cx={cx} cy={cy} r={10} fill="#33efff" opacity={0.9} />
+      <circle cx={cx} cy={cy} r={22} fill="none" stroke="#33efff" strokeOpacity="0.3" />
 
       {/* Skill nodes */}
       {points.map((p) => (
@@ -70,19 +70,19 @@ export function NeuralSkillMap({ history, bestScores }: NeuralSkillMapProps) {
           <circle
             cx={p.x} cy={p.y}
             r={12 + p.strength * 6}
-            fill="#6bf0d6"
+            fill="#33efff"
             opacity={0.10 + p.strength * 0.20}
           />
           <circle
             cx={p.x} cy={p.y}
             r={4 + p.strength * 3}
-            fill={p.strength > 0 ? "#6bf0d6" : "rgba(120,220,200,0.35)"}
+            fill={p.strength > 0 ? "#33efff" : "rgba(51,239,255,0.35)"}
           />
           <text
             x={p.x}
             y={p.y + 26}
             textAnchor="middle"
-            fill="#c8dcd6"
+            fill="#aec1d7"
             fontSize="9"
             fontFamily="IBM Plex Sans Arabic, sans-serif"
             fontWeight="600"

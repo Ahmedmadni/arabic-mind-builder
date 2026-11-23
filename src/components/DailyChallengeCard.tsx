@@ -32,13 +32,13 @@ export function DailyChallengeCard() {
   }
 
   return (
-    <div className="relative overflow-hidden rounded-3xl border border-teal-500/25 bg-gradient-to-br from-[rgba(15,58,50,0.6)] via-[rgba(20,50,45,0.4)] to-[rgba(245,182,74,0.08)] p-6 backdrop-blur-xl">
+    <div className="relative overflow-hidden rounded-3xl border border-teal-500/25 bg-gradient-to-br from-[rgba(8,27,62,0.94)] via-[rgba(15,37,87,0.72)] to-[rgba(149,116,255,0.13)] p-6 backdrop-blur-xl">
       {/* Neural line overlay */}
       <svg aria-hidden className="pointer-events-none absolute inset-0 h-full w-full opacity-40" preserveAspectRatio="none">
         <defs>
           <linearGradient id="dc-line" x1="0" y1="0" x2="1" y2="1">
-            <stop offset="0%" stopColor="#6bf0d6" stopOpacity="0.4" />
-            <stop offset="100%" stopColor="#f5b64a" stopOpacity="0.2" />
+            <stop offset="0%" stopColor="#33efff" stopOpacity="0.4" />
+            <stop offset="100%" stopColor="#9574ff" stopOpacity="0.2" />
           </linearGradient>
         </defs>
         <path d="M0,60 Q80,20 200,60 T400,60" fill="none" stroke="url(#dc-line)" strokeWidth="1" />
@@ -86,7 +86,7 @@ export function DailyChallengeCard() {
         <Link
           to="/play/$id" params={{ id: exercise.id }}
           onClick={() => { unlockAudio(); play("tap"); }}
-          className="rounded-2xl bg-amber-500 px-5 py-2.5 font-display text-sm font-bold text-teal-950 shadow-[0_10px_30px_-10px_rgba(245,182,74,0.5)] transition-transform hover:scale-[1.02]"
+          className="rounded-2xl bg-amber-500 px-5 py-2.5 font-display text-sm font-bold text-teal-950 shadow-[0_10px_30px_-10px_rgba(149,116,255,0.5)] transition-transform hover:scale-[1.02]"
         >
           {isDoneToday ? "العب تاني" : "ابدأ تحدّي اليوم"}
         </Link>
