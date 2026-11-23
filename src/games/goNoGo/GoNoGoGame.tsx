@@ -195,7 +195,7 @@ export function GoNoGoGame() {
               className={`size-40 rounded-full transition-transform ${
                 stim.kind === "go" ? "bg-teal-500" : "bg-coral-500"
               }`}
-              style={{ boxShadow: `0 0 60px ${stim.kind === "go" ? "#50dcc8aa" : "#ff5a6eaa"}` }}
+              style={{ boxShadow: `0 0 60px ${stim.kind === "go" ? "#33efffaa" : "#ff5a6eaa"}` }}
             />
           </button>
         )}

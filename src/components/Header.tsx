@@ -121,7 +121,7 @@ function SignOutButton() {
 
 export function Header({ backTo, title, showProgressLink }: HeaderProps) {
   return (
-    <header className="page-top-safe sticky top-0 z-30 border-b border-white/5 bg-[rgba(5,11,20,0.75)] backdrop-blur-xl">
+    <header className="page-top-safe sticky top-0 z-30 border-b border-white/5 bg-[rgba(2,7,25,0.85)] backdrop-blur-xl">
       <div className="page-x mx-auto flex max-w-4xl items-center justify-between gap-2 py-3 sm:gap-3 sm:py-3.5">
         {backTo ? (
           <Link

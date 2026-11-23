@@ -19,6 +19,7 @@ on:
       - "scripts/check-brand-visibility.mjs"
       - "scripts/check-local-fonts.mjs"
       - "scripts/check-splash-design.mjs"
+      - "scripts/check-brand-palette.mjs"
       - "scripts/check-tablet-layout.mjs"
   workflow_dispatch:
     inputs:
@@ -69,6 +70,8 @@ jobs:
         run: node scripts/check-splash-design.mjs
       - name: Verify phone and tablet orientation policies
         run: node scripts/check-tablet-layout.mjs
+      - name: Verify brand palette and color contrast
+        run: node scripts/check-brand-palette.mjs
       - name: Verify self-hosted IBM Plex Arabic assets
         run: node scripts/check-local-fonts.mjs
       - name: Validate production release origins

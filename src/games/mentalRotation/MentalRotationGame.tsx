@@ -25,12 +25,12 @@ function Shape({ rotate, mirror, size = 120 }: { rotate: number; mirror: boolean
     >
       <path
         d="M -30 -20 L 10 -30 L 30 -5 L 15 10 L 25 30 L -10 25 L -30 5 Z"
-        fill="#50dcc8"
-        stroke="#0e5b52"
+        fill="#33efff"
+        stroke="#092c5d"
         strokeWidth="3"
         strokeLinejoin="round"
       />
-      <circle cx="10" cy="-15" r="4" fill="#0e5b52" />
+      <circle cx="10" cy="-15" r="4" fill="#092c5d" />
     </svg>
   );
 }
