@@ -66,7 +66,7 @@ export function BrainySplashScreen({ leaving = false }: { leaving?: boolean }) {
           <span className="brainy-splash__orbit brainy-splash__orbit--one" />
           <span className="brainy-splash__orbit brainy-splash__orbit--two" />
           <span className="brainy-splash__logo-shell">
-            <img src="/icon-192.png" alt="" width="192" height="192" className="brainy-splash__logo" />
+            <img src="/brainy-brand.svg" alt="" width="256" height="256" className="brainy-splash__logo" />
           </span>
           <span className="brainy-splash__spark brainy-splash__spark--one" />
           <span className="brainy-splash__spark brainy-splash__spark--two" />

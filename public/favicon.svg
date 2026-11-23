@@ -1,8 +1,38 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" fill="none">
-  <rect width="32" height="32" rx="8" fill="#0F3A32"/>
-  <circle cx="10" cy="12" r="2.4" fill="#F4EFE3"/>
-  <circle cx="22" cy="10" r="2.4" fill="#E6A428"/>
-  <circle cx="20" cy="22" r="2.4" fill="#F4EFE3"/>
-  <circle cx="9" cy="21" r="2.4" fill="#E6A428"/>
-  <path d="M10 12L22 10M10 12L20 22M22 10L20 22M20 22L9 21M9 21L10 12" stroke="#F4EFE3" stroke-width="1.1" stroke-linecap="round"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="Brainy — neural brain">
+  <defs>
+    <linearGradient id="tile" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#03142e"/><stop offset=".52" stop-color="#061a43"/><stop offset="1" stop-color="#16105c"/></linearGradient>
+    <radialGradient id="inner" cx="50%" cy="45%" r="65%"><stop stop-color="#083b62" stop-opacity=".78"/><stop offset=".58" stop-color="#06172f" stop-opacity=".24"/><stop offset="1" stop-color="#020719" stop-opacity="0"/></radialGradient>
+    <linearGradient id="rim" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#3be9ff"/><stop offset=".42" stop-color="#0875e7"/><stop offset=".72" stop-color="#9574ff"/><stop offset="1" stop-color="#4a44da"/></linearGradient>
+    <linearGradient id="neural" x1="0" y1="0" x2=".9" y2="1"><stop stop-color="#abffff"/><stop offset=".33" stop-color="#33efff"/><stop offset=".73" stop-color="#00d4d5"/><stop offset="1" stop-color="#39f6b5"/></linearGradient>
+    <radialGradient id="halo"><stop stop-color="#07ecef" stop-opacity=".45"/><stop offset="1" stop-color="#04a6e8" stop-opacity="0"/></radialGradient>
+    <filter id="glow" x="-60%" y="-60%" width="220%" height="220%"><feGaussianBlur stdDeviation="9"/></filter>
+    <filter id="bloom" x="-40%" y="-40%" width="180%" height="180%"><feGaussianBlur stdDeviation="4"/></filter>
+    <filter id="soft" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="3"/></filter>
+    <g id="left-brain" fill="none" stroke-linejoin="round" stroke-linecap="round">
+      <path d="M248 162 C240 128 214 118 187 130 C161 132 150 152 152 174 C124 172 107 192 109 216 C85 230 84 252 98 274 C83 301 102 327 127 327 C123 356 148 378 174 372 C177 405 219 418 248 389"/>
+      <path d="M153 176 C172 165 197 175 199 195 C194 214 173 219 157 206 C139 190 119 207 134 228 C146 244 169 247 184 241"/>
+      <path d="M112 238 C135 233 150 250 149 270 C144 289 119 291 112 310"/>
+      <path d="M134 329 C161 312 187 326 193 347 C198 365 213 374 239 371"/>
+      <path d="M178 151 C202 147 221 165 223 192 C230 213 244 215 256 225"/>
+      <path d="M156 215 C183 219 200 241 209 257 L256 257"/>
+      <path d="M153 280 C188 273 201 298 217 313 L256 313"/>
+      <path d="M171 355 C192 344 214 354 225 378"/>
+    </g>
+  </defs>
+  <rect x="17" y="17" width="478" height="478" rx="118" fill="url(#tile)" stroke="url(#rim)" stroke-width="3"/>
+  <rect x="22" y="22" width="468" height="468" rx="114" fill="url(#inner)"/>
+  <circle cx="256" cy="260" r="207" fill="url(#halo)" opacity=".4"/>
+  <path d="M75 283 A184 184 0 0 1 437 283" stroke="#42caff" stroke-width="3" stroke-opacity=".7" fill="none"/>
+  <g fill="#79f7ff" filter="url(#soft)"><circle cx="256" cy="76" r="9"/><circle cx="90" cy="197" r="9"/><circle cx="422" cy="197" r="9"/></g>
+  <g fill="#88f8ff"><circle cx="256" cy="76" r="5"/><circle cx="90" cy="197" r="5"/><circle cx="422" cy="197" r="5"/></g>
+  <g stroke="url(#neural)" stroke-width="16" opacity=".45" filter="url(#glow)"><use href="#left-brain"/><use href="#left-brain" transform="translate(512,0) scale(-1,1)"/></g>
+  <g stroke="url(#neural)" stroke-width="10" opacity=".66" filter="url(#bloom)"><use href="#left-brain"/><use href="#left-brain" transform="translate(512,0) scale(-1,1)"/></g>
+  <g stroke="url(#neural)" stroke-width="8"><use href="#left-brain"/><use href="#left-brain" transform="translate(512,0) scale(-1,1)"/></g>
+  <path d="M256 148 V392" stroke="#6cffff" stroke-opacity=".33" stroke-width="14" filter="url(#glow)"/>
+  <path d="M256 148 V392" stroke="#67ffff" stroke-opacity=".8" stroke-width="5" stroke-linecap="round"/>
+  <g fill="#a9ffff" filter="url(#bloom)"><circle cx="256" cy="257" r="16"/><circle cx="179" cy="216" r="10"/><circle cx="333" cy="216" r="10"/><circle cx="177" cy="279" r="10"/><circle cx="335" cy="279" r="10"/><circle cx="223" cy="378" r="10"/><circle cx="289" cy="378" r="10"/></g>
+  <g fill="#b9ffff"><circle cx="256" cy="257" r="9"/><circle cx="179" cy="216" r="5"/><circle cx="333" cy="216" r="5"/><circle cx="177" cy="279" r="5"/><circle cx="335" cy="279" r="5"/><circle cx="223" cy="378" r="5"/><circle cx="289" cy="378" r="5"/></g>
+  <path d="M37 397 Q150 353 256 448 Q360 359 475 397" stroke="#009be8" stroke-opacity=".55" stroke-width="5" fill="none"/>
+  <path d="M49 415 Q174 368 256 450 Q345 379 463 415" stroke="#00ebf4" stroke-opacity=".62" stroke-width="3" fill="none"/>
+  <ellipse cx="256" cy="449" rx="101" ry="13" fill="#11e8f8" opacity=".45" filter="url(#glow)"/>
 </svg>

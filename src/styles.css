@@ -367,14 +367,14 @@
 .brainy-splash__aurora--bottom{bottom:-90px;right:-120px;background:rgba(88,61,205,.17)}
 .brainy-splash__neurons{position:absolute;height:100%;width:min(100%,500px);pointer-events:none;opacity:.24;stroke:#3fbad2;stroke-width:1}
 .brainy-splash__neurons circle{fill:#4de2ee;stroke:none}
-.brainy-splash__content{position:relative;width:min(100%,380px);display:flex;flex-direction:column;align-items:center;gap:clamp(20px,3.2vh,34px);animation:brainy-splash-in 520ms cubic-bezier(.2,.8,.2,1) both}
-.brainy-splash__emblem{position:relative;width:clamp(162px,24vh,208px);height:clamp(162px,24vh,208px);display:grid;place-items:center}
+.brainy-splash__content{position:relative;width:min(100%,440px);display:flex;flex-direction:column;align-items:center;gap:clamp(16px,2.8vh,30px);animation:brainy-splash-in 520ms cubic-bezier(.2,.8,.2,1) both}
+.brainy-splash__emblem{position:relative;width:clamp(188px,30vh,255px);height:clamp(188px,30vh,255px);display:grid;place-items:center}
 .brainy-splash__halo{position:absolute;inset:-16%;background:radial-gradient(circle,rgba(39,230,241,.18),rgba(29,163,240,.08) 44%,transparent 71%);filter:blur(10px);animation:brainy-splash-breathe 3s ease-in-out infinite}
 .brainy-splash__orbit{position:absolute;inset:1%;border:1px solid rgba(101,224,247,.28);border-radius:50%;box-shadow:0 0 22px rgba(0,207,236,.09)}
 .brainy-splash__orbit--one{border-top-color:rgba(64,239,252,.9);border-right-color:rgba(64,239,252,.05);animation:brainy-splash-spin 13s linear infinite}
 .brainy-splash__orbit--two{inset:11%;border-color:rgba(98,183,245,.22);border-bottom-color:rgba(98,220,252,.66);animation:brainy-splash-spin 18s linear reverse infinite}
-.brainy-splash__logo-shell{position:relative;display:grid;place-items:center;width:70%;aspect-ratio:1;border-radius:50%;overflow:hidden;background:radial-gradient(circle,#071e3c 15%,#06102c 74%);box-shadow:0 0 36px rgba(29,230,245,.19),0 10px 30px rgba(0,0,0,.27)}
-.brainy-splash__logo{width:115%;height:115%;object-fit:cover;display:block;border-radius:50%;mask-image:radial-gradient(circle at center,#000 53%,transparent 72%)}
+.brainy-splash__logo-shell{position:relative;display:grid;place-items:center;width:86%;aspect-ratio:1;border-radius:30%;overflow:visible;background:transparent;filter:drop-shadow(0 0 24px rgba(29,230,245,.24))}
+.brainy-splash__logo{width:100%;height:100%;object-fit:contain;display:block;border-radius:25%}
 .brainy-splash__spark{position:absolute;width:7px;height:7px;background:#76eff8;border-radius:50%;box-shadow:0 0 16px #33cde8}
 .brainy-splash__spark--one{top:17%;right:12%}
 .brainy-splash__spark--two{bottom:19%;left:10%;width:5px;height:5px;opacity:.55}
@@ -452,3 +452,9 @@
   .brainy-splash__title { font-size: 29px; }
   .brainy-splash__pill { padding: 7px 16px; }
 }
+
+/* Approved neural-brand styling: crisp icon, luminous wave and translucent glass panel. */
+.brainy-splash::after{content:"";position:absolute;inset:auto -12% -17% -12%;height:36%;z-index:-1;pointer-events:none;background:radial-gradient(ellipse at 48% 94%,rgba(0,211,246,.17),transparent 67%),linear-gradient(165deg,transparent 39%,rgba(26,107,247,.14) 55%,rgba(109,53,216,.10) 78%,transparent 94%);border-top:1px solid rgba(26,213,247,.09);transform:skewY(-7deg)}
+.brainy-splash__pill{background:linear-gradient(110deg,rgba(17,142,187,.19),rgba(70,44,172,.22));border-color:rgba(108,227,247,.34);box-shadow:0 8px 32px rgba(0,9,34,.3),inset 0 1px 0 rgba(202,252,255,.13)}
+.brainy-splash__track{height:7px;box-shadow:0 0 16px rgba(13,219,246,.07)}
+@media(max-height:580px){.brainy-splash__emblem{width:130px;height:130px}.brainy-splash__content{gap:12px}}
