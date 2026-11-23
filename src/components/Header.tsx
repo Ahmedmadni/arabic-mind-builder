@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { Link, useRouter } from "@tanstack/react-router";
-import { IconArrowBack, IconBrain, IconChartLine } from "./Icons";
+import { IconArrowBack, IconChartLine } from "./Icons";
 import { isMuted, setMuted, unlockAudio, play } from "../lib/neuralAudio";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuthSession } from "../hooks/useAuthSession";
@@ -133,13 +133,7 @@ export function Header({ backTo, title, showProgressLink }: HeaderProps) {
           </Link>
         ) : (
           <Link to="/" className="flex items-center gap-2.5">
-            <span className="relative flex size-9 items-center justify-center rounded-xl bg-gradient-to-br from-teal-900 to-teal-500 text-paper shadow-[0_0_20px_rgba(80,220,200,0.35)]">
-              <IconBrain className="size-5" />
-              <span
-                className="pointer-events-none absolute inset-0 rounded-xl motion-safe:animate-neural-pulse"
-                style={{ boxShadow: "0 0 0 0 rgba(107,240,214,0.4)" }}
-              />
-            </span>
+            <img src="/brainy-brand.svg" alt="" width="40" height="40" className="size-10 shrink-0 rounded-xl" />
             <div className="flex flex-col leading-tight">
               <span className="font-display text-base font-extrabold text-teal-900">Brainy</span>
               <span className="text-[10px] font-medium tracking-widest text-ink-soft">

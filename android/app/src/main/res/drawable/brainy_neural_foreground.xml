@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp" android:height="108dp"
+    android:viewportWidth="108" android:viewportHeight="108">
+    <!-- Soft orbital halo behind the clear high-contrast neuron mark. -->
+    <path android:pathData="M24,59 C18,36 35,21 54,21 C73,21 90,36 84,59"
+        android:fillColor="#00000000" android:strokeColor="#4055D6F9"
+        android:strokeWidth="1" android:strokeLineCap="round"/>
+    <path android:pathData="M52,35 C47,27 39,27 35,34 C28,32 24,38 26,45 C20,49 21,58 26,62 C22,70 29,77 35,76 C38,86 48,89 52,81
+        M56,35 C61,27 69,27 73,34 C80,32 84,38 82,45 C88,49 87,58 82,62 C86,70 79,77 73,76 C70,86 60,89 56,81"
+        android:fillColor="#00000000" android:strokeColor="#4423E5F1"
+        android:strokeWidth="6" android:strokeLineCap="round" android:strokeLineJoin="round"/>
+    <path android:pathData="M52,35 C47,27 39,27 35,34 C28,32 24,38 26,45 C20,49 21,58 26,62 C22,70 29,77 35,76 C38,86 48,89 52,81
+        M56,35 C61,27 69,27 73,34 C80,32 84,38 82,45 C88,49 87,58 82,62 C86,70 79,77 73,76 C70,86 60,89 56,81"
+        android:fillColor="#00000000" android:strokeColor="#53D3FFFF"
+        android:strokeWidth="3.3" android:strokeLineCap="round" android:strokeLineJoin="round"/>
+    <path android:pathData="M54,31 L54,84 M36,40 C44,38 43,46 39,49 C34,53 36,59 42,58 L54,58
+        M72,40 C64,38 65,46 69,49 C74,53 72,59 66,58 L54,58
+        M31,62 C39,61 44,66 46,71 L54,71 M77,62 C69,61 64,66 62,71 L54,71
+        M36,75 C43,72 48,79 50,82 M72,75 C65,72 60,79 58,82"
+        android:fillColor="#00000000" android:strokeColor="#94A9FFFF"
+        android:strokeWidth="1.8" android:strokeLineCap="round" android:strokeLineJoin="round"/>
+    <path android:pathData="M54,55 m-3.5,0 a3.5,3.5 0,1 0,7 0 a3.5,3.5 0,1 0,-7 0
+        M39,49 m-2,0 a2,2 0,1 0,4 0 a2,2 0,1 0,-4 0
+        M69,49 m-2,0 a2,2 0,1 0,4 0 a2,2 0,1 0,-4 0
+        M46,71 m-2,0 a2,2 0,1 0,4 0 a2,2 0,1 0,-4 0
+        M62,71 m-2,0 a2,2 0,1 0,4 0 a2,2 0,1 0,-4 0"
+        android:fillColor="#C2F7FFFF"/>
+</vector>
