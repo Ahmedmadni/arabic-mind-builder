@@ -77,7 +77,7 @@ export function Progress() {
                   key={a.id}
                   className={`flex items-start gap-3 rounded-2xl border p-3 transition-all ${
                     isOpen
-                      ? "border-teal-500/40 bg-gradient-to-br from-teal-900/25 to-teal-500/10 shadow-[0_10px_30px_-15px_rgba(80,220,200,0.6)]"
+                      ? "border-teal-500/40 bg-gradient-to-br from-teal-900/25 to-teal-500/10 shadow-[0_10px_30px_-15px_rgba(51,239,255,0.6)]"
                       : "border-white/5 bg-white/[0.02] opacity-55"
                   }`}
                 >

@@ -195,7 +195,7 @@ export function PatternRecallGame() {
                         onClick={() => tapCell(index)}
                         className={"aspect-square rounded-2xl border transition-all duration-150 " + (
                           lit
-                            ? "scale-95 border-amber-300 bg-amber-400 shadow-[0_0_28px_rgba(245,182,74,.55)]"
+                            ? "scale-95 border-amber-300 bg-amber-400 shadow-[0_0_28px_rgba(149,116,255,.55)]"
                             : chosen
                               ? "border-teal-400 bg-teal-500/35 ring-2 ring-teal-400/35"
                               : "border-white/10 bg-white/[0.04]"

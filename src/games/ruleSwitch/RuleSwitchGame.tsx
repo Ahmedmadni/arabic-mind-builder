@@ -186,7 +186,7 @@ export function RuleSwitchGame() {
                 className={
                   (trial.shape === "circle" ? "rounded-full " : "rounded-2xl ") +
                   (trial.color === "teal" ? "bg-teal-500 " : "bg-coral-500 ") +
-                  "size-36 shadow-[0_0_45px_rgba(80,220,200,.18)]"
+                  "size-36 shadow-[0_0_45px_rgba(51,239,255,.18)]"
                 }
               />
               <p className="text-xs text-ink-soft">الجولة {trialIndex + 1}</p>

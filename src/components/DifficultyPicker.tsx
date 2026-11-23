@@ -34,7 +34,7 @@ export function DifficultyPicker() {
               }}
               className={`relative rounded-xl px-4 py-1.5 text-sm font-bold transition-all ${
                 active
-                  ? "bg-gradient-to-br from-teal-900 to-teal-500 text-paper shadow-[0_6px_20px_-8px_rgba(80,220,200,0.6)]"
+                  ? "bg-gradient-to-br from-teal-900 to-teal-500 text-paper shadow-[0_6px_20px_-8px_rgba(51,239,255,0.6)]"
                   : "text-teal-900 hover:bg-white/[0.05]"
               }`}
             >

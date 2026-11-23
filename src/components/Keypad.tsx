@@ -50,7 +50,7 @@ export function Keypad({
         type="button"
         disabled={disabled || !onSubmit || submitDisabled}
         onClick={onSubmit}
-        className="rounded-2xl bg-amber-500 py-4 text-sm font-bold text-teal-950 shadow-[0_10px_25px_-10px_rgba(245,182,74,0.5)] transition-all duration-150 ease-out hover:bg-amber-600 active:scale-95 disabled:opacity-40"
+        className="rounded-2xl bg-amber-500 py-4 text-sm font-bold text-teal-950 shadow-[0_10px_25px_-10px_rgba(149,116,255,0.5)] transition-all duration-150 ease-out hover:bg-amber-600 active:scale-95 disabled:opacity-40"
       >
         {submitLabel}
       </button>

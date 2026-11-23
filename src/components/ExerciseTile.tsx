@@ -28,7 +28,7 @@ export function ExerciseTile({ exercise, compact = false }: Props) {
       <span
         aria-hidden
         className="pointer-events-none absolute -inset-10 opacity-0 transition-opacity duration-500 group-hover:opacity-100"
-        style={{ background: "radial-gradient(circle at 30% 15%, rgba(80,220,200,0.16), transparent 55%)" }}
+        style={{ background: "radial-gradient(circle at 30% 15%, rgba(51,239,255,0.16), transparent 55%)" }}
       />
 
       <div className="relative grid grid-cols-[auto_minmax(0,1fr)] items-center gap-3.5">

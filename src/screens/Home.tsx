@@ -24,7 +24,7 @@ export function Home() {
           <div className="relative w-full max-w-[340px]">
             <InteractiveBrain size={340} />
             <div className="pointer-events-none absolute inset-0 -z-10 rounded-full blur-3xl" style={{
-              background: "radial-gradient(circle, rgba(80,220,200,0.28) 0%, transparent 60%)",
+              background: "radial-gradient(circle, rgba(51,239,255,0.28) 0%, transparent 60%)",
             }} />
           </div>
 
@@ -49,7 +49,7 @@ export function Home() {
               <Link
                 to="/play/$id" params={{ id: todayId }}
                 onClick={() => { unlockAudio(); play("tap"); }}
-                className="group relative overflow-hidden rounded-2xl bg-gradient-to-br from-teal-900 to-teal-500 px-6 py-3.5 font-display text-sm font-bold text-paper shadow-[0_10px_40px_-10px_rgba(80,220,200,0.55)] transition-transform hover:scale-[1.02] active:scale-[0.98]"
+                className="group relative overflow-hidden rounded-2xl bg-gradient-to-br from-teal-900 to-teal-500 px-6 py-3.5 font-display text-sm font-bold text-paper shadow-[0_10px_40px_-10px_rgba(51,239,255,0.55)] transition-transform hover:scale-[1.02] active:scale-[0.98]"
               >
                 <span className="relative z-10">ابدأ تمرين اليوم ←</span>
                 <span className="absolute inset-0 bg-white/10 opacity-0 transition-opacity group-hover:opacity-100" />

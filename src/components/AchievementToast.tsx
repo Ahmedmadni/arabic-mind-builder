@@ -33,7 +33,7 @@ export function AchievementToast() {
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: -20, scale: 0.95 }}
             transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
-            className="pointer-events-auto flex max-w-sm items-center gap-3 rounded-2xl border border-teal-500/30 bg-gradient-to-br from-teal-900/95 to-slate-900/95 px-4 py-3 text-paper shadow-[0_20px_60px_-20px_rgba(80,220,200,0.7)] backdrop-blur-xl"
+            className="pointer-events-auto flex max-w-sm items-center gap-3 rounded-2xl border border-teal-500/30 bg-gradient-to-br from-teal-900/95 to-slate-900/95 px-4 py-3 text-paper shadow-[0_20px_60px_-20px_rgba(51,239,255,0.7)] backdrop-blur-xl"
           >
             <span className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-teal-500/20 text-2xl ring-1 ring-teal-500/40">
               {meta.emoji}

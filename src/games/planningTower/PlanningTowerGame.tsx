@@ -208,7 +208,7 @@ export function PlanningTowerGame() {
                             className={
                               "flex h-8 items-center justify-center rounded-xl border text-xs font-black shadow-md transition-all " +
                               (selected && isTop
-                                ? "border-amber-100 bg-amber-400 text-teal-950 shadow-[0_0_22px_rgba(245,182,74,.45)]"
+                                ? "border-amber-100 bg-amber-400 text-teal-950 shadow-[0_0_22px_rgba(149,116,255,.45)]"
                                 : "border-teal-200/30 bg-teal-400 text-teal-950")
                             }
                             style={{ width: width + "%" }}

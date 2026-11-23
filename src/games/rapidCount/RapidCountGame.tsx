@@ -196,7 +196,7 @@ export function RapidCountGame() {
                           aria-hidden="true"
                           className={"rounded-full transition-opacity duration-100 " + (
                             visible
-                              ? "size-4 bg-teal-500 opacity-100 shadow-[0_0_16px_rgba(80,220,200,.55)]"
+                              ? "size-4 bg-teal-500 opacity-100 shadow-[0_0_16px_rgba(51,239,255,.55)]"
                               : "size-4 opacity-0"
                           )}
                         />

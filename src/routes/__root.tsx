@@ -84,7 +84,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
         content:
           "Brainy — مساحة تفاعلية حية لتدريب الذاكرة والانتباه وسرعة التفكير عبر تمارين قصيرة مستوحاة من علم الأعصاب.",
       },
-      { name: "theme-color", content: "#050b14" },
+      { name: "theme-color", content: "#07142f" },
       { property: "og:title", content: "Brainy — درّب عقلك، طوّر تركيزك" },
       {
         property: "og:description",
@@ -99,7 +99,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { rel: "stylesheet", href: appCss },
       { rel: "icon", href: "/brainy-brand.svg", type: "image/svg+xml" },
       { rel: "manifest", href: "/manifest.webmanifest" },
-      { rel: "apple-touch-icon", href: "/brainy-brand.svg" },
+      { rel: "apple-touch-icon", href: "/apple-touch-icon.png" },
       // Fonts are bundled locally via src/styles.css; no Google Fonts requests.
     ],
   }),

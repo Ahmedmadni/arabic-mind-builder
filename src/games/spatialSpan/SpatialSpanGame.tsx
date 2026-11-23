@@ -185,7 +185,7 @@ export function SpatialSpanGame() {
               </section>
             ) : (
               <div className="relative mx-auto aspect-square w-full max-w-[420px] overflow-hidden rounded-[2rem] border border-teal-500/25 bg-gradient-to-br from-teal-950 via-teal-900 to-teal-950 shadow-card" aria-label="لوحة مواقع الذاكرة">
-                <div aria-hidden="true" className="pointer-events-none absolute inset-0 opacity-30" style={{ background: "radial-gradient(circle at 40% 30%, rgba(107,240,214,.35), transparent 65%)" }} />
+                <div aria-hidden="true" className="pointer-events-none absolute inset-0 opacity-30" style={{ background: "radial-gradient(circle at 40% 30%, rgba(51,239,255,.35), transparent 65%)" }} />
                 {PAD_POSITIONS.map(([x, y], idx) => {
                   const lit = active === idx;
                   return (
@@ -195,7 +195,7 @@ export function SpatialSpanGame() {
                       aria-label={`الموقع ${idx + 1}`}
                       disabled={phase !== "input"}
                       onClick={() => tap(idx)}
-                      className={`absolute flex h-[17%] w-[17%] items-center justify-center rounded-2xl border-2 transition-[background,box-shadow,transform] duration-150 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-amber-500 ${lit ? "scale-110 border-amber-300 bg-amber-400 shadow-[0_0_32px_rgba(245,182,74,.8)]" : "border-teal-500/50 bg-teal-300/15 shadow-[inset_0_0_20px_rgba(107,240,214,.07)]"} ${phase === "input" ? "cursor-pointer hover:bg-teal-500/50 active:scale-95" : "cursor-default"}`}
+                      className={`absolute flex h-[17%] w-[17%] items-center justify-center rounded-2xl border-2 transition-[background,box-shadow,transform] duration-150 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-amber-500 ${lit ? "scale-110 border-amber-300 bg-amber-400 shadow-[0_0_32px_rgba(149,116,255,.8)]" : "border-teal-500/50 bg-teal-300/15 shadow-[inset_0_0_20px_rgba(51,239,255,.07)]"} ${phase === "input" ? "cursor-pointer hover:bg-teal-500/50 active:scale-95" : "cursor-default"}`}
                       style={{ left: `${x}%`, top: `${y}%`, transform: "translate(-50%, -50%)" }}
                     >
                       <span aria-hidden="true" className={`size-2 rounded-full ${lit ? "bg-teal-950" : "bg-teal-300/60"}`} />

@@ -81,7 +81,7 @@ function AuthPage() {
     <div className="min-h-dvh flex items-center justify-center px-4 py-12">
       <div className="glass w-full max-w-md rounded-3xl p-7 shadow-card">
         <div className="text-center mb-6">
-          <div className="inline-flex size-12 items-center justify-center rounded-2xl bg-gradient-to-br from-teal-900 to-teal-500 text-paper shadow-[0_0_30px_rgba(80,220,200,0.4)] mb-3">
+          <div className="inline-flex size-12 items-center justify-center rounded-2xl bg-gradient-to-br from-teal-900 to-teal-500 text-paper shadow-[0_0_30px_rgba(51,239,255,0.4)] mb-3">
             <span className="font-display text-xl font-black">B</span>
           </div>
           <h1 className="font-display text-2xl font-extrabold text-teal-900">
@@ -186,7 +186,7 @@ function AuthPage() {
           <button
             type="submit"
             disabled={busy}
-            className="mt-2 rounded-2xl bg-gradient-to-br from-teal-900 to-teal-500 px-5 py-3 text-sm font-bold text-paper shadow-[0_0_20px_rgba(80,220,200,0.35)] transition-transform hover:scale-[1.01] disabled:opacity-50"
+            className="mt-2 rounded-2xl bg-gradient-to-br from-teal-900 to-teal-500 px-5 py-3 text-sm font-bold text-paper shadow-[0_0_20px_rgba(51,239,255,0.35)] transition-transform hover:scale-[1.01] disabled:opacity-50"
           >
             {busy ? "جارٍ..." : mode === "signup" ? "إنشاء حساب" : "دخول"}
           </button>

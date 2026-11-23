@@ -213,7 +213,7 @@ export function ObjectTrackingGame() {
                   aria-label="لوحة تتبع الكرات المكونة من تسع مواقع"
                 >
                   <div aria-hidden="true" className="pointer-events-none absolute inset-0 opacity-40"
-                    style={{ background: "radial-gradient(circle at 50% 45%, rgba(107,240,214,.16), transparent 68%)" }} />
+                    style={{ background: "radial-gradient(circle at 50% 45%, rgba(51,239,255,.16), transparent 68%)" }} />
                   {positions.map((position, id) => {
                     const target = board.targetIds.includes(id);
                     const highlight = phase === "preview" && target;
@@ -231,9 +231,9 @@ export function ObjectTrackingGame() {
                         onClick={() => toggle(id)}
                         className={"absolute flex h-[17%] w-[17%] items-center justify-center rounded-full border-2 shadow-lg transition-[left,top,background-color,border-color,box-shadow] ease-in-out focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-500 " +
                           (highlight || reveal
-                            ? "border-amber-200 bg-amber-400 shadow-[0_0_38px_rgba(245,182,74,.85)] "
-                            : picked ? "border-teal-200 bg-teal-400 shadow-[0_0_30px_rgba(80,220,200,.6)] "
-                            : "border-teal-500/50 bg-teal-300/60 shadow-[0_0_15px_rgba(80,220,200,.3)] ")}
+                            ? "border-amber-200 bg-amber-400 shadow-[0_0_38px_rgba(149,116,255,.85)] "
+                            : picked ? "border-teal-200 bg-teal-400 shadow-[0_0_30px_rgba(51,239,255,.6)] "
+                            : "border-teal-500/50 bg-teal-300/60 shadow-[0_0_15px_rgba(51,239,255,.3)] ")}
                         style={{ left: x + "%", top: y + "%", transform: "translate(-50%, -50%)",
                           transitionDuration: (phase === "moving" ? ballTransitionMs : 120) + "ms" }}
                       >

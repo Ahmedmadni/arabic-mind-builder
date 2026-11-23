@@ -165,32 +165,39 @@
   --font-body: "IBM Plex Sans Arabic", system-ui, sans-serif;
   --font-numeric: "IBM Plex Sans Arabic", system-ui, sans-serif;
 
-  /* Legacy names retained; new values re-paint the whole app for the neural theme. */
-  --color-paper: #050b14;               /* page background (deep void) */
-  --color-paper-raised: rgba(20, 40, 48, 0.55); /* glass card */
-  --color-ink: #e7f3ee;                 /* body text */
-  --color-ink-soft: #8ea69f;            /* muted text */
+  /* Legacy token names retained; values now match the cyan/violet Brainy logo. */
+  --color-paper: #020719;               /* deep navy page background */
+  --color-paper-raised: rgba(8, 27, 62, 0.62); /* blue glass card */
+  --color-ink: #eef7ff;                 /* body text */
+  --color-ink-soft: #9db4cf;            /* muted blue-gray text */
 
-  --color-void: #050b14;
-  --color-void-2: #0a1620;
-  --color-surface: rgba(20, 40, 48, 0.55);
-  --color-surface-strong: rgba(24, 46, 56, 0.85);
-  --color-glass-border: rgba(120, 220, 200, 0.14);
-  --color-neural-line: rgba(120, 220, 200, 0.22);
-  --color-neural-glow: rgba(80, 220, 200, 0.45);
+  --color-void: #020719;
+  --color-void-2: #07152f;
+  --color-surface: rgba(8, 27, 62, 0.62);
+  --color-surface-strong: rgba(10, 29, 68, 0.88);
+  --color-glass-border: rgba(59, 233, 255, 0.16);
+  --color-neural-line: rgba(66, 202, 255, 0.24);
+  --color-neural-glow: rgba(8, 117, 231, 0.46);
 
-  /* Teals: were dark→light. Now flipped so tokens read as "accent brightness". */
-  --color-teal-950: #041014;            /* remains dark — used for text on amber */
-  --color-teal-900: #6bf0d6;            /* bright accent (used as bg + heading text) */
-  --color-teal-800: #4de3c7;            /* mid-bright */
-  --color-teal-700: #a6f2df;            /* soft light teal */
-  --color-teal-500: #2fd4bf;
-  --color-teal-100: rgba(80, 220, 200, 0.14);
-  --color-teal-50: rgba(80, 220, 200, 0.07);
+  /* Cyan tokens keep their legacy names so game logic and markup stay untouched. */
+  --color-teal-950: #020719;            /* dark text on luminous buttons */
+  --color-teal-900: #79f7ff;            /* bright logo cyan */
+  --color-teal-800: #33efff;            /* primary cyan */
+  --color-teal-700: #abffff;            /* pale cyan */
+  --color-teal-500: #00d4d5;
+  --color-teal-400: #25e6f2;
+  --color-teal-300: #79f7ff;
+  --color-teal-200: #abffff;
+  --color-teal-100: rgba(51, 239, 255, 0.16);
+  --color-teal-50: rgba(0, 212, 213, 0.08);
 
-  --color-amber-600: #f0c88a;
-  --color-amber-500: #f5b64a;
-  --color-amber-100: rgba(245, 182, 74, 0.16);
+  /* Secondary violet accents sampled from the logo's electric rim. */
+  --color-amber-600: #b8a6ff;
+  --color-amber-500: #9574ff;
+  --color-amber-400: #a78bff;
+  --color-amber-300: #c3b5ff;
+  --color-amber-200: #ded6ff;
+  --color-amber-100: rgba(149, 116, 255, 0.16);
 
   --color-coral-600: #ff8f7a;
   --color-coral-500: #ff6f56;
@@ -202,7 +209,7 @@
     inset 0 1px 0 rgba(255, 255, 255, 0.04);
   --shadow-card-hover:
     0 1px 2px rgba(0, 0, 0, 0.5),
-    0 30px 60px -20px rgba(80, 220, 200, 0.28),
+    0 30px 60px -20px rgba(8, 117, 231, 0.34),
     inset 0 1px 0 rgba(255, 255, 255, 0.06);
 
   --animate-pulse-ring: pulse-ring 0.7s cubic-bezier(0.22, 1, 0.36, 1);
@@ -263,9 +270,9 @@
   body {
     margin: 0;
     background:
-      radial-gradient(ellipse 80% 60% at 50% 0%, rgba(80, 220, 200, 0.10), transparent 60%),
-      radial-gradient(ellipse 60% 50% at 90% 90%, rgba(245, 182, 74, 0.06), transparent 55%),
-      radial-gradient(ellipse 60% 50% at 10% 80%, rgba(120, 100, 220, 0.05), transparent 55%),
+      radial-gradient(ellipse 80% 60% at 50% 0%, rgba(0, 212, 213, 0.11), transparent 60%),
+      radial-gradient(ellipse 60% 50% at 90% 90%, rgba(149, 116, 255, 0.09), transparent 55%),
+      radial-gradient(ellipse 60% 50% at 10% 80%, rgba(8, 117, 231, 0.09), transparent 55%),
       var(--color-void);
     background-attachment: fixed;
     color: var(--color-ink);
@@ -345,7 +352,7 @@
 
 /* Clear keyboard focus and respect system motion preferences. */
 :where(button, a, input, textarea, select):focus-visible {
-  outline: 3px solid #50dcc8;
+  outline: 3px solid #33efff;
   outline-offset: 4px;
 }
 @media (prefers-reduced-motion: reduce) {

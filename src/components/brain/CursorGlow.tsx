@@ -38,7 +38,7 @@ export function CursorGlow() {
       aria-hidden
       className="pointer-events-none fixed left-0 top-0 z-0 h-[360px] w-[360px] rounded-full"
       style={{
-        background: "radial-gradient(circle, rgba(80,220,200,0.10) 0%, rgba(80,220,200,0) 60%)",
+        background: "radial-gradient(circle, rgba(51,239,255,0.10) 0%, rgba(51,239,255,0) 60%)",
         mixBlendMode: "screen",
       }}
     />
