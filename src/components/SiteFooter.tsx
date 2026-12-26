@@ -58,7 +58,7 @@ export function SiteFooter() {
             e.preventDefault();
             openExternal(DEV_URL);
           }}
-          className="group inline-flex items-center gap-2 rounded-xl px-3 py-1.5 text-[13px] font-semibold text-ink-soft transition-colors hover:bg-white/[0.05] hover:text-teal-900"
+          className="group inline-flex min-h-11 items-center gap-2 rounded-xl px-3 py-1.5 text-[13px] font-semibold text-ink-soft transition-colors hover:bg-white/[0.05] hover:text-teal-900"
         >
           <svg
             width="15"
