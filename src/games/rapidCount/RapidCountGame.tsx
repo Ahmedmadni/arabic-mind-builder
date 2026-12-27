@@ -107,7 +107,8 @@ export function RapidCountGame() {
     const pause = () => {
       if (!["showing", "answer", "feedback"].includes(phaseRef.current)) return;
       clearTimer();
-      answeredRef.current = false;
+      // A submitted answer has already changed the score. Preserve that
+      // commitment across backgrounding instead of making it answerable again.
       setFeedback(null);
       setStatus("paused");
     };
@@ -135,12 +136,23 @@ export function RapidCountGame() {
     play(correct ? "correct" : "wrong");
 
     clearTimer();
+    const nextRound = roundRef.current + 1;
+    // The tenth answer completes the session now, not after a cosmetic delay.
+    // Persist it before navigation or a mobile lifecycle event can interrupt.
+    if (nextRound >= TOTAL_ROUNDS) {
+      finish();
+      return;
+    }
     timerRef.current = setTimeout(() => {
       if (finishedRef.current || phaseRef.current !== "feedback") return;
-      const nextRound = roundRef.current + 1;
-      if (nextRound >= TOTAL_ROUNDS) finish();
-      else createRound(nextRound);
+      createRound(nextRound);
     }, FEEDBACK_MS);
+  };
+
+  const resume = () => {
+    if (phaseRef.current !== "paused" || document.hidden || finishedRef.current) return;
+    if (answeredRef.current) createRound(roundRef.current + 1);
+    else showCurrent();
   };
 
   return (
@@ -178,9 +190,11 @@ export function RapidCountGame() {
             {phase === "paused" ? (
               <section className="flex flex-col items-center gap-4 rounded-3xl bg-paper-raised p-7 text-center shadow-card">
                 <p className="text-sm leading-7 text-ink-soft">
-                  أوقفنا الجولة أثناء إخفاء التطبيق. هنُعيد عرض نفس النقاط من البداية بدون احتساب إجابة.
+                  {answeredRef.current
+                    ? "تم احتساب إجابتك. هنُكمل من الجولة التالية."
+                    : "أوقفنا الجولة أثناء إخفاء التطبيق. هنُعيد عرض نفس النقاط من البداية بدون احتساب إجابة."}
                 </p>
-                <Button onClick={showCurrent}>إعادة عرض الجولة</Button>
+                <Button onClick={resume}>{answeredRef.current ? "متابعة التمرين" : "إعادة عرض الجولة"}</Button>
               </section>
             ) : (
               <>
