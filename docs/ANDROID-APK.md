@@ -44,3 +44,6 @@ Result: `android/app/build/outputs/apk/debug/app-debug.apk`. Do not commit keyst
 - In **Play App Signing**, sign AAB with the registered upload key; never upload or check in a keystore.
 - Manually test login (including email/OAuth), routing, Internet loss/recovery, swipe/back navigation and backgrounding on physical Android devices. The current hosted-SSR shell is not an offline production architecture.
 - If you change the workflow name or reset workflow history, check that release version codes do not go backward.
+
+## Offline recovery
+Capacitor’s local error page now links to the **actual packaged HTTPS server origin** (generated in the native assets after `cap copy` / `cap sync`), not a reload of the local error page. Both debug workflows verify the destination in the APK. Device QA: while offline, launch the app, wait for the Arabic connection error, restore Internet, press Retry and confirm the hosted app reopens without clearing data. This is recovery, not full offline gameplay.

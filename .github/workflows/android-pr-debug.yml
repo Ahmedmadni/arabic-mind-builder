@@ -22,6 +22,7 @@ on:
       - "scripts/check-splash-design.mjs"
       - "scripts/check-brand-palette.mjs"
       - "scripts/check-tablet-layout.mjs"
+      - "scripts/prepare-android-retry.mjs"
 
 permissions:
   contents: read
@@ -79,6 +80,8 @@ jobs:
         run: test -s www/index.html && test -s www/offline.html
       - name: Sync Capacitor Android plugins
         run: npx cap sync android
+      - name: Verify native offline retry destination
+        run: node scripts/prepare-android-retry.mjs --verify
       - name: Verify IBM Plex fonts copied into Android app
         run: node scripts/check-local-fonts.mjs --android
       - name: Verify premium splash assets copied into Android app
@@ -101,6 +104,8 @@ jobs:
           tools="$ANDROID_HOME/build-tools/36.0.0"
           "$tools/apksigner" verify "$apk"
           "$tools/aapt" dump badging "$apk" | grep -F "name='com.ahmedelmadni.brainy'"
+      - name: Verify offline retry inside assembled APK
+        run: node scripts/prepare-android-retry.mjs --apk android/app/build/outputs/apk/debug/app-debug.apk
       - uses: actions/upload-artifact@v4
         with:
           name: brainy-pr-debug-${{ github.event.pull_request.head.sha }}
