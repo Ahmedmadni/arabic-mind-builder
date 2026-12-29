@@ -21,6 +21,7 @@ on:
       - "scripts/check-splash-design.mjs"
       - "scripts/check-brand-palette.mjs"
       - "scripts/check-tablet-layout.mjs"
+      - "scripts/prepare-android-retry.mjs"
   workflow_dispatch:
     inputs:
       build_type:
@@ -89,6 +90,8 @@ jobs:
         run: test -s www/index.html && test -s www/offline.html
       - name: Sync Capacitor Android plugins
         run: npx cap sync android
+      - name: Verify native offline retry destination
+        run: node scripts/prepare-android-retry.mjs --verify
       - name: Verify IBM Plex fonts copied into Android app
         run: node scripts/check-local-fonts.mjs --android
       - name: Verify premium splash assets copied into Android app
@@ -141,6 +144,9 @@ jobs:
           mkdir -p output
           cp "$file" "output/Brainy-Android-${BUILD_TYPE}.apk"
           unzip -t "output/Brainy-Android-${BUILD_TYPE}.apk" | tail -n 2
+
+      - name: Verify offline retry inside assembled APK
+        run: node scripts/prepare-android-retry.mjs --apk "output/Brainy-Android-${{ github.event_name == 'workflow_dispatch' && inputs.build_type || 'debug' }}.apk"
 
       - name: Verify IBM Plex WOFF2 fonts inside the assembled APK
         shell: bash

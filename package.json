@@ -11,6 +11,7 @@
     "lint": "eslint .",
     "format": "prettier --write .",
     "android:sync": "cap sync android",
+    "capacitor:copy:after": "node scripts/prepare-android-retry.mjs",
     "android:apk": "cd android && ./gradlew assembleRelease",
     "android:aab": "cd android && ./gradlew bundleRelease",
     "android:open": "cap open android",
